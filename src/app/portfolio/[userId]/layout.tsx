@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useGetProfileQuery } from "@/store/queries/profile";
 import { useGetOwnedTemplatesQuery } from "@/store/queries/templates";
 import ThemeJor1Layout from "@/app/ThemesPortfolioCommon/Jonarlist/ThemeJor1/layout";
+import ThemeIT1Layout from "@/app/ThemesPortfolioCommon/IT/ThemeIT1/layout";
 import { Loader2, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 
@@ -37,10 +38,14 @@ export default function PortfolioDynamicLayout({
 
   // The Inkwell Journalist template ID
   const INKWELL_ID = "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d";
+  // The Dev Terminal IT template ID
+  const DEV_TERMINAL_ID = "1c3e390c-51db-44a6-932d-20c2d3ef12a3";
 
   let content;
   if (activeThemeId === INKWELL_ID) {
     content = <ThemeJor1Layout>{children}</ThemeJor1Layout>;
+  } else if (activeThemeId === DEV_TERMINAL_ID) {
+    content = <ThemeIT1Layout>{children}</ThemeIT1Layout>;
   } else {
     content = (
       <div className="min-h-screen bg-[#faf7ff] dark:bg-[#0b0912] text-[#1d1a24] dark:text-[#e8e0f0] flex flex-col justify-between">

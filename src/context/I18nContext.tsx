@@ -25,7 +25,7 @@ const translations = {
     "nav.role": "Đăng nhập với tư cách",
     
     "hero.label": "— Portfolio Templates Shop",
-    "hero.title": "Giao diện\nKhông giống như\n Lồn",
+    "hero.title": "Giao diện\n*không giống như*\nbản mẫu thông thường.",
     "hero.desc": "Bộ sưu tập portfolio chuẩn UI/UX, tối ưu code và SEO, được thiết kế thủ công cho từng ngành nghề cụ thể.",
     "hero.btn.all": "Xem tất cả",
     "hero.btn.custom": "Thiết kế riêng",

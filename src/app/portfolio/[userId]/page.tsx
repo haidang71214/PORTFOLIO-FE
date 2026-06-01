@@ -4,6 +4,7 @@ import React from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useGetProfileQuery } from "@/store/queries/profile";
 import ThemeJor1ProfilePage from "@/app/ThemesPortfolioCommon/Jonarlist/ThemeJor1/page";
+import ThemeIT1ProfilePage from "@/app/ThemesPortfolioCommon/IT/ThemeIT1/page";
 import { Loader2 } from "lucide-react";
 
 export default function PortfolioDynamicPage() {
@@ -27,9 +28,12 @@ export default function PortfolioDynamicPage() {
   const activeThemeId = queryThemeId || portfolio?.theme_id || null;
 
   const INKWELL_ID = "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d";
+  const DEV_TERMINAL_ID = "1c3e390c-51db-44a6-932d-20c2d3ef12a3";
 
   if (activeThemeId === INKWELL_ID) {
     return <ThemeJor1ProfilePage userId={userId} />;
+  } else if (activeThemeId === DEV_TERMINAL_ID) {
+    return <ThemeIT1ProfilePage userId={userId} />;
   }
 
   return (
