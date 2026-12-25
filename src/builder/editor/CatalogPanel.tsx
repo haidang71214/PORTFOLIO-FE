@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, Sparkles } from "lucide-react";
+import { Search, Sparkles } from "@/components/site/icons";
 import { BLOCK_TYPES, GROUPS, blockType, type BlockType, type Variant } from "../catalog";
 import { PROFESSIONS, firstProps, suggestedFor } from "../professions";
 import { demoProps } from "../templates";

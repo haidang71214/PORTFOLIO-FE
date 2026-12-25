@@ -4,7 +4,7 @@ import React from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useGetProfileQuery } from "@/store/queries/profile";
 import ThemeIT1SettingsPage from "@/app/ThemesPortfolioCommon/IT/ThemeIT1/settings/page";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/site/icons";
 
 export default function PortfolioDynamicSettingsPage() {
   const params = useParams();

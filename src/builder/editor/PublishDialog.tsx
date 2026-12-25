@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, Loader2, X } from "lucide-react";
+import { Check, Copy, ExternalLink, Loader2, X } from "@/components/site/icons";
 import { toast } from "sonner";
 import { useSavePageSettingsMutation } from "@/store/queries/builder";
 import type { EditorPage } from "../types";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ImagePlus, Images, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ImagePlus, Images, Loader2, Plus, Trash2 } from "@/components/site/icons";
 import { toast } from "sonner";
 import { useUploadPageImageMutation } from "@/store/queries/builder";
 import { ART_LIBRARY } from "../art";

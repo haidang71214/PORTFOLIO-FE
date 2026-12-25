@@ -1,9 +1,10 @@
 "use client";
 
 import "@/builder/editor/editor.css";
+import "@/app/drawn.css";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/site/icons";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect } from "react";
 import { allTemplates } from "@/builder/templates";

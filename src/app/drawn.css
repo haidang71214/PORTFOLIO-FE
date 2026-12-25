@@ -1,0 +1,107 @@
+/* Bộ giao diện kiểu Nhật: giấy cắt cam đỏ, khung gỗ shoji nét thẳng.
+   Mọi mảnh đều là tranh trong /art/nhat, căng bằng border-image nên góc không méo. Chữ luôn là chữ thật. */
+:root {
+  --nut: url("/art/nhat/nut-kem.webp"); --nut-re: url("/art/nhat/nut-kem-dam.webp"); --vien: url("/art/nhat/vien.webp");
+  --giay: #fffaf2; --giay-re: #ffeeda; --dr-edge: #d9b486; --dr-hover: #fdeadd; --dr-on: #ef8a2f; --dr-on-ink: #2a1408; --dr-focus: #ef8a2f; --dr-bad: #8a1538;
+}
+.dark {
+  --nut: url("/art/nhat/nut-toi.webp"); --nut-re: url("/art/nhat/nut-toi-dam.webp"); --vien: url("/art/nhat/vien-toi.webp");
+  --giay: #33273f; --giay-re: #443451; --dr-edge: #7d6272; --dr-hover: #43314c; --dr-bad: #ff9db4;
+}
+
+.ic { flex: none; overflow: hidden; }
+.dark .ic { filter: brightness(1.22); }
+
+/* ── Nút ── */
+.st-btn, .ed-btn, .st-chips button, .ed-groups button, .st-stage-pick button {
+  border: 0 solid transparent; border-radius: 10px;
+  /* Lớp màu lót dưới tranh, che khe hở giữa các mảnh khi nút có bề rộng lẻ */
+  background: linear-gradient(var(--giay), var(--giay)) center / calc(100% - 12px) calc(100% - 14px) no-repeat;
+  border-image: var(--nut) 44 fill / 14px / 0 stretch; transition: transform 140ms var(--st-ease), filter 140ms ease;
+}
+.st-btn { position: relative; font-weight: 700; }
+.ed-btn, .st-small { border-image-width: 12px; }
+.st-main, .ed-main.ed-btn { --giay: #cf3a1f; border-image-source: url("/art/nhat/nut-do.webp"); color: #fff; }
+.ed-btn[aria-pressed="true"] { --giay: #ef8a2f; border-image-source: url("/art/nhat/nut-cam.webp"); color: var(--dr-on-ink); }
+:is(.st-main, .ed-main) .ic { filter: brightness(0) invert(1); }
+:is(.st-btn, .ed-btn):active { transform: scale(0.97); }
+:is(.st-btn, .ed-btn):is(:disabled, [aria-disabled="true"]) { opacity: 0.55; filter: grayscale(0.75); transform: none; }
+.st-btn.st-icon, .ed-icon { border-image-source: none; background: none; }
+.ed-icon[aria-pressed="true"] { background: var(--dr-on); color: var(--dr-on-ink); }
+/* Xoá luôn có biểu tượng thùng rác và chữ mận, không dùng nền đỏ của nút chính */
+.st-danger, .ed-danger.ed-btn { color: var(--dr-bad); }
+
+/* Ô cửa shoji nhỏ có mặt trời ở đầu nút chính */
+.st-main:not(.st-small):not(:has(.ic))::before { content: ""; width: 25px; height: 26px; margin-left: -5px; background: url("/art/nhat/cua-so-nut.webp") center / contain no-repeat; }
+
+@media (hover: hover) and (pointer: fine) {
+  .st-btn:not(:disabled, .st-main, .st-icon):hover, .ed-btn:not(:disabled, .ed-main, [aria-pressed="true"]):hover, :is(.st-chips, .ed-groups, .st-stage-pick) button:not([aria-pressed="true"]):hover { --giay: var(--giay-re); border-image-source: var(--nut-re); }
+  .st-main:not(:disabled):hover, .ed-main.ed-btn:not(:disabled):hover { --giay: #b22f17; border-image-source: url("/art/nhat/nut-do-dam.webp"); }
+  .st-btn.st-icon:not(:disabled):hover, .ed-icon:not(:disabled, [aria-pressed="true"]):hover { background: var(--dr-hover); }
+}
+
+/* ── Ô nhập, ô chọn ── */
+.st-input, .ed-input, .ed-search { border: 1.5px solid var(--dr-edge); border-radius: 9px; }
+:is(.st-input, .ed-input):focus-visible, .ed-search:focus-within { border-color: var(--st-accent); outline: 3px solid color-mix(in srgb, var(--dr-focus) 55%, transparent) !important; outline-offset: 0 !important; }
+select:is(.st-input, .ed-input) { appearance: none; padding-right: 38px; background-image: url("/art/nhat/xuong.webp"); background-repeat: no-repeat; background-position: right 11px center; background-size: 17px; text-overflow: ellipsis; }
+:is(.ad-check, .ed-check) input { appearance: none; width: 24px; height: 24px; flex: none; margin: 0; border: 0; border-radius: 6px; background: url("/art/nhat/o.webp") center / contain no-repeat; cursor: pointer; }
+:is(.ad-check, .ed-check) input:checked { background-image: url("/art/nhat/o-tich.webp"); }
+:is(.ad-check, .ed-check) input:disabled { opacity: 0.5; filter: grayscale(0.7); cursor: default; }
+:is(.st, .ed, .st-dialog, .ed-dialog) ::selection { background: #ffc98f; color: #2a2140; }
+
+/* ── Nhãn lọc, thẻ chuyển, mục lục ── */
+:is(.st-chips, .ed-groups, .st-stage-pick) button { border-image-width: 12px; }
+:is(.st-chips, .ed-groups, .st-stage-pick) button:active { transform: scale(0.96); }
+:is(.st-chips, .ed-groups, .st-stage-pick) button[aria-pressed="true"] { --giay: #ef8a2f; border-image-source: url("/art/nhat/nut-cam.webp"); color: var(--dr-on-ink); box-shadow: none; }
+.ed-groups button { min-height: 32px; }
+.st-seg, .ed-segment { border: 1.5px solid var(--dr-edge); border-radius: 10px; }
+.st-seg button, .ed-segment button { border-radius: 7px; }
+:is(.st-seg, .ed-segment) button[aria-pressed="true"] { background: var(--dr-on); color: var(--dr-on-ink); box-shadow: none; }
+:is(.st-seg, .ed-segment, .ed-groups, .st-chips) [aria-pressed="true"] .ic { filter: brightness(0) opacity(0.82); }
+.st-tabs a[aria-current="page"] { background: var(--dr-hover); color: var(--st-ink); box-shadow: inset 4px 0 0 var(--st-accent); }
+.ed-rail button[aria-pressed="true"] { background: var(--ed-accent-soft); color: #a92c12; box-shadow: inset 0 0 0 1.5px var(--dr-edge); }
+.st-nav nav a[aria-current="page"] { border-color: var(--st-accent); }
+.st-avatar { border: 2px solid var(--dr-edge); }
+
+/* ── Khung, thẻ, cửa sổ: nẹp gỗ mảnh ── */
+.st-card, .st-item, .st-empty, .st-dialog, .ed-dialog, .st-menu { border: 7px solid transparent; border-image: var(--vien) 44 / 15px / 0 stretch; border-radius: 16px; background-clip: padding-box; }
+.st-menu { background-clip: border-box; padding: 4px; }
+.st-dialog, .ed-dialog { background-clip: border-box; }
+.st-item { padding: 10px 12px; }
+.st-item-pic, .st-pics > *, .st-tpl-pic { border: 1.5px solid var(--dr-edge); }
+.st-tpl-pic { box-shadow: none; }
+.st-pics li button { background: var(--st-paper); border: 1.5px solid var(--dr-edge); }
+.st-drop { border: 1.5px dashed var(--dr-edge); }
+.st-tpl em { background: var(--dr-on); color: var(--dr-on-ink); border-radius: 7px; }
+/* Ô cửa shoji nhỏ ở đầu cửa sổ */
+.st-dialog > div::before { content: ""; justify-self: center; width: 58px; height: 60px; margin-bottom: -10px; background: url("/art/nhat/cua-so.webp") center / contain no-repeat; }
+.ed-card, .ed-variant, .ed-layer, .ed-list-item, .ed-fonts button, .ed-mine .ed-thumb { border-color: var(--dr-edge); border-radius: 9px; }
+.ed-card[aria-pressed="true"], .ed-layer.is-on { border-color: var(--ed-accent); box-shadow: 0 0 0 2px #ffc98f; }
+.st :is(hr), .st-rule { border: 0; height: 1.5px; background: var(--dr-edge); }
+
+/* ── Màn hình trống ── */
+.st-empty::before { content: ""; width: 124px; height: 124px; background: url("/art/nhat/hac.webp") left bottom / contain no-repeat; }
+.st-empty.is-search::before { background-image: url("/art/nhat/thuyen.webp"); }
+.st-empty.is-work::before { background-image: url("/art/nhat/hop.webp"); }
+
+/* ── Đang mở, các bước ── */
+.ed-wait::before { content: ""; width: 104px; height: 116px; background: url("/art/nhat/sao.webp") center / contain no-repeat; animation: st-spin 5s linear infinite; }
+/* Cây lớn theo số bước đã xong trong phần hướng dẫn */
+.ed-grow { width: 128px; height: 128px; margin-inline: auto; flex: none; background: url("/art/ui/cay-lon.webp") calc(var(--stage) * 25%) 0 / 500% 100% no-repeat; }
+.ed-guide li.is-done > i { background: var(--ed-accent); border-color: var(--ed-accent); color: #fff; }
+.ed-guide li.is-done > i .ic { filter: brightness(0) invert(1); }
+@media (max-width: 899px) { .ed-grow { display: none; } }
+
+/* ── Thông báo, thanh cuộn ── */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] { border: 1.5px solid var(--dr-edge); border-radius: 11px; font-weight: 600; }
+.ed-slug { border-color: var(--dr-edge); border-radius: 9px; }
+.st, .st-dialog, .ed-panel-body, .ed-dialog { scrollbar-color: color-mix(in srgb, var(--dr-edge) 80%, transparent) transparent; }
+
+@media (max-width: 860px) {
+  .ed-top .ed-status { min-width: 0; }
+  .ed-top .ed-segment button { padding-inline: 7px; font-size: 12.5px; min-height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-btn, .ed-btn, .st-chips button, .ed-groups button, .st-stage-pick button { transition: none; }
+  .ed-wait::before { animation: none; }
+}

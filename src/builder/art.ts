@@ -1,7 +1,15 @@
 /** Tranh có sẵn để người dùng đặt tạm vào trang, hoặc giữ luôn */
 export const ART_LIBRARY = [
+  { src: "/art/vuon-cay.webp", name: "Vườn cây" },
+  { src: "/art/cay-khung-tranh.webp", name: "Cây treo tranh" },
   { src: "/art/rung-dem.webp", name: "Rừng đêm" },
   { src: "/art/pho-hoi-an.webp", name: "Chiều phố Hội" },
+  { src: "/art/canh-trang.webp", name: "Cổng đá dưới trăng" },
+  { src: "/art/ho-son-mai.webp", name: "Hồ sơn mài" },
+  { src: "/art/pho-pixel.webp", name: "Phố pixel" },
+  { src: "/art/ca-voi.webp", name: "Đền chìm và cá voi" },
+  { src: "/art/dua-ghe-ngo.webp", name: "Đua ghe ngo" },
+  { src: "/art/nam-nhan-vat.webp", name: "Năm nhân vật" },
   { src: "/art/nguoi-gac-rung.webp", name: "Người gác rừng" },
   { src: "/art/xuong-doc.webp", name: "Xuống dốc" },
   { src: "/art/pixel-giao-hang.webp", name: "Người giao hàng" },

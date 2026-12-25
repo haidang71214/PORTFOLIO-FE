@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, CloudOff, Eye, Layers, LayoutGrid, LifeBuoy, Loader2, Monitor, Palette, PenTool, Redo2, Smartphone, Undo2, X } from "lucide-react";
+import { Check, CloudOff, Eye, Layers, LayoutGrid, LifeBuoy, Loader2, Monitor, Palette, PenTool, Redo2, Smartphone, Undo2, X } from "@/components/site/icons";
 import { toast } from "sonner";
 import { useGetMyComponentsQuery } from "@/store/queries/builder";
 import { blockType } from "../catalog";

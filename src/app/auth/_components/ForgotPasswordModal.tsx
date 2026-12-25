@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/site/icons";
 import { Modal } from "@/components/site/Modal";
 import { useForgotPasswordMutation } from "@/store/queries/auth";
 import { errorMessage } from "@/utils/errorMessage";
