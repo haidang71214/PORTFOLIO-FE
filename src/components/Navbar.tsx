@@ -14,7 +14,7 @@ import ThemeToggle from "@/Provider/ThemeToggle";
 import LanguageToggle from "./LanguageToggle";
 
 /** Portfolio công khai kiểu cũ có khung riêng */
-const HIDDEN = /^\/(admin|portfolio)(\/|$)|^\/auth\/admin-login/;
+const HIDDEN = /^\/portfolio(\/|$)/;
 
 export default function Navbar() {
   return HIDDEN.test(usePathname() ?? "") ? null : <NavbarContent />;
