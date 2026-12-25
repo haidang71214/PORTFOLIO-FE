@@ -4,7 +4,7 @@ import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number | string };
 
-const SHEET = "/art/ui/bieu-tuong.webp";
+const SHEET = "/art/nhat/bieu-tuong.webp";
 const CELL = 96;
 const COLUMNS = 6;
 const ROWS = 8;
@@ -83,14 +83,12 @@ export const Sparkles = drawn(46);
 export const PenTool = Sparkles;
 export const Store = drawn(47);
 
-/** Chong chóng quay trong lúc chờ */
+/** Ngôi sao gỗ ghép kiểu Nhật, xoay trong lúc chờ */
 export function Loader2({ size = 20, className, ...rest }: IconProps) {
   const box = Number(size) + 4;
   return (
-    <svg width={box} height={box} viewBox="0 0 48 48" className={`ic ${className ?? ""}`} aria-hidden="true" stroke="#2b2350" strokeWidth="3" strokeLinejoin="round" {...rest}>
-      <path d="M24 24 24 4Q38 4 38 14Z" fill="#fb6356" /><path d="M24 24 44 24Q44 38 34 38Z" fill="#fdc52f" />
-      <path d="M24 24 24 44Q10 44 10 34Z" fill="#5fb35f" /><path d="M24 24 4 24Q4 10 14 10Z" fill="#57b4f0" />
-      <circle cx="24" cy="24" r="4" fill="#fff6e2" />
+    <svg width={box} height={box} viewBox="0 0 128 142" className={`ic ${className ?? ""}`} aria-hidden="true" {...rest}>
+      <image href="/art/nhat/sao.webp" width="128" height="142" />
     </svg>
   );
 }
