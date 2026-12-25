@@ -2,7 +2,7 @@
 
 import { use, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowLeft, Loader2, Monitor, Smartphone } from "@/components/site/icons";
+import { ArrowLeft, Loader2, Monitor, Smartphone } from "lucide-react";
 import { PageView } from "@/builder/PageView";
 import { allTemplates, styleOf } from "@/builder/templates";
 import { Scaled, priceOf } from "@/components/site/Preview";

@@ -1,10 +1,10 @@
-// Biểu tượng vẽ tay của web. Tên giống lucide-react để thay qua lại được.
+// Biểu tượng vẽ tay của trình ghép. Tên giống lucide-react để thay qua lại được.
 // Tất cả nằm trong một ảnh (6 cột, mỗi ô 96px) nên trình duyệt chỉ tải một lần.
 import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number | string };
 
-const SHEET = "/art/nhat/bieu-tuong.webp";
+const SHEET = "/art/ghep/bieu-tuong.webp";
 const CELL = 96;
 const COLUMNS = 6;
 const ROWS = 8;
@@ -83,12 +83,12 @@ export const Sparkles = drawn(46);
 export const PenTool = Sparkles;
 export const Store = drawn(47);
 
-/** Ngôi sao gỗ ghép kiểu Nhật, xoay trong lúc chờ */
+/** Ngôi sao giấy xoay trong lúc chờ */
 export function Loader2({ size = 20, className, ...rest }: IconProps) {
   const box = Number(size) + 4;
   return (
     <svg width={box} height={box} viewBox="0 0 128 142" className={`ic ${className ?? ""}`} aria-hidden="true" {...rest}>
-      <image href="/art/nhat/sao.webp" width="128" height="142" />
+      <image href="/art/ghep/sao.webp" width="128" height="142" />
     </svg>
   );
 }

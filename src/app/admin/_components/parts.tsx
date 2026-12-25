@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Loader2, Search } from "@/components/site/icons";
+import { Loader2, Search } from "lucide-react";
 import type { AuthUser } from "@/types";
 import { errorMessage } from "@/utils/errorMessage";
 

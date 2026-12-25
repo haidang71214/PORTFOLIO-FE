@@ -1,7 +1,7 @@
 "use client";
 
 import "@/builder/editor/editor.css";
-import "@/app/drawn.css";
+import "@/builder/editor/drawn.css";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Loader2 } from "@/components/site/icons";

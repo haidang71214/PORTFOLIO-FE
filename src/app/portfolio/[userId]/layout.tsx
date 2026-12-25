@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useGetProfileQuery } from "@/store/queries/profile";
 import ThemeJor1Layout from "@/app/ThemesPortfolioCommon/Jonarlist/ThemeJor1/layout";
 import ThemeIT1Layout from "@/app/ThemesPortfolioCommon/IT/ThemeIT1/layout";
-import { Loader2, ShieldAlert } from "@/components/site/icons";
+import { Loader2, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 
 export default function PortfolioDynamicLayout({

@@ -2,7 +2,6 @@
 
 @import "tailwindcss";
 @import "./site.css";
-@import "./drawn.css";
 @config "../../tailwind.config.js";
 
 html {

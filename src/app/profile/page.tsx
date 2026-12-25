@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ImagePlus, Loader2 } from "@/components/site/icons";
+import { ImagePlus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { LocalPicture, okImage } from "@/components/site/LocalPicture";
 import { MAJORS } from "@/constants/majors";

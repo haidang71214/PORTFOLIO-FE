@@ -1,0 +1,59 @@
+/* Nút, nhãn lọc và chi tiết nhỏ của trình ghép: giấy cắt bo góc mềm, màu tím than và đỏ san hô.
+   Mảnh tranh nằm trong /art/ghep, căng bằng border-image nên góc không méo. Chữ luôn là chữ thật. */
+.ed, .ed-start, .ed-wait, .ed-dialog, .ed-preview-off {
+  --nut: url("/art/ghep/nut-trang.webp"); --giay: #fff;
+  --dr-edge: #c3c6dc; --dr-hover: #eef0fa; --dr-on: #2b2950;
+}
+.ic { flex: none; overflow: hidden; }
+
+/* ── Nút ── */
+.ed-btn, .ed-groups button {
+  border: 0 solid transparent; border-radius: 10px;
+  /* Lớp màu lót dưới tranh, che khe hở giữa các mảnh khi nút có bề rộng lẻ */
+  background: linear-gradient(var(--giay), var(--giay)) center / calc(100% - 12px) calc(100% - 14px) no-repeat;
+  border-image: var(--nut) 44 fill / 12px / 0 stretch; transition: transform 140ms var(--ed-ease), filter 140ms ease;
+}
+.ed-main.ed-btn { --giay: #d9331a; --nut: url("/art/ghep/nut-do.webp"); color: #fff; }
+:is(.ed-btn, .ed-groups button)[aria-pressed="true"] { --giay: var(--dr-on); --nut: url("/art/ghep/nut-tim.webp"); background: linear-gradient(var(--giay), var(--giay)) center / calc(100% - 12px) calc(100% - 14px) no-repeat; color: #fff; }
+.ed-btn:is(:disabled, [aria-disabled="true"]) { opacity: 0.55; filter: grayscale(0.75); transform: none; }
+.ed-btn:active { transform: scale(0.97); }
+.ed-groups button { min-height: 32px; }
+.ed-groups button:active { transform: scale(0.96); }
+.ed-icon[aria-pressed="true"] { background: var(--dr-on); border-color: var(--dr-on); }
+/* Biểu tượng trên nền đậm chuyển thành trắng */
+.ed-main .ic, :is(.ed-btn, .ed-icon, .ed-groups button, .ed-segment button)[aria-pressed="true"] .ic, .ed-guide li.is-done > i .ic { filter: brightness(0) invert(1); }
+
+@media (hover: hover) and (pointer: fine) {
+  .ed-btn:not(:disabled, .ed-main, [aria-pressed="true"]):hover, .ed-groups button:not([aria-pressed="true"]):hover { --giay: #eef0fa; --nut: url("/art/ghep/nut-trang-dam.webp"); background: linear-gradient(var(--giay), var(--giay)) center / calc(100% - 12px) calc(100% - 14px) no-repeat; }
+  .ed-main.ed-btn:not(:disabled):hover { --giay: #bf2a14; --nut: url("/art/ghep/nut-do-dam.webp"); background: linear-gradient(var(--giay), var(--giay)) center / calc(100% - 12px) calc(100% - 14px) no-repeat; }
+}
+
+/* ── Ô nhập, ô chọn ── */
+.ed-input, .ed-search { border: 1.5px solid var(--dr-edge); }
+.ed-input:focus-visible, .ed-search:focus-within { border-color: var(--dr-on); outline: 3px solid rgb(43 41 80 / 0.25) !important; outline-offset: 0 !important; }
+select.ed-input { appearance: none; padding-right: 38px; background-image: url("/art/ghep/xuong.webp"); background-repeat: no-repeat; background-position: right 11px center; background-size: 17px; text-overflow: ellipsis; }
+.ed-check input { appearance: none; width: 24px; height: 24px; flex: none; margin: 0; border: 0; border-radius: 6px; background: url("/art/ghep/o.webp") center / contain no-repeat; cursor: pointer; }
+.ed-check input:checked { background-image: url("/art/ghep/o-tich.webp"); }
+.ed-check input:disabled { opacity: 0.5; filter: grayscale(0.7); cursor: default; }
+
+/* ── Thẻ chuyển, cột trái, thẻ khối ── */
+.ed-segment { border: 1.5px solid var(--dr-edge); border-radius: 10px; }
+.ed-segment button { border-radius: 7px; }
+.ed-segment button[aria-pressed="true"] { background: var(--dr-on); color: #fff; box-shadow: none; }
+.ed-card, .ed-variant, .ed-layer, .ed-list-item, .ed-fonts button, .ed-mine .ed-thumb, .ed-slug { border-color: var(--dr-edge); }
+
+/* ── Đang mở, các bước ── */
+.ed-wait::before { content: ""; width: 104px; height: 116px; background: url("/art/ghep/sao.webp") center / contain no-repeat; animation: st-spin 5s linear infinite; }
+/* Cây lớn theo số bước đã xong trong phần hướng dẫn */
+.ed-grow { width: 128px; height: 128px; margin-inline: auto; flex: none; background: url("/art/ui/cay-lon.webp") calc(var(--stage) * 25%) 0 / 500% 100% no-repeat; }
+.ed-guide li.is-done > i { background: var(--ed-accent); border-color: var(--ed-accent); color: #fff; }
+@media (max-width: 899px) { .ed-grow { display: none; } }
+
+@media (max-width: 860px) {
+  .ed-top .ed-status { min-width: 0; }
+  .ed-top .ed-segment button { padding-inline: 7px; font-size: 12.5px; min-height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed-btn, .ed-groups button { transition: none; }
+  .ed-wait::before { animation: none; }
+}

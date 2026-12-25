@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ImagePlus, Loader2, Pencil, Plus, Trash2 } from "@/components/site/icons";
+import { ImagePlus, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { templateDoc } from "@/utils/blockTemplate";
 import { CountdownTimer } from "@/components/common/CountdownTimer";
