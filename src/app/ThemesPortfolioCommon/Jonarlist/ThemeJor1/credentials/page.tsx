@@ -67,6 +67,8 @@ export default function CredentialsPage() {
     );
   }
 
+  // Dữ liệu mẫu chỉ dùng khi xem thử theme, không hiện trên trang của user thật
+  const isDemo = !finalUserId;
   const certList = certs || [];
   const expList = experiences || [];
 
@@ -84,7 +86,7 @@ export default function CredentialsPage() {
         credentialUrl: c.credential_url || "#",
         rotate: index % 2 === 0 ? "rotate-[1.5deg]" : "-rotate-[1.5deg]",
       }))
-    : DEFAULT_CREDENTIALS;
+    : isDemo ? DEFAULT_CREDENTIALS : [];
 
   // Map timeline
   const mappedTimeline = hasLiveExps
@@ -94,7 +96,7 @@ export default function CredentialsPage() {
           event: `${e.position} tại ${e.company_name}`,
         }))
         .sort((a, b) => b.year.localeCompare(a.year))
-    : DEFAULT_TIMELINE;
+    : isDemo ? DEFAULT_TIMELINE : [];
 
   return (
     <div className="max-w-4xl mx-auto space-y-20">
@@ -126,6 +128,9 @@ export default function CredentialsPage() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-8">
+          {mappedCredentials.length === 0 && (
+            <p className="font-['Source_Serif_4'] text-[#45474c] italic">Chưa có chứng chỉ nào.</p>
+          )}
           {mappedCredentials.map((cred, idx) => (
             <div
               key={cred.title + idx}
@@ -186,6 +191,9 @@ export default function CredentialsPage() {
           <div className="absolute left-[28px] top-0 bottom-0 w-[2px] bg-[#b52426]/20" />
 
           <div className="space-y-8">
+            {mappedTimeline.length === 0 && (
+              <p className="font-['Source_Serif_4'] text-[#45474c] italic">Chưa có kinh nghiệm nào.</p>
+            )}
             {mappedTimeline.map((item, i) => (
               <div key={item.year + i} className="relative flex gap-8 items-start">
                 {/* Dot */}

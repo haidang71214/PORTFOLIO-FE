@@ -14,15 +14,15 @@ import { baseApi } from "../base";
 function buildArticleFormData(params: Record<string, any>): FormData {
   const fd = new FormData();
   if (params.title)         fd.append("title", params.title);
-  if (params.summary)       fd.append("summary", params.summary);
+  if (params.summary !== undefined)       fd.append("summary", params.summary);
   if (params.contentUrl)    fd.append("contentUrl", params.contentUrl);
   if (params.publisherName) fd.append("publisherName", params.publisherName);
-  if (params.category)      fd.append("category", params.category);
-  if (params.publishedAt)   fd.append("publishedAt", params.publishedAt);
+  if (params.category !== undefined)      fd.append("category", params.category);
+  if (params.publishedAt !== undefined)   fd.append("publishedAt", params.publishedAt);
   if (params.image)         fd.append("image", params.image);
   if (params.tags) {
-    // Backend expects tags as JSON array in form-data
-    params.tags.forEach((tag: string) => fd.append("tags", tag));
+    // "tags[]" để backend luôn nhận mảng, kể cả khi chỉ có 1 tag
+    params.tags.forEach((tag: string) => fd.append("tags[]", tag));
   }
   return fd;
 }

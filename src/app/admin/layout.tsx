@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAppSelector, useAppDispatch } from "@/utils/redux";
 import { clearLoginToken } from "@/store/slices/auth";
+import { useLogoutMutation } from "@/store/queries/auth";
 import { 
   LayoutDashboard, 
   Users, 
@@ -28,6 +29,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { isAuthenticatedAccount, user } = useAppSelector((state) => state.auth);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
+  const [logout] = useLogoutMutation();
+
   // Client-side authentication check
   useEffect(() => {
     if (!isAuthenticatedAccount) {
@@ -39,7 +42,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   }, [isAuthenticatedAccount, user, router]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await logout();
     dispatch(clearLoginToken());
     router.push("/auth/login");
   };

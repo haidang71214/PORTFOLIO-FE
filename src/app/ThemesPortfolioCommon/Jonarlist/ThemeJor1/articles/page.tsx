@@ -73,21 +73,23 @@ export default function ArticlesPage() {
     );
   }
 
+  // Dữ liệu mẫu chỉ dùng khi xem thử theme, không hiện trên trang của user thật
+  const isDemo = !finalUserId;
   const list = articles || [];
 
   // Determine items to display
   const hasLiveArticles = list.length > 0;
 
   // Map live articles to structured objects
-  const mappedArticles = list.map((art: any, index: number) => ({
+  const mappedArticles = list.map((art, index) => ({
     id: art.id,
     title: art.title,
-    publisher: art.publisherName,
-    date: art.publishedAt ? new Date(art.publishedAt).toLocaleDateString("vi-VN") : "Bản thảo",
+    publisher: art.publisher_name,
+    date: art.published_at ? new Date(art.published_at).toLocaleDateString("vi-VN") : "Bản thảo",
     excerpt: art.summary || "Chi tiết bài viết xem trong link đính kèm.",
-    contentUrl: art.contentUrl,
+    contentUrl: art.content_url,
     category: art.category || "General",
-    image: art.image_url || "https://lh3.googleusercontent.com/aida-public/AB6AXuAxIAxo4RxuuJG9xZR6Q0c4ijBk7aS-zy_d3XmkaWq8JMnzZQJwfX_1qkl6GHhmrerLWzsPBsfty5mCB6QPKjPuu_5UHHvUn7w9_16v1NrJ5-oY2OWU6s9x9mNXSMb-W_-xNJQcZWDjMX3uKUtc-Vtp7UGqUqkt4Z4Tq0YsL2xjyeqoCB_v7vqC7D1jqNowinRxHw1D_dcFG6sfqDGPrInTOKsz4XuQ1043qQTGAgwFpgo0_VizXb4O7Pyf7s2NO5mR4gUKQQmLpg",
+    image: art.thumbnail_url || "https://lh3.googleusercontent.com/aida-public/AB6AXuAxIAxo4RxuuJG9xZR6Q0c4ijBk7aS-zy_d3XmkaWq8JMnzZQJwfX_1qkl6GHhmrerLWzsPBsfty5mCB6QPKjPuu_5UHHvUn7w9_16v1NrJ5-oY2OWU6s9x9mNXSMb-W_-xNJQcZWDjMX3uKUtc-Vtp7UGqUqkt4Z4Tq0YsL2xjyeqoCB_v7vqC7D1jqNowinRxHw1D_dcFG6sfqDGPrInTOKsz4XuQ1043qQTGAgwFpgo0_VizXb4O7Pyf7s2NO5mR4gUKQQmLpg",
     tags: art.tags || [],
     rotate: index % 2 === 0 ? "rotate-1" : "-rotate-1",
   }));
@@ -104,7 +106,7 @@ export default function ArticlesPage() {
         rotate: i % 2 === 0 ? "rotate-1" : "-rotate-1",
         hasWashi: i === 0
       }))
-    : DEFAULT_SNIPPETS;
+    : isDemo ? DEFAULT_SNIPPETS : [];
 
   return (
     <div className="max-w-6xl mx-auto space-y-16">
@@ -136,6 +138,10 @@ export default function ArticlesPage() {
 
       {/* ── FEATURED ARTICLES BENTO ── */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {!isDemo && !hasLiveArticles && (
+          <p className="lg:col-span-12 font-['Source_Serif_4'] text-[#45474c] italic">Chưa có bài báo nào.</p>
+        )}
+
         {/* Featured 1 — Main/First Article */}
         {featured1 ? (
           <article
@@ -210,7 +216,7 @@ export default function ArticlesPage() {
               </div>
             </div>
           </article>
-        ) : !hasLiveArticles ? (
+        ) : isDemo ? (
           /* Default Featured 1 fallback when empty */
           <article
             ref={feat1Ref}
@@ -341,7 +347,7 @@ export default function ArticlesPage() {
               </div>
             </div>
           </article>
-        ) : !hasLiveArticles ? (
+        ) : isDemo ? (
           /* Default Featured 2 fallback when empty */
           <article
             ref={feat2Ref}

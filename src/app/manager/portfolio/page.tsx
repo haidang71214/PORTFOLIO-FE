@@ -158,8 +158,6 @@ export default function ManagerPortfolioPage() {
 
   // Populate portfolio from backend
   useEffect(() => {
-    console.log(profileData);
-    
     if (profileData) {
       const p = profileData as any;
       const portfolio = p?.data ?? p;
@@ -187,7 +185,7 @@ export default function ManagerPortfolioPage() {
   const handleSavePortfolio = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await updatePortfolio({ title: title.trim() || undefined, bio: bio.trim() || undefined, github: github.trim() || undefined, linkedin: linkedin.trim() || undefined, website: website.trim() || undefined, location: location.trim() || undefined }).unwrap();
+      await updatePortfolio({ title: title.trim(), bio: bio.trim(), github: github.trim(), linkedin: linkedin.trim(), website: website.trim(), location: location.trim() }).unwrap();
       toast.success("Cập nhật portfolio thành công!");
     } catch (err: any) { toast.error(err?.data?.message || "Lỗi cập nhật portfolio!"); }
   };
@@ -209,7 +207,7 @@ export default function ManagerPortfolioPage() {
       if (editingSkillId) {
         await updateSkill({
           skillId: editingSkillId,
-          body: { name: skillForm.name.trim(), level: skillForm.level, category: skillForm.category?.trim() }
+          body: { name: skillForm.name.trim(), level: skillForm.level ?? null, category: skillForm.category?.trim() }
         }).unwrap();
         toast.success("Cập nhật skill!");
       } else {
@@ -250,7 +248,7 @@ export default function ManagerPortfolioPage() {
   const handleUpsertExp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!expForm.company_name.trim() || !expForm.position.trim() || !expForm.start_date) { toast.error("Điền công ty, vị trí và ngày bắt đầu!"); return; }
-    const payload: UpsertExpRequest = { ...expForm, id: editingExpId ?? undefined };
+    const payload: UpsertExpRequest = { ...expForm, end_date: expForm.end_date || undefined, id: editingExpId ?? undefined };
     try {
       if (editingExpId) { await updateExp(payload).unwrap(); toast.success("Cập nhật kinh nghiệm!"); }
       else { await createExp(payload).unwrap(); toast.success("Thêm kinh nghiệm mới!"); }
@@ -273,11 +271,11 @@ export default function ManagerPortfolioPage() {
         await updateArticle({
           id: editingArticleId,
           title: articleForm.title.trim(),
-          summary: articleForm.summary?.trim() || undefined,
+          summary: articleForm.summary?.trim() ?? "",
           contentUrl: articleForm.contentUrl.trim(),
           publisherName: articleForm.publisherName.trim(),
-          category: articleForm.category || undefined,
-          publishedAt: articleForm.publishedAt || undefined,
+          category: articleForm.category ?? "",
+          publishedAt: articleForm.publishedAt ?? "",
           image: articleImageFile ?? undefined,
           tags: articleForm.tags?.length ? articleForm.tags : undefined,
         }).unwrap();
@@ -658,7 +656,7 @@ export default function ManagerPortfolioPage() {
                           {c.credential_url&&<a href={c.credential_url} target="_blank" rel="noopener noreferrer" className="text-[10px] text-[var(--pm)] flex items-center gap-0.5 hover:underline"><ExternalLink size={9}/>Xem chứng chỉ</a>}
                         </div>
                         <div className="flex gap-1 shrink-0">
-                          <button onClick={()=>{setCertForm({name:c.name,organization:c.organization??"",issue_date:c.issue_date??"",expiration_date:c.expiration_date??"",credential_id:c.credential_id??"",credential_url:c.credential_url??""});setEditingCertId(c.id);}} className="pm-btn pm-g p-2"><Settings size={13}/></button>
+                          <button onClick={()=>{setCertForm({name:c.name,organization:c.organization??"",issue_date:c.issue_date?.slice(0,10)??"",expiration_date:c.expiration_date?.slice(0,10)??"",credential_id:c.credential_id??"",credential_url:c.credential_url??""});setEditingCertId(c.id);}} className="pm-btn pm-g p-2"><Settings size={13}/></button>
                           <button onClick={()=>handleDeleteCert(c.id)} disabled={deletingCert} className="pm-btn pm-d p-2"><Trash2 size={13}/></button>
                         </div>
                       </div>

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useGetProfileQuery, useGetSkillsQuery } from "@/store/queries/profile";
 import { Loader2, AlertTriangle, Check, Copy } from "lucide-react";
 import { toast } from "sonner";
+import { initialAvatar } from "@/utils/portfolio";
 
 export default function ThemeIT1SettingsPage() {
   const params = useParams();
@@ -39,15 +40,17 @@ export default function ThemeIT1SettingsPage() {
   const pf = profileData as any;
   const portfolio = pf?.data ?? pf;
 
-  const displayName = portfolio?.username || portfolio?.user?.username || "Dev Architect";
-  const bio = portfolio?.bio || "System administrator for the CYBER-ARCHIVE decentralized database. Specialized in low-latency packet processing and cryptographic security layers.";
-  const location = portfolio?.location || "Orbit-Station / NE-1";
-  const email = portfolio?.email || portfolio?.user?.email || "architect@cyber-archive.net";
-  const userAvatar = portfolio?.images_url || portfolio?.user?.images_url || "https://lh3.googleusercontent.com/aida-public/AB6AXuByrgvYTsOYWSgBwG91RrSp-NzpAsksaj9-3Cav-m4uHxAVjsBCWUE4GDAY1RPLhPKssJLJvnIwXxYmMqOylZI51rTSjJPEB_9Uv0RFJpdMNtPNC6XnFAfWtWnq7e7BBeQvbQeB--r4oNEq0KRFzOoJlRfsuTuKuR9AteC_cvJbDFGA0bU9ucKYF0-10-F4UZDqmFcVG4CrY4I2YcwnS3maFn-slvTRWWyu6usd6nODF8XX2q-8_WAgGogB8uPPfvdT93XbcOxNGQ";
+  // Dữ liệu mẫu chỉ dùng khi xem thử theme, không hiện trên trang của user thật
+  const isDemo = !finalUserId;
+  const displayName = portfolio?.username || portfolio?.user?.username || (isDemo ? "Dev Architect" : "");
+  const bio = portfolio?.bio || (isDemo ? "System administrator for the CYBER-ARCHIVE decentralized database. Specialized in low-latency packet processing and cryptographic security layers." : "");
+  const location = portfolio?.location || (isDemo ? "Orbit-Station / NE-1" : "");
+  const email = portfolio?.email || portfolio?.user?.email || (isDemo ? "architect@cyber-archive.net" : "");
+  const userAvatar = portfolio?.images_url || portfolio?.user?.images_url || (isDemo ? "https://lh3.googleusercontent.com/aida-public/AB6AXuByrgvYTsOYWSgBwG91RrSp-NzpAsksaj9-3Cav-m4uHxAVjsBCWUE4GDAY1RPLhPKssJLJvnIwXxYmMqOylZI51rTSjJPEB_9Uv0RFJpdMNtPNC6XnFAfWtWnq7e7BBeQvbQeB--r4oNEq0KRFzOoJlRfsuTuKuR9AteC_cvJbDFGA0bU9ucKYF0-10-F4UZDqmFcVG4CrY4I2YcwnS3maFn-slvTRWWyu6usd6nODF8XX2q-8_WAgGogB8uPPfvdT93XbcOxNGQ" : initialAvatar(displayName));
 
   const skillTags = skills && skills.length > 0
     ? skills.slice(0, 3).map(s => s.name.toUpperCase().replace(/\./g, "_"))
-    : ["PYTHON_CORE", "NEURAL_NETS", "SYS_ADMIN"];
+    : !isDemo ? [] : ["PYTHON_CORE", "NEURAL_NETS", "SYS_ADMIN"];
 
   const handleCopyApiKey = () => {
     const key = `CA-${finalUserId.substring(0, 8).toUpperCase()}-XK92-0012`;

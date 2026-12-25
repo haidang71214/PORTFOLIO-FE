@@ -8,7 +8,7 @@ import {
 } from "@reduxjs/toolkit/query/react";
 // phần này là do tôi lười nên setup ở đây để lôi ra dùng nếu có api nào 
 // mà không cần token thì bỏ qua 
-export const rawBaseQuery = fetchBaseQuery({
+const fetchQuery = fetchBaseQuery({
   baseUrl: BASE_URL,
   credentials: "include",
   prepareHeaders: (headers, { endpoint }) => {
@@ -26,6 +26,21 @@ export const rawBaseQuery = fetchBaseQuery({
     return headers;
   },
 });
+
+// Backend bọc mọi response trong { data, message, statusCode, ... }.
+// Bóc lớp vỏ này ở một chỗ để các endpoint nhận thẳng dữ liệu bên trong.
+const isEnvelope = (body: unknown): body is { data: unknown } =>
+  typeof body === "object" && body !== null && "data" in body && "statusCode" in body;
+
+export const rawBaseQuery: BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError
+> = async (args, api, extraOptions) => {
+  const result = await fetchQuery(args, api, extraOptions);
+  if (result.error || !isEnvelope(result.data)) return result;
+  return { data: result.data.data, meta: result.meta };
+};
 
 let isRefreshing = false;
 
@@ -53,7 +68,14 @@ export const baseQueryWithReauth: BaseQueryFn<
   // Xử lý an toàn cho url (args có thể là string hoặc object)
   const url = typeof args === "string" ? args : args.url;
 
-  if (result.error?.status === 401 && !url?.includes("extend-token")) {
+  // Chỉ refresh khi đang có phiên đăng nhập: khách xem trang công khai hoặc
+  // người vừa nhập sai mật khẩu thì trả luôn lỗi 401 gốc.
+  const canRefresh =
+    !!webStorageClient.getToken() &&
+    !url?.includes("extend-token") &&
+    !url?.includes("/auth/login");
+
+  if (result.error?.status === 401 && canRefresh) {
 
 
     if (!isRefreshing) {

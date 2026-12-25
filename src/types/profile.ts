@@ -11,21 +11,25 @@ export interface ProfileData {
   linkedin: string | null;
   website: string | null;
   location: string | null;
-  avatar_url: string | null;
   theme_id: string | null;
-  created_at: string;
-  updated_at: string;
+  // Chủ portfolio — chỉ có trong GET /profile/:id
+  user?: {
+    username: string;
+    email: string;
+    images_url: string | null;
+    major: string;
+    created_at: string;
+  };
 }
 
 // Response: GET /profile/:id
-export interface GetProfileResponse {
-  data: ProfileData;
-}
+export type GetProfileResponse = ProfileData;
 
 // ============================================
 // PORTFOLIO UPDATE TYPES — PATCH /profile/me/portfolio
 // ============================================
 
+// Bỏ trống field = giữ nguyên, gửi "" = xoá giá trị đang lưu
 export interface UpdatePortfolioRequest {
   title?: string;
   bio?: string;
@@ -36,10 +40,7 @@ export interface UpdatePortfolioRequest {
 }
 
 // Response: PATCH /profile/me/portfolio
-export interface UpdatePortfolioResponse {
-  data?: ProfileData;
-  message?: string;
-}
+export type UpdatePortfolioResponse = ProfileData;
 
 // ============================================
 // THEME TYPES
@@ -73,10 +74,7 @@ export interface ChangeThemeRequest {
 }
 
 // Response: PATCH /profile/me/theme | /profile/admin/theme/:userId
-export interface ChangeThemeResponse {
-  data?: ProfileData;
-  message?: string;
-}
+export type ChangeThemeResponse = ProfileData;
 
 // Request: PATCH /profile/admin/theme/:userId
 export interface AdminChangeThemeRequest {
@@ -104,7 +102,7 @@ export type GetSkillsResponse = Skill[];
 // Request: PATCH /profile/me/skills/:id  (id là skill ID, để "" nếu tạo mới)
 export interface UpsertSkillRequest {
   name: string;
-  level?: number;
+  level?: number | null;   // null = xoá mức độ
   category?: string;
 }
 

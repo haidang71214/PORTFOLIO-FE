@@ -23,13 +23,11 @@ export interface LoginRequest {
   password: string;
 }
 
-// Response: POST /auth/login => { response: { token, refreshToken, user } }
+// Response: POST /auth/login => { accessToken, refreshToken, user }
 export interface LoginResponse {
-  response: {
-    token: string;         // Access Token (hết hạn 1h) — lưu vào localStorage/cookie
-    refreshToken: string;  // Server tự set vào HttpOnly cookie, FE nhận để lưu local nếu cần
-    user: AuthUser;
-  };
+  accessToken: string;     // Access Token — lưu vào cookie
+  refreshToken: string;    // Server tự set vào HttpOnly cookie, FE không cần lưu
+  user: AuthUser;
 }
 
 // ---------- REGISTER ----------
@@ -43,12 +41,8 @@ export interface RegisterRequest {
   images?: File;           // Optional file upload
 }
 
-// Response: POST /auth/register => { result: { data: AuthUser } }
-export interface RegisterResponse {
-  result: {
-    data: AuthUser;
-  };
-}
+// Response: POST /auth/register => AuthUser
+export type RegisterResponse = AuthUser;
 
 // ---------- FORGOT PASSWORD ----------
 // Request: POST /auth/forgotPass
@@ -70,20 +64,13 @@ export interface ResetPasswordRequest {
   newPassWord: string;     // Chú ý chữ W hoa theo API docs
 }
 
-// Response: POST /auth/reset-pass => { data: AuthUser & extras }
-export interface ResetPasswordResponse {
-  data: AuthUser & {
-    refresh_token: null;
-    resetToken: null;
-  };
-}
+// Response: POST /auth/reset-pass => AuthUser
+export type ResetPasswordResponse = AuthUser;
 
 // ---------- LOGOUT ----------
-// Response: POST /auth/logout => { result: { message: string } }
+// Response: POST /auth/logout => { message: string }
 export interface LogoutResponse {
-  result: {
-    message: string; // "logout success"
-  };
+  message: string; // "logout success"
 }
 
 // ---------- EXTEND TOKEN (Refresh Access Token) ----------
