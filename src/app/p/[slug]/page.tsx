@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { PageView } from "@/builder/PageView";
+import type { PublicPage } from "@/builder/types";
+import { str } from "@/builder/utils";
+import { BASE_URL } from "@/constants";
+import { builderEndpoint } from "@/constants/endpoints";
+
+type Props = { params: Promise<{ slug: string }> };
+
+const loadPage = cache(async (slug: string): Promise<PublicPage | null> => {
+  // Trang phải đổi ngay sau khi chủ trang xuất bản hoặc tắt link
+  const response = await fetch(`${BASE_URL}${builderEndpoint.PUBLIC_PAGE(slug)}`, { cache: "no-store" });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error("Chưa tải được portfolio");
+  return (await response.json()).data;
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const page = await loadPage((await params).slug);
+  if (!page) return { title: "Không tìm thấy portfolio" };
+  const { owner } = page.data;
+  const hero = page.doc.blocks.find((block) => block.type === "hero");
+  const title = owner.title ? `${owner.username}, ${owner.title}` : owner.username;
+  const description = (hero && str(hero.props, "body")) || owner.bio || `Portfolio của ${owner.username}`;
+  const image = (hero && str(hero.props, "image")) || owner.images_url;
+  return {
+    title: { absolute: title },
+    description,
+    openGraph: { title, description, type: "profile", ...(image?.startsWith("https://") && { images: [image] }) },
+  };
+}
+
+export default async function PublicPortfolio({ params }: Props) {
+  const page = await loadPage((await params).slug);
+  if (!page) notFound();
+  return <PageView doc={page.doc} data={page.data} />;
+}

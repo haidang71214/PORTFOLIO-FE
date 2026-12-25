@@ -1,0 +1,124 @@
+"use client";
+
+import { Component, memo, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import "./blocks.css";
+import "./styles.css";
+import { blockType } from "./catalog";
+import { portfolioFonts } from "./fonts";
+import { CANVAS, COLUMN_BELOW, canvasHeight, readingOrder } from "./layout";
+import { FRAME_MOTIONS } from "./scenes";
+import { styleId } from "./styles";
+import { themeVars } from "./theme";
+import { BLOCK_VIEWS } from "./blocks";
+import { ArtCtx, RenderCtx, type RenderContext } from "./blocks/base";
+import type { Block, CustomComponent, PageDoc, PageTheme, PortfolioData } from "./types";
+import { str } from "./utils";
+
+/** Một khối lỗi thì chỉ khối đó biến mất, cả trang vẫn xem được */
+class BlockGuard extends Component<{ mode: string; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return this.props.mode === "public" ? null : <p className="pf-empty">Khối này đang lỗi. Thử đổi mẫu khác hoặc xoá khối.</p>;
+  }
+}
+
+export const BlockContent = memo(function BlockContent({ block, mode }: { block: Block; mode: RenderContext["mode"] }) {
+  const View = BLOCK_VIEWS[block.type];
+  const artMotion = str(block.props, "artMotion");
+  const frameMotion = str(block.props, "frameMotion");
+  const art = useMemo(() => ({ art: artMotion, frame: FRAME_MOTIONS.some((item) => item.value === frameMotion) ? frameMotion : "" }), [artMotion, frameMotion]);
+  if (!View) return null;
+  const known = blockType(block.type)?.variants.some((variant) => variant.id === block.variant);
+  const variant = known ? block.variant : blockType(block.type)!.variants[0].id;
+  return (
+    <BlockGuard mode={mode} key={`${block.type}-${variant}`}>
+      <ArtCtx.Provider value={art}><View block={block} p={block.props} v={variant} /></ArtCtx.Provider>
+    </BlockGuard>
+  );
+});
+
+const SKIP_IN_MENU = new Set(["hero", "menu", "footer", "divider", "cta", "quote", "custom", "cv"]);
+
+export const anchorOf = (blocks: Block[], index: number) => {
+  const { type } = blocks[index];
+  const nth = blocks.slice(0, index).filter((block) => block.type === type).length;
+  return nth ? `${type}-${nth + 1}` : type;
+};
+
+export function PageFrame({ theme, data, components = {}, blocks = [], mode, className = "", children }: {
+  theme: PageTheme;
+  data: PortfolioData;
+  components?: Record<string, CustomComponent>;
+  blocks?: Block[];
+  mode: RenderContext["mode"];
+  className?: string;
+  children: ReactNode;
+}) {
+  const context = useMemo<RenderContext>(() => {
+    const hasData = (block: Block) => {
+      const source = blockType(block.type)?.source;
+      return mode !== "public" || !source || data[source].length > 0;
+    };
+    const nav = blocks.flatMap((block, index) =>
+      block.hidden || SKIP_IN_MENU.has(block.type) || !str(block.props, "title") || !hasData(block) ? [] : [{ id: anchorOf(blocks, index), label: str(block.props, "title") }]);
+    return { mode, data, components, nav: nav.slice(0, 7) };
+  }, [mode, data, components, blocks]);
+  return (
+    <RenderCtx.Provider value={context}>
+      <div className={`pf ${portfolioFonts} pf-mode-${mode} ${className}`} data-style={styleId(theme.style)} style={themeVars(theme)}>{children}</div>
+    </RenderCtx.Provider>
+  );
+}
+
+/** Khổ rộng thì đặt khối đúng vị trí và phóng cả trang theo màn hình, khổ hẹp thì xếp một cột */
+function FreeLayout({ blocks, children }: { blocks: Block[]; children: (block: Block, style?: CSSProperties) => ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const measure = () => {
+      const width = element.clientWidth;
+      setScale(width < COLUMN_BELOW ? 0 : Math.min(width / CANVAS, 1.35));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref}>
+      {scale === 0
+        ? readingOrder(blocks).map((block) => children(block))
+        : (
+          <div className="pf-canvas" style={{ zoom: scale, height: canvasHeight(blocks) }}>
+            {readingOrder(blocks).map((block) => children(block, placed(block)))}
+          </div>
+        )}
+    </div>
+  );
+}
+
+export const placed = ({ pos }: Block): CSSProperties | undefined =>
+  pos && { position: "absolute", left: pos.x, top: pos.y, width: pos.w, zIndex: pos.z, container: "pf / inline-size" };
+
+/** Trang người ngoài xem */
+export function PageView({ doc, data, mode = "public" }: { doc: PageDoc; data: PortfolioData; mode?: RenderContext["mode"] }) {
+  const blocks = doc.blocks.filter((block) => !block.hidden);
+  const view = (block: Block, style?: CSSProperties) => (
+    <div key={block.id} id={mode === "public" ? anchorOf(blocks, blocks.indexOf(block)) : undefined} className={`pf-block pf-t-${block.type}`} style={style}>
+      <BlockContent block={block} mode={mode} />
+    </div>
+  );
+  return (
+    <PageFrame theme={doc.theme} data={data} components={doc.components} blocks={blocks} mode={mode}>
+      {doc.mode === "free" && mode !== "thumb"
+        ? <FreeLayout blocks={blocks}>{view}</FreeLayout>
+        : blocks.map((block) => view(block))}
+    </PageFrame>
+  );
+}
