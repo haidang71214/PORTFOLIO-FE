@@ -120,6 +120,12 @@ textarea.st-input { resize: vertical; }
 .st-seg { display: inline-flex; border: 1px solid var(--st-line); border-radius: var(--st-radius); padding: 3px; background: var(--st-paper); }
 .st-seg button { min-height: 36px; padding: 0 13px; border: 0; border-radius: 7px; background: none; color: var(--st-muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
 .st-seg button[aria-pressed="true"] { background: var(--st-ink); color: var(--st-bg); }
+@media (max-width: 640px) {
+  .st-viewer-bar .st-muted { display: none; }
+  .st-viewer-bar h1 { flex: 1 1 130px; min-width: 0; font-size: 18px; order: -2; }
+  .st-viewer-bar .st-icon { order: -3; }
+  .st-viewer-bar .st-main { order: -1; }
+}
 .st-viewer { padding-block: clamp(16px, 2.4vw, 32px) 72px; }
 .st-viewer > div { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px var(--st-line); margin-inline: auto; }
 .st-viewer > .is-phone { max-width: 390px; border-radius: 30px; }
