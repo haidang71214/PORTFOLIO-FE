@@ -4,7 +4,7 @@ import React from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useGetProfileQuery } from "@/store/queries/profile";
 import ThemeJor1CredentialsPage from "@/app/ThemesPortfolioCommon/Jonarlist/ThemeJor1/credentials/page";
-import { Loader2 } from "@/components/site/icons";
+import { Loader2 } from "lucide-react";
 
 export default function PortfolioDynamicCredentialsPage() {
   const params = useParams();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, Palette } from "@/components/site/icons";
+import { ExternalLink, Palette } from "lucide-react";
 import { toast } from "sonner";
 import { templateDoc } from "@/utils/blockTemplate";
 import { Modal } from "@/components/site/Modal";

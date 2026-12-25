@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useGetProfileQuery } from "@/store/queries/profile";
 import ThemeJor1ProfilePage from "@/app/ThemesPortfolioCommon/Jonarlist/ThemeJor1/page";
 import ThemeIT1ProfilePage from "@/app/ThemesPortfolioCommon/IT/ThemeIT1/page";
-import { Loader2 } from "@/components/site/icons";
+import { Loader2 } from "lucide-react";
 
 export default function PortfolioDynamicPage() {
   const params = useParams();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { X } from "@/components/site/icons";
+import { X } from "lucide-react";
 
 /** Thẻ dialog của trình duyệt: giữ focus bên trong, bấm Esc hoặc ra ngoài để đóng */
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
