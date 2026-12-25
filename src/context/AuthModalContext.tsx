@@ -45,7 +45,7 @@ export function AuthModalProvider({ children }: { children: React.ReactNode }) {
       {active === "register" && (
         <RegisterModal
           onClose={closeAll}
-          onSwitchToForgot={openForgot}
+          onSwitchToLogin={openLogin}
         />
       )}
       {active === "forgot" && (

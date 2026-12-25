@@ -35,6 +35,7 @@ const securityHeaders = [
       // API & WebSocket (cho phép cả localhost khi phát triển)
       `connect-src 'self' https://api.lawoh.click wss://api.lawoh.click http://localhost:* ws://localhost:* http://127.0.0.1:* ws://127.0.0.1:*`,
       // Không cho phép nhúng plugin (Flash, PDF embed...)
+      "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
       "object-src 'none'",
       // Base URI chỉ được là chính nó
       "base-uri 'self'",

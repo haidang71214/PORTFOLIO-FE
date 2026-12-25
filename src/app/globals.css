@@ -1,6 +1,7 @@
 /* src/app/globals.css */
 
 @import "tailwindcss";
+@import "./site.css";
 @config "../../tailwind.config.js";
 
 html {
@@ -10,9 +11,21 @@ html {
 
 /* ── Custom Cursor — hide default OS pointer on non-touch devices ── */
 @media (pointer: fine) {
-  *,
-  *:hover {
+  body:not(:has(.app-bare)) *,
+  body:not(:has(.app-bare)) *:hover {
     cursor: none !important;
+  }
+
+  /* Cửa sổ dialog nằm trên mọi lớp nên che mất con trỏ riêng, trong đó dùng con trỏ của máy */
+  body:not(:has(.app-bare)) dialog,
+  body:not(:has(.app-bare)) dialog *,
+  body:not(:has(.app-bare)) dialog *:hover {
+    cursor: auto !important;
+  }
+
+  body:not(:has(.app-bare)) dialog :is(button, a, label, select),
+  body:not(:has(.app-bare)) dialog :is(button, a, label, select) *:hover {
+    cursor: pointer !important;
   }
 }
 
@@ -53,7 +66,6 @@ html {
 }
 
 :root {
-  --font-sans: "Montserrat", sans-serif;
   --font-mono: "Menlo", monospace;
 }
 

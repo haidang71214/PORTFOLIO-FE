@@ -200,7 +200,7 @@ export const profileAdminApi = baseApi.injectEndpoints({
         method: "PATCH",
         body: { theme_id },
       }),
-      invalidatesTags: (_r, _e, { userId }) => [{ type: "Profile", id: userId }],
+      invalidatesTags: ["Profile"],
     }),
 
     // PATCH /profile/manage/skills?id=&userId= — Admin

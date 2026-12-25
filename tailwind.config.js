@@ -95,37 +95,17 @@ const config = {
         "display-lg-mobile": ["32px", { lineHeight: "1.2", fontWeight: "700" }],
       },
     },
-    heroui: {
+  },
+  plugins: [
+    heroui({
       defaultTheme: "light",
       themes: {
-        light: {
-          colors: {
-            foreground: "#111827",
-            background: "#f9fafb",
-            primary: "#4f46e5",
-            secondary: "#10b981",
-          },
-          layout: {
-            borderRadius: "0.5rem",
-            spacing: "1rem",
-          },
-        },
-        dark: {
-          colors: {
-            foreground: "#e5e0f4",
-            background: "#131220",
-            primary: "#ddb8ff",
-            secondary: "#ffb59e",
-          },
-          layout: {
-            borderRadius: "0.5rem",
-            spacing: "1rem",
-          },
-        },
+        light: { colors: { foreground: "#16181d", background: "#f3f4f7", primary: { DEFAULT: "#d9331a", foreground: "#ffffff" } } },
+        dark: { colors: { foreground: "#eef0f4", background: "#14161b", primary: { DEFAULT: "#ff9279", foreground: "#14161b" } } },
       },
-    },
-  },
-  plugins: [heroui(), animate], // ← animate đã hỗ trợ ESM ở v1.0.7+
+    }),
+    animate,
+  ], // ← animate đã hỗ trợ ESM ở v1.0.7+
 };
 
 export default config;
