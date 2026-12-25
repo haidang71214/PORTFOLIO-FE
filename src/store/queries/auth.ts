@@ -121,6 +121,7 @@ export const authApi = baseApi.injectEndpoints({
         if (params.username) formData.append("username", params.username);
         if (params.email) formData.append("email", params.email);
         if (params.password) formData.append("password", params.password);
+        if (params.current_password) formData.append("current_password", params.current_password);
         if (params.major) formData.append("major", params.major);
         if (params.role) formData.append("role", params.role);
         if (params.images) {

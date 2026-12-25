@@ -1292,7 +1292,7 @@ const dict: Dict = {
   "Email này đang được sử dụng": "此邮箱已被使用",
   "Username không được để trống": "名称不能为空",
   "Email không hợp lệ": "邮箱无效",
-  "Mật khẩu phải từ 6 ký tự": "密码至少 6 个字符",
+  "Mật khẩu phải từ 6 ký tự": "密码至少需要 6 个字符",
   "Email không đúng định dạng": "邮箱格式不正确",
   "Email không được để trống": "邮箱不能为空",
   "Mã reset không được để trống": "重置码不能为空",
@@ -1347,7 +1347,6 @@ const dict: Dict = {
   "Đã đổi mật khẩu, bạn đăng nhập lại nhé": "密码已修改，请重新登录",
   "Chưa đổi được mật khẩu, bạn thử lại nhé": "密码修改失败，请重试",
   "Nhập mã trong email": "输入邮件中的验证码",
-  "Mã đã gửi tới {} và dùng được trong 15 phút. Nếu chưa thấy, bạn xem cả mục thư rác.": "验证码已发送到 {}，15 分钟内有效。如果没有收到，请查看垃圾邮件。",
   "Mã trong email": "邮件中的验证码",
   "Mật khẩu mới": "新密码",
   "Đổi mật khẩu": "修改密码",
@@ -1370,6 +1369,10 @@ const dict: Dict = {
   "Chưa gửi được mã lúc này, bạn thử lại sau nhé": "暂时无法发送验证码，请稍后再试",
   "Không tìm thấy dự án": "找不到项目",
   "Bạn chưa có mẫu trả phí này": "你还没有这个付费模板",
+  "Nếu {} có tài khoản, mã đã được gửi tới đó và dùng được trong 15 phút. Chưa thấy thì bạn xem cả mục thư rác.": "如果 {} 已注册，验证码已发送到该邮箱，15 分钟内有效。没看到的话，请查看垃圾邮件。",
+  "Mật khẩu hiện tại": "当前密码",
+  "Mật khẩu hiện tại chưa đúng": "当前密码不正确",
+  "Nhập mật khẩu hiện tại để đổi mật khẩu": "修改密码需要输入当前密码",
 };
 
 export default dict;

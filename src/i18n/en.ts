@@ -1347,7 +1347,6 @@ const dict: Dict = {
   "Đã đổi mật khẩu, bạn đăng nhập lại nhé": "Password changed. Please sign in again",
   "Chưa đổi được mật khẩu, bạn thử lại nhé": "The password was not changed. Please try again",
   "Nhập mã trong email": "Enter the code from your email",
-  "Mã đã gửi tới {} và dùng được trong 15 phút. Nếu chưa thấy, bạn xem cả mục thư rác.": "The code was sent to {} and works for 15 minutes. If you cannot see it, check your spam folder.",
   "Mã trong email": "Code from the email",
   "Mật khẩu mới": "New password",
   "Đổi mật khẩu": "Change password",
@@ -1370,6 +1369,10 @@ const dict: Dict = {
   "Chưa gửi được mã lúc này, bạn thử lại sau nhé": "The code cannot be sent right now. Please try again later",
   "Không tìm thấy dự án": "Project not found",
   "Bạn chưa có mẫu trả phí này": "You do not own this paid template",
+  "Nếu {} có tài khoản, mã đã được gửi tới đó và dùng được trong 15 phút. Chưa thấy thì bạn xem cả mục thư rác.": "If {} has an account, a code is on its way there and works for 15 minutes. If you cannot see it, check your spam folder.",
+  "Mật khẩu hiện tại": "Current password",
+  "Mật khẩu hiện tại chưa đúng": "The current password is not right",
+  "Nhập mật khẩu hiện tại để đổi mật khẩu": "Enter your current password to change it",
 };
 
 export default dict;

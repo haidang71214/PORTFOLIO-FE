@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { LocalPicture, okImage } from "@/components/site/LocalPicture";
 import { MAJORS } from "@/constants/majors";
 import { useAuthModal } from "@/context/AuthModalContext";
-import { useGetMeQuery, useUpdateMeMutation } from "@/store/queries/auth";
+import { useGetMeQuery, useLoginMutation, useUpdateMeMutation } from "@/store/queries/auth";
 import type { AuthUser } from "@/types";
 import { PasswordField } from "../auth/_components/fields";
 import { errorMessage } from "@/utils/errorMessage";
@@ -18,18 +18,24 @@ function AccountForm({ user }: { user: AuthUser }) {
   const [username, setUsername] = useState(user.username);
   const [major, setMajor] = useState<string>(user.major ?? "other");
   const [password, setPassword] = useState("");
+  const [current, setCurrent] = useState("");
   const [avatar, setAvatar] = useState<File>();
   const [problem, setProblem] = useState("");
   const [update, { isLoading }] = useUpdateMeMutation();
+  const [login] = useLoginMutation();
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!username.trim()) return setProblem(t("Tên hiển thị không được để trống"));
     if (password && password.length < 6) return setProblem(t("Mật khẩu mới cần ít nhất 6 ký tự"));
+    if (password && !current) return setProblem(t("Nhập mật khẩu hiện tại để đổi mật khẩu"));
     setProblem("");
     try {
-      await update({ username: username.trim(), major: major as AuthUser["major"], ...(password && { password }), ...(avatar && { images: avatar }) }).unwrap();
+      await update({ username: username.trim(), major: major as AuthUser["major"], ...(password && { password, current_password: current }), ...(avatar && { images: avatar }) }).unwrap();
+      // Đổi mật khẩu thì mọi nơi đều bị đăng xuất, kể cả ở đây
+      if (password) await login({ email: user.email, password }).unwrap();
       setPassword("");
+      setCurrent("");
       setAvatar(undefined);
       toast.success(t("Đã lưu tài khoản"));
     } catch (error) {
@@ -49,6 +55,7 @@ function AccountForm({ user }: { user: AuthUser }) {
       <div className="st-field"><span>{t("Email đăng nhập")}</span><p>{user.email}</p></div>
       <label className="st-field"><span>{t("Ngành")}</span><select className="st-input" name="major" value={major} onChange={(event) => setMajor(event.target.value)}>{MAJORS.map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}</select></label>
       <PasswordField label={t("Mật khẩu mới, để trống nếu không đổi")} name="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+      {password && <PasswordField label={t("Mật khẩu hiện tại")} name="current-password" required autoComplete="current-password" value={current} onChange={(event) => setCurrent(event.target.value)} />}
       {problem && <p className="st-error" role="alert">{problem}</p>}
       <button className="st-btn st-main" disabled={isLoading}>{isLoading && <Loader2 size={17} className="st-spin" />}{isLoading ? t("Đang lưu") : t("Lưu tài khoản")}</button>
     </form>
