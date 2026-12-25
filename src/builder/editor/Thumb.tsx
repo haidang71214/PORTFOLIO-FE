@@ -10,7 +10,7 @@ import { pageLang } from "../theme";
 
 const NO_COMPONENTS: Record<string, CustomComponent> = {};
 
-/** Chỉ vẽ nội dung khi sắp cuộn tới, vì danh mục có hơn trăm mẫu */
+/** Chỉ vẽ nội dung khi ở gần màn hình, cuộn xa thì bỏ đi để trả bộ nhớ, vì danh mục có mấy trăm mẫu */
 export function WhenNear({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [near, setNear] = useState(false);
@@ -18,13 +18,10 @@ export function WhenNear({ children, className = "" }: { children: ReactNode; cl
     const element = ref.current;
     if (!element) return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        // Khổ vẽ là 1040, --fit thu nó cho vừa thẻ ở mọi màn hình
-        element.style.setProperty("--fit", String(entry.boundingClientRect.width / 1040));
-        setNear(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: "300px" });
+      // Khổ vẽ là 1040, --fit thu nó cho vừa thẻ ở mọi màn hình
+      if (entry.isIntersecting) element.style.setProperty("--fit", String(entry.boundingClientRect.width / 1040));
+      setNear(entry.isIntersecting);
+    }, { root: element.closest(".ed-panel-body"), rootMargin: "600px" });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);

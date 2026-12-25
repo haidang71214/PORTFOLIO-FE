@@ -21,7 +21,7 @@ export function FrameTower({ children }: { children: ReactNode }) {
       <div ref={art} className="hm-art" aria-hidden="true"><div>
         {LAYERS.map(({ name, src }) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={name} src={src} alt="" draggable={false} className={`hm-${name}`} fetchPriority="low" />
+          <img key={name} src={src} srcSet={name === "dieu" || name === "thap" ? undefined : `${src.replace("/art/", "/art/nho/")} 1200w, ${src} 1536w`} sizes="100vw" alt="" draggable={false} className={`hm-${name}`} fetchPriority="low" />
         ))}
       </div></div>
       <div className="st-wrap hm-copy">{children}</div>

@@ -9,7 +9,7 @@ export const TechStack: BlockView = ({ p, v }) => {
   const groups = list(p);
   const title = str(p, "title");
   if (v === "table") return <Section title={title} narrow><ul className="pf-lines">{groups.map((group, index) => <li key={index} className="pf-line-group"><span>{group.name}</span><span>{splitList(group.tools).join(", ")}</span></li>)}</ul></Section>;
-  if (v === "layers") return <Section title={title}><ol className="pf-layers">{groups.map((group, index) => <li key={index}><h3 className="pf-h3">{group.name}</h3><ul className="pf-chips">{splitList(group.tools).map((tool) => <li key={tool}>{tool}</li>)}</ul></li>)}</ol></Section>;
+  if (v === "layers") return <Section title={title}><ol className="pf-skill-layers">{groups.map((group, index) => <li key={index}><h3 className="pf-h3">{group.name}</h3><ul className="pf-chips">{splitList(group.tools).map((tool) => <li key={tool}>{tool}</li>)}</ul></li>)}</ol></Section>;
   return <Section title={title}><ul className="pf-cells">{groups.flatMap((group) => splitList(group.tools).map((tool) => <li key={`${group.name}-${tool}`}><strong>{tool}</strong><span>{group.name}</span></li>))}</ul></Section>;
 };
 

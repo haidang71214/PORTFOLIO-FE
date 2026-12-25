@@ -5,6 +5,7 @@ import { ImageIcon } from "lucide-react";
 import type { Block, CustomComponent, PortfolioData } from "../types";
 import { sceneFor } from "../scenes";
 import { initials, isImageSrc, safeHref } from "../utils";
+import { pictureAt, pictureSet } from "../picture";
 import { LAYERED_ART } from "../layers";
 import { LayeredPicture } from "./layered";
 import { LivingLayer } from "./living";
@@ -62,7 +63,7 @@ export function Pic({ src, alt = "", className = "", label }: { src?: string | n
     const layered = moving && !art ? LAYERED_ART[src] : undefined;
     const scene = moving && !layered ? sceneFor(src, art) : undefined;
     // eslint-disable-next-line @next/next/no-img-element
-    const picture = <img className={scene || layered || frame ? "" : `pf-pic ${className}`} src={src} alt={alt} loading={mode === "public" ? "lazy" : undefined} draggable={false} />;
+    const picture = <img className={scene || layered || frame ? "" : `pf-pic ${className}`} {...(mode === "thumb" ? { src: pictureAt(src, 480) } : layered ? { src: pictureAt(src, 960) } : { ...pictureSet(src), src })} alt={alt} loading={mode === "public" ? "lazy" : undefined} draggable={false} />;
     if (!scene && !layered && !frame) return picture;
     return (
       <span className={`pf-pic pf-art ${frame ? `pf-frame-${frame}` : ""} ${className}`}>

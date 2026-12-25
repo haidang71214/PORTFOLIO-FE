@@ -1360,6 +1360,16 @@ const dict: Dict = {
   "Mã chưa đúng, bạn xem lại email nhé": "验证码不正确，请再看一下邮件",
   "Tài khoản này chưa có hồ sơ": "此账户还没有个人资料",
   "Template không tồn tại hoặc chưa được kích hoạt": "模板不存在或尚未启用",
+  "File nặng quá, bạn chọn file dưới 5 MB nhé": "文件太大，请选择小于 5 MB 的文件",
+  "Máy chủ gặp lỗi, bạn thử lại sau nhé": "服务器出错，请稍后再试",
+  "Không tìm thấy dữ liệu": "找不到数据",
+  "Dữ liệu này đã có rồi": "该数据已存在",
+  "Dữ liệu này đang được dùng ở nơi khác": "该数据仍在其他地方使用",
+  "Chưa tải được ảnh lên, bạn thử lại sau nhé": "图片上传失败，请稍后再试",
+  "Bạn thao tác hơi nhanh, đợi một phút rồi thử lại nhé": "操作过于频繁，请等一分钟再试",
+  "Chưa gửi được mã lúc này, bạn thử lại sau nhé": "暂时无法发送验证码，请稍后再试",
+  "Không tìm thấy dự án": "找不到项目",
+  "Bạn chưa có mẫu trả phí này": "你还没有这个付费模板",
 };
 
 export default dict;

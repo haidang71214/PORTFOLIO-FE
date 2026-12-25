@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, memo, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Component, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "./blocks.css";
 import "./styles.css";
 import { blockType } from "./catalog";
@@ -73,9 +73,17 @@ export function PageFrame({ theme, data, components = {}, blocks = [], mode, cla
     return { mode, data, components, nav: nav.slice(0, 7) };
   }, [mode, data, components, blocks]);
   const lang = pageLang(theme);
+  const root = useRef<HTMLDivElement>(null);
+  // Khối ngoài màn hình thì mọi chuyển động CSS trong nó dừng lại
+  useEffect(() => {
+    if (mode === "thumb" || !root.current) return;
+    const observer = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => target.toggleAttribute("data-away", !isIntersecting)), { rootMargin: "100px" });
+    root.current.querySelectorAll(".pf-block").forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [mode, blocks]);
   return (
     <PageLang.Provider value={lang}><RenderCtx.Provider value={context}>
-      <div lang={lang === "zh" ? "zh-Hans" : lang} className={`pf ${portfolioFonts} pf-mode-${mode} ${className}`} data-style={styleId(theme.style)} style={themeVars(theme)}>{children}</div>
+      <div ref={root} lang={lang === "zh" ? "zh-Hans" : lang} className={`pf ${portfolioFonts} pf-mode-${mode} ${className}`} data-style={styleId(theme.style)} style={themeVars(theme)}>{children}</div>
     </RenderCtx.Provider></PageLang.Provider>
   );
 }

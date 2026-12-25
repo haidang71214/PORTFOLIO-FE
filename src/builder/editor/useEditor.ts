@@ -82,7 +82,12 @@ export function useEditor(page: EditorPage) {
 
   useEffect(() => {
     latest.current = doc;
-    if (doc === savedDoc.current || conflict.current) return;
+    if (conflict.current) return;
+    if (doc === savedDoc.current) {
+      // Hoàn tác về đúng bản đã lưu thì không còn gì để gửi
+      if (!running.current) setState("saved");
+      return;
+    }
     setState("dirty");
     const timer = setTimeout(save, 900);
     return () => clearTimeout(timer);

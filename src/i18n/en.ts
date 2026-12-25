@@ -1360,6 +1360,16 @@ const dict: Dict = {
   "Mã chưa đúng, bạn xem lại email nhé": "That code is not right. Check the email again",
   "Tài khoản này chưa có hồ sơ": "This account has no profile yet",
   "Template không tồn tại hoặc chưa được kích hoạt": "That template does not exist or is not active",
+  "File nặng quá, bạn chọn file dưới 5 MB nhé": "That file is too big. Please pick one under 5 MB",
+  "Máy chủ gặp lỗi, bạn thử lại sau nhé": "The server had a problem. Please try again later",
+  "Không tìm thấy dữ liệu": "Nothing was found",
+  "Dữ liệu này đã có rồi": "This already exists",
+  "Dữ liệu này đang được dùng ở nơi khác": "This is still used somewhere else",
+  "Chưa tải được ảnh lên, bạn thử lại sau nhé": "The picture could not be uploaded. Please try again later",
+  "Bạn thao tác hơi nhanh, đợi một phút rồi thử lại nhé": "That was a bit fast. Wait a minute and try again",
+  "Chưa gửi được mã lúc này, bạn thử lại sau nhé": "The code cannot be sent right now. Please try again later",
+  "Không tìm thấy dự án": "Project not found",
+  "Bạn chưa có mẫu trả phí này": "You do not own this paid template",
 };
 
 export default dict;
