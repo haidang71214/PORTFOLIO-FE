@@ -90,7 +90,7 @@ function CollectionSection({ collection, userId }: { collection: Collection; use
     <section className="st-section">
       <div className="st-between"><h2>{collection.name}</h2>{!!rows?.length && add}</div>
       {!rows && <p role="status">{error ? errorMessage(error, "Không tải được dữ liệu") : "Đang tải"}</p>}
-      {rows && !rows.length && <div className="st-empty"><p className="st-lead">{collection.empty}</p>{add}</div>}
+      {rows && !rows.length && <div className="st-empty is-work"><p className="st-lead">{collection.empty}</p>{add}</div>}
       <ul className="st-list">
         {rows?.map((row) => (
           <li key={row.id} className={`st-item ${row.image ? "" : "no-pic"}`}>

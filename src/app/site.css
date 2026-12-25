@@ -1,17 +1,18 @@
 /* Bộ màu và kiểu chung của web. Màu nền trung tính để tranh và trang của người dùng nổi lên */
 :root {
-  --st-bg: #f3f4f7; --st-paper: #ffffff; --st-soft: #e8eaef; --st-ink: #16181d; --st-muted: #5b616e; --st-line: #d5d8e0;
+  --st-bg: #f3f4f7; --st-paper: #ffffff; --st-soft: #e8eaef; --st-ink: #1f1d3d; --st-muted: #5a5a78; --st-line: #d5d8e0;
   --st-accent: #d9331a; --st-accent-ink: #a92510; --st-on-accent: #ffffff; --st-tint: #fdece8;
-  --st-ease: cubic-bezier(0.23, 1, 0.32, 1); --st-radius: 10px;
+  --st-sky: #ffdf3d; --st-night: #201d45; --st-ease: cubic-bezier(0.23, 1, 0.32, 1); --st-radius: 10px;
 }
 .dark {
-  --st-bg: #14161b; --st-paper: #1d2027; --st-soft: #282c35; --st-ink: #eef0f4; --st-muted: #a6adba; --st-line: #363b46;
+  --st-bg: #15142b; --st-paper: #1f1d3d; --st-soft: #2b2950; --st-ink: #eef0f4; --st-muted: #a6adba; --st-line: #3c3a66;
   --st-accent: #d9331a; --st-accent-ink: #ff9279; --st-tint: #3a211c;
 }
 .st { background: var(--st-bg); color: var(--st-ink); font-size: 16px; line-height: 1.6; overflow-x: clip; min-height: calc(100dvh - 64px); }
 .st :where(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0; }
 .st :where(ul, ol) { list-style: none; }
 .st :where(h1, h2, h3) { letter-spacing: -0.03em; line-height: 1.12; font-weight: 700; text-wrap: balance; overflow-wrap: break-word; }
+.st :where(h1, h2), .st-brand { font-family: var(--font-head), var(--font-sans); font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; }
 .st h1 { font-size: clamp(34px, 5vw, 64px); }
 .st h2 { font-size: clamp(27px, 3.4vw, 44px); }
 .st h3 { font-size: 18px; letter-spacing: -0.015em; }
@@ -52,6 +53,9 @@ textarea.st-input { resize: vertical; }
 .st-page > * { min-width: 0; }
 .st-page h1 { font-size: clamp(30px, 3.6vw, 46px); }
 .st-spin { animation: st-spin 700ms linear infinite; } @keyframes st-spin { to { transform: rotate(360deg); } }
+.st-empty::before { content: ""; width: 128px; height: 128px; background: url("/art/web/khung-meo.webp") left bottom / contain no-repeat; }
+.st-empty.is-search::before { background-image: url("/art/web/thuyen.webp"); }
+.st-empty.is-work::before { background-image: url("/art/web/hop-do.webp"); }
 .st-empty { display: grid; justify-items: start; gap: 14px; padding: clamp(28px, 5vw, 64px); border: 1px dashed var(--st-line); border-radius: 14px; }
 
 /* ── Thanh menu ── */
@@ -82,7 +86,7 @@ textarea.st-input { resize: vertical; }
 .st-dialog header { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
 .st-dialog h2 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; } .st-dialog p { margin: 0; }
 .st-auth { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); min-height: calc(100dvh - 64px); }
-.st-auth-art { position: relative; min-height: 220px; background: #1b2a2c; }
+.st-auth-art { position: relative; min-height: 220px; background: #3b3a6b; }
 .st-auth-art > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .st-auth-art img { width: 100%; height: 100%; object-fit: cover; }
 .st-auth-form { display: grid; align-content: center; gap: 26px; padding: clamp(28px, 6vw, 88px); }

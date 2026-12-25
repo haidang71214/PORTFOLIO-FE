@@ -4,7 +4,7 @@ import { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
 import { Providers } from "./providers";
 import { siteConfig } from "../config/site";
-import { fontSans, fontMono } from "../config/fonts";
+import { fontHead, fontSans, fontMono } from "../config/fonts";
 import AppShell from "@/components/AppShell";
 
 export const metadata: Metadata = {
@@ -38,6 +38,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
         className={clsx(
           "min-h-screen font-sans antialiased bg-background text-foreground",
           fontSans.variable,
+          fontHead.variable,
           fontMono.variable
         )}
       >

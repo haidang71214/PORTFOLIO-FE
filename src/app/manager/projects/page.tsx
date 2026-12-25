@@ -143,7 +143,7 @@ export default function ProjectsPage() {
         {isLoading && <p role="status">Đang tải dự án</p>}
         {error && <div className="st-empty"><p>{errorMessage(error, "Không tải được dự án")}</p><button type="button" className="st-btn" onClick={refetch}>Thử lại</button></div>}
         {data && !projects.length && (
-          <div className="st-empty"><h2>Chưa có dự án nào</h2><p className="st-lead">Bắt đầu với dự án bạn tự hào nhất. Có ảnh và một câu nói rõ bạn làm phần nào là đủ.</p><button type="button" className="st-btn st-main" onClick={() => setOpen("new")}><Plus size={18} />Thêm dự án</button></div>
+          <div className="st-empty is-work"><h2>Chưa có dự án nào</h2><p className="st-lead">Bắt đầu với dự án bạn tự hào nhất. Có ảnh và một câu nói rõ bạn làm phần nào là đủ.</p><button type="button" className="st-btn st-main" onClick={() => setOpen("new")}><Plus size={18} />Thêm dự án</button></div>
         )}
         <ul className="st-list">
           {projects.map((item, index) => (
