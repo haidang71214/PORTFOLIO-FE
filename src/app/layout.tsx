@@ -5,8 +5,7 @@ import { Toaster } from "sonner";
 import { Providers } from "./providers";
 import { siteConfig } from "../config/site";
 import { fontSans, fontMono } from "../config/fonts";
-import Navbar from "@/components/Navbar";
-import CustomCursor from "@/components/CustomCursor";
+import AppShell from "@/components/AppShell";
 
 export const metadata: Metadata = {
   title: {
@@ -32,7 +31,7 @@ export interface RootLayoutProps {
 
 export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
   return (
-    <html suppressHydrationWarning className="!pr-0" lang="en">
+    <html suppressHydrationWarning className="!pr-0" lang="vi">
       <head />
       <body
         suppressHydrationWarning
@@ -43,13 +42,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
         )}
       >
         <Providers>
-          <CustomCursor />
-          <div className="relative flex flex-col min-h-screen">
-            <Navbar />
-            <main className="w-full flex-grow pt-16">
-              {children}
-            </main>
-          </div>
+          <AppShell>{children}</AppShell>
           <Toaster richColors position="bottom-right" />
         </Providers>
       </body>

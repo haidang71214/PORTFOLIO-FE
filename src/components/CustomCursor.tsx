@@ -37,9 +37,9 @@ export default function CustomCursor() {
   const spotY = useSpring(dotY, { damping: 35, stiffness: 120, mass: 1.2 });
   const spotlightBg = useMotionTemplate`radial-gradient(
     circle 360px at ${spotX}px ${spotY}px,
-    ${isLight ? "rgba(99, 14, 212, 0.22)" : "rgba(99, 14, 212, 0.13)"}   0%,
-    ${isLight ? "rgba(162, 0, 186, 0.12)" : "rgba(162, 0, 186, 0.07)"}  35%,
-    ${isLight ? "rgba(192, 132, 252, 0.05)" : "rgba(192, 132, 252, 0.03)"} 60%,
+    ${isLight ? "rgba(217, 51, 26, 0.07)" : "rgba(217, 51, 26, 0.10)"}   0%,
+    ${isLight ? "rgba(217, 51, 26, 0.035)" : "rgba(217, 51, 26, 0.05)"}  35%,
+    ${isLight ? "rgba(217, 51, 26, 0.015)" : "rgba(217, 51, 26, 0.02)"} 60%,
     transparent               80%
   )`;
 
