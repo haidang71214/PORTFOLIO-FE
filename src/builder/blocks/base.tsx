@@ -1,0 +1,209 @@
+"use client";
+
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { ImageIcon } from "lucide-react";
+import type { Block, CustomComponent, PortfolioData } from "../types";
+import { sceneFor } from "../scenes";
+import { initials, isImageSrc, safeHref } from "../utils";
+import { LAYERED_ART } from "../layers";
+import { LayeredPicture } from "./layered";
+import { LivingLayer } from "./living";
+
+export interface RenderContext {
+  /** public: người ngoài xem, edit: trong trình ghép, thumb: ảnh xem thử đứng yên */
+  mode: "public" | "edit" | "thumb";
+  data: PortfolioData;
+  components: Record<string, CustomComponent>;
+  nav: { id: string; label: string }[];
+}
+
+export const RenderCtx = createContext<RenderContext | null>(null);
+
+/** Cách ảnh trong khối chuyển động, người dùng chọn cho từng khối */
+export const ArtCtx = createContext({ art: "", frame: "" });
+
+export function useRender(): RenderContext {
+  const context = useContext(RenderCtx);
+  if (!context) throw new Error("Khối phải nằm trong PageView");
+  return context;
+}
+
+export type BlockView = (props: { block: Block; p: Block["props"]; v: string }) => ReactNode;
+
+// ── Mảnh ghép dùng chung ──────────────────────────────────────────────
+export function Section({ title, narrow, className = "", children }: { title?: string; narrow?: boolean; className?: string; children: ReactNode }) {
+  return (
+    <div className={`pf-sec ${narrow ? "pf-narrow" : ""} ${className}`}>
+      {title && <h2 className="pf-h2">{title}</h2>}
+      {children}
+    </div>
+  );
+}
+
+/** Khối lấy dữ liệu hồ sơ mà hồ sơ còn trống */
+export function Empty({ title, what }: { title?: string; what: string }) {
+  const { mode } = useRender();
+  if (mode === "public") return null;
+  return (
+    <Section title={title}>
+      <p className="pf-empty">Hồ sơ của bạn chưa có {what}. Thêm trong phần Dữ liệu hồ sơ, khối này sẽ tự hiện.</p>
+    </Section>
+  );
+}
+
+export function Pic({ src, alt = "", className = "", label = "Chưa có ảnh" }: { src?: string | null; alt?: string; className?: string; label?: string }) {
+  const { mode } = useRender();
+  const { art, frame } = useContext(ArtCtx);
+  const moving = useMotion();
+  if (isImageSrc(src)) {
+    const layered = moving && !art ? LAYERED_ART[src] : undefined;
+    const scene = moving && !layered ? sceneFor(src, art) : undefined;
+    // eslint-disable-next-line @next/next/no-img-element
+    const picture = <img className={scene || layered || frame ? "" : `pf-pic ${className}`} src={src} alt={alt} loading={mode === "public" ? "lazy" : undefined} draggable={false} />;
+    if (!scene && !layered && !frame) return picture;
+    return (
+      <span className={`pf-pic pf-art ${frame ? `pf-frame-${frame}` : ""} ${className}`}>
+        <span>{picture}{scene && <LivingLayer src={src} scene={scene} />}{layered && <LayeredPicture scene={layered} />}</span>
+      </span>
+    );
+  }
+  return (
+    <span className={`pf-pic pf-ph ${className}`} aria-hidden="true">
+      {mode === "edit" && <><ImageIcon size={22} /><span>{label}</span></>}
+    </span>
+  );
+}
+
+/** Ảnh chân dung, chưa có ảnh thì hiện chữ cái đầu của tên */
+export function Portrait({ src, name, className = "" }: { src?: string | null; name: string; className?: string }) {
+  if (isImageSrc(src)) return <Pic src={src} alt={`Ảnh của ${name}`} className={className} />;
+  return <span className={`pf-pic pf-initials ${className}`} aria-hidden="true"><span>{initials(name)}</span></span>;
+}
+
+export function Go({ href, className = "", children, label }: { href?: string | null; className?: string; children: ReactNode; label?: string }) {
+  const url = safeHref(href);
+  if (!url) return <span className={className}>{children}</span>;
+  const outside = /^https?:/i.test(url);
+  return (
+    <a className={className} href={url} aria-label={label} {...(outside && { target: "_blank", rel: "noopener noreferrer" })}>
+      {children}
+    </a>
+  );
+}
+
+/** Nút chỉ hiện khi có chữ, và có link (trong trình ghép thì hiện luôn để còn sửa) */
+export function Action({ href, children, className = "" }: { href?: string; children?: string; className?: string }) {
+  const { mode } = useRender();
+  if (!children || (mode === "public" && !safeHref(href))) return null;
+  return <Go href={href} className={`pf-btn ${className}`}>{children}</Go>;
+}
+
+export const Paragraphs = ({ text, className = "" }: { text: string; className?: string }) => (
+  <div className={`pf-prose ${className}`}>
+    {text.split(/\n+/).filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}
+  </div>
+);
+
+export const splitList = (value?: string) => (value ?? "").split(",").map((item) => item.trim()).filter(Boolean);
+
+// ── Chuyển động ───────────────────────────────────────────────────────
+const REDUCED = "(prefers-reduced-motion: reduce)";
+
+/** Có nên cho chuyển động không: tắt với ảnh xem thử và người chọn giảm chuyển động */
+export function useMotion(): boolean {
+  const { mode } = useRender();
+  const [allowed, setAllowed] = useState(false);
+  useEffect(() => {
+    if (mode === "thumb") return;
+    const query = window.matchMedia(REDUCED);
+    const update = () => setAllowed(!query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, [mode]);
+  return allowed;
+}
+
+/** true từ lúc phần tử cuộn vào màn hình */
+export function useSeen<T extends Element>(ref: RefObject<T | null>, once = true): boolean {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setSeen(entry.isIntersecting);
+      if (entry.isIntersecting && once) observer.disconnect();
+    }, { threshold: 0.2 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref, once]);
+  return seen;
+}
+
+/** Gọi update(0..1) theo quãng phần tử đi qua màn hình, mỗi khung hình một lần */
+export function useScrollProgress<T extends HTMLElement>(ref: RefObject<T | null>, enabled: boolean, update: (progress: number, element: T) => void) {
+  const latest = useRef(update);
+  useEffect(() => { latest.current = update; });
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !enabled) return;
+    let frame = 0;
+    const run = () => {
+      frame = 0;
+      const box = element.getBoundingClientRect();
+      const view = window.innerHeight;
+      const progress = (view * 0.8 - box.top) / (box.height + view * 0.3);
+      latest.current(Math.min(1, Math.max(0, progress)), element);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(run); };
+    run();
+    // capture để bắt cả khung cuộn bên trong trình ghép
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll, { capture: true });
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [ref, enabled]);
+}
+
+/** Dải chạy ngang không ngừng. Người giảm chuyển động thấy dải đứng yên, kéo tay được */
+export function Marquee({ children, reverse, seconds = 30, label }: { children: ReactNode; reverse?: boolean; seconds?: number; label?: string }) {
+  const moving = useMotion();
+  return (
+    <div className={`pf-marquee ${moving ? "is-moving" : ""} ${reverse ? "is-reverse" : ""}`} aria-label={label} role={label ? "group" : undefined}>
+      <div className="pf-marquee-track" style={{ animationDuration: `${seconds}s` }}>
+        <div className="pf-marquee-set">{children}</div>
+        {moving && <>
+          <div className="pf-marquee-set" aria-hidden="true" inert>{children}</div>
+          <div className="pf-marquee-set" aria-hidden="true" inert>{children}</div>
+          <div className="pf-marquee-set" aria-hidden="true" inert>{children}</div>
+        </>}
+      </div>
+    </div>
+  );
+}
+
+/** Phần tử đi theo chuột khi có chuột thật, dùng transform nên không giật */
+export function usePointer<T extends HTMLElement>(ref: RefObject<T | null>, move: (x: number, y: number, element: T) => void, leave: (element: T) => void) {
+  const moving = useMotion();
+  const handlers = useRef({ move, leave });
+  useEffect(() => { handlers.current = { move, leave }; });
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !moving || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const onMove = (event: PointerEvent) => {
+      const box = element.getBoundingClientRect();
+      handlers.current.move((event.clientX - box.left) / box.width - 0.5, (event.clientY - box.top) / box.height - 0.5, element);
+    };
+    const onLeave = () => handlers.current.leave(element);
+    element.addEventListener("pointermove", onMove);
+    element.addEventListener("pointerleave", onLeave);
+    return () => {
+      element.removeEventListener("pointermove", onMove);
+      element.removeEventListener("pointerleave", onLeave);
+      onLeave();
+    };
+  }, [ref, moving]);
+}

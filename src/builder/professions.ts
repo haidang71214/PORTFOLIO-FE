@@ -1,0 +1,136 @@
+import { blockType } from "./catalog";
+import { ART_STYLES } from "./styles";
+import type { BlockProps, Block, PageTheme } from "./types";
+import { uid } from "./utils";
+
+const art = (name: string) => `/art/${name}.webp`;
+
+type Pick = [type: string, variant: string, props?: BlockProps];
+
+export interface Profession {
+  id: string;
+  name: string;
+  hint: string;
+  theme: PageTheme;
+  /** Trang mẫu cho người mới */
+  page: Pick[];
+  /** Các mẫu khác hợp với nghề này */
+  more: [type: string, variant: string][];
+}
+
+/** Phong cách có sẵn, đổi thêm vài màu cho hợp nghề nếu cần */
+const styled = (id: string, change: PageTheme = {}): PageTheme => ({ ...ART_STYLES.find((item) => item.id === id)!.theme, ...change });
+
+export const PROFESSIONS: Profession[] = [
+  {
+    id: "lap-trinh", name: "Lập trình", hint: "Dự án, công nghệ và code",
+    theme: styled("ban-ve"),
+    page: [["menu", "bar"], ["hero", "cover", { image: art("nha-may-code") }], ["techstack", "layers"], ["projects", "alternating"], ["experience", "draw"], ["code", "typing"], ["contact", "lines"], ["footer", "simple"]],
+    more: [["skills", "grouped"], ["skills", "orbit"], ["projects", "stack"], ["code", "tabs"], ["certificates", "list"], ["social", "icons"]],
+  },
+  {
+    id: "thiet-ke", name: "Thiết kế", hint: "Hình ảnh, bảng ý tưởng",
+    theme: styled("ap-phich"),
+    page: [["menu", "pill"], ["hero", "shapes"], ["projects", "masonry"], ["moodboard", "swatches"], ["casestudy", "story"], ["testimonials", "rows"], ["contact", "magnet"], ["footer", "big"]],
+    more: [["layers", "wide"], ["gallery", "coverflow"], ["gallery", "mosaic"], ["projects", "follow"], ["moodboard", "collage"], ["beforeafter", "slider"], ["services", "flip"]],
+  },
+  {
+    id: "lam-game", name: "Làm game", hint: "Game đã làm, nhân vật, quá trình vẽ",
+    theme: styled("rung-dem"),
+    page: [["menu", "bar"], ["hero", "cover", { image: art("rung-dem") }], ["games", "feature"], ["character", "sheet"], ["process", "scrub"], ["showreel", "shots"], ["contact", "lines"], ["footer", "big"]],
+    more: [["layers", "full"], ["games", "shelf"], ["games", "credits"], ["character", "turn"], ["character", "lineup"], ["gallery", "mosaic"], ["divider", "ticker"], ["projects", "follow"]],
+  },
+  {
+    id: "hoat-hinh", name: "Hoạt hình và minh hoạ", hint: "Showreel, storyboard, tranh",
+    theme: styled("hoat-hinh"),
+    page: [["menu", "pill"], ["hero", "cover", { image: art("xuong-doc") }], ["showreel", "cinema"], ["storyboard", "play"], ["layers", "full"], ["gallery", "masonry", { title: "Tranh" }], ["process", "film"], ["contact", "magnet"], ["footer", "big"]],
+    more: [["storyboard", "panels"], ["showreel", "shots"], ["character", "lineup"], ["process", "final"], ["gallery", "swipe"], ["gallery", "drift"], ["hero", "shapes"]],
+  },
+  {
+    id: "bao-chi", name: "Báo chí và viết lách", hint: "Bài đã đăng, trích dẫn",
+    theme: styled("tap-chi"),
+    page: [["menu", "center"], ["hero", "split", { image: art("nha-bao-cho-noi") }], ["articles", "lead"], ["quote", "words"], ["experience", "table"], ["awards", "years"], ["contact", "split"], ["footer", "simple"]],
+    more: [["articles", "ticker"], ["articles", "clippings"], ["text", "light"], ["text", "lead"], ["gallery", "framed"], ["intro", "columns"]],
+  },
+  {
+    id: "kinh-te", name: "Kinh tế và tài chính", hint: "Số liệu, nghiên cứu",
+    theme: styled("phong-tranh", { bg: "#eceef0", text: "#22272b", accent: "#1d5c4a", font: "archivo", radius: "vuong" }),
+    page: [["menu", "bar"], ["hero", "split", { image: art("kinh-te") }], ["metrics", "grow"], ["experience", "split"], ["research", "abstract"], ["certificates", "list"], ["contact", "lines"], ["footer", "columns"]],
+    more: [["stats", "ledger"], ["metrics", "table"], ["metrics", "bars"], ["casestudy", "results"], ["skills", "list"], ["cv", "bar"]],
+  },
+  {
+    id: "marketing", name: "Marketing", hint: "Chiến dịch và kết quả",
+    theme: styled("ap-phich", { bg: "#fffbe8", text: "#2b1a05", accent: "#c2255c" }),
+    page: [["menu", "pill"], ["hero", "split", { image: art("marketing") }], ["stats", "roll"], ["casestudy", "results"], ["logos", "marquee"], ["testimonials", "auto"], ["cta", "banner"], ["contact", "center"]],
+    more: [["hero", "roles"], ["metrics", "grow"], ["projects", "drag"], ["services", "grid"], ["divider", "ticker"], ["video", "cards"], ["social", "roll"]],
+  },
+  {
+    id: "nhiep-anh", name: "Nhiếp ảnh và quay phim", hint: "Ảnh lớn, video",
+    theme: styled("phong-tranh", { bg: "#26211f", text: "#f5eeea", accent: "#ffb38a", radius: "vuong" }),
+    page: [["menu", "center"], ["hero", "cover", { image: art("nhiep-anh") }], ["gallery", "masonry"], ["video", "wide", { title: "Thước phim" }], ["gallery", "drift", { title: "Hậu trường" }], ["services", "list", { title: "Gói chụp" }], ["contact", "center"], ["footer", "simple"]],
+    more: [["gallery", "swipe"], ["gallery", "coverflow"], ["gallery", "mosaic"], ["beforeafter", "slider"], ["video", "cards"], ["testimonials", "single"]],
+  },
+  {
+    id: "kien-truc", name: "Kiến trúc và nội thất", hint: "Công trình, trước và sau",
+    theme: styled("ban-ve", { bg: "#eef1f2", text: "#1c2b33", accent: "#b3400e" }),
+    page: [["menu", "bar"], ["hero", "portrait", { image: art("nha-ong") }], ["projects", "feature", { title: "Công trình" }], ["beforeafter", "slider"], ["casestudy", "steps", { title: "Quy trình một công trình" }], ["awards", "list"], ["contact", "split"], ["footer", "columns"]],
+    more: [["projects", "stack"], ["gallery", "mosaic"], ["gallery", "strip"], ["moodboard", "collage"], ["services", "columns"], ["table", "simple"]],
+  },
+  {
+    id: "giao-vien", name: "Giáo viên", hint: "Môn dạy, phương pháp",
+    theme: styled("phac-thao"),
+    page: [["menu", "center"], ["hero", "card", { image: art("so-phac-thao") }], ["intro", "facts", { title: "Cách tôi dạy", items: [{ label: "Môn dạy", value: "Toán" }, { label: "Lớp", value: "6 đến 9" }] }], ["education", "timeline"], ["services", "columns", { title: "Lớp đang mở" }], ["testimonials", "bubbles", { title: "Phụ huynh và học sinh nói gì" }], ["faq", "accordion"], ["contact", "card"]],
+    more: [["experience", "timeline"], ["certificates", "framed"], ["video", "split"], ["table", "striped"], ["gallery", "swipe"], ["awards", "medals"]],
+  },
+  {
+    id: "y-te", name: "Y tế", hint: "Chuyên môn, chứng chỉ",
+    theme: styled("tinh-lang"),
+    page: [["menu", "bar"], ["hero", "split", { image: art("san-benh-vien") }], ["intro", "facts", { title: "Chuyên môn", items: [{ label: "Chuyên khoa", value: "Nhi" }, { label: "Nơi làm việc", value: "Tên bệnh viện" }] }], ["experience", "timeline"], ["certificates", "list"], ["research", "list"], ["faq", "columns"], ["contact", "lines"]],
+    more: [["education", "highlight"], ["services", "accordion"], ["stats", "row"], ["awards", "list"], ["table", "simple"], ["testimonials", "split"]],
+  },
+  {
+    id: "luat", name: "Luật", hint: "Lĩnh vực, kinh nghiệm",
+    theme: styled("tinh-lang", { bg: "#f4f5f8", text: "#1a2233", accent: "#7a5a1e" }),
+    page: [["menu", "bar"], ["hero", "portrait", { image: art("luat") }], ["services", "accordion", { title: "Lĩnh vực tư vấn" }], ["experience", "split"], ["education", "highlight"], ["quote", "side"], ["faq", "list"], ["contact", "split"]],
+    more: [["certificates", "framed"], ["awards", "years"], ["text", "aside"], ["research", "abstract"], ["casestudy", "split"], ["cta", "inline"]],
+  },
+  {
+    id: "bep", name: "Bếp và nhà hàng", hint: "Món ăn, thực đơn",
+    theme: styled("son-mai"),
+    page: [["menu", "center"], ["hero", "split", { image: art("son-mai") }], ["gallery", "swipe", { title: "Món tôi nấu" }], ["table", "simple", { title: "Thực đơn mẫu", head: "Món | Nguyên liệu chính", rows: ["Khai vị | Rau theo mùa", "Món chính | Cá biển", "Tráng miệng | Trái cây"] }], ["experience", "cards"], ["awards", "medals"], ["quote", "card"], ["contact", "center"]],
+    more: [["gallery", "drift"], ["gallery", "framed"], ["services", "flip"], ["video", "wide"], ["testimonials", "wall"], ["intro", "photo"]],
+  },
+  {
+    id: "sinh-vien", name: "Sinh viên mới ra trường", hint: "Học vấn, đồ án, kỹ năng",
+    theme: styled("hoat-hinh", { bg: "#d9d0ff", text: "#231c3d", accent: "#5b3fc4" }),
+    page: [["menu", "pill"], ["hero", "cover", { image: art("sinh-vien") }], ["intro", "photo"], ["education", "highlight"], ["skills", "chips"], ["projects", "grid", { title: "Đồ án và dự án" }], ["certificates", "grid"], ["cv", "button"], ["contact", "magnet"]],
+    more: [["skills", "marquee"], ["experience", "cards"], ["awards", "medals"], ["services", "grid"], ["projects", "spotlight"], ["social", "buttons"]],
+  },
+];
+
+export const profession = (id?: string) => PROFESSIONS.find((item) => item.id === id);
+
+/** Mẫu hợp với nghề, xếp theo thứ tự nên dùng */
+export const suggestedFor = (item: Profession): { type: string; variant: string }[] =>
+  [...item.page, ...item.more].map(([type, variant]) => ({ type, variant }));
+
+export function newBlock(type: string, variant?: string, props: BlockProps = {}): Block {
+  const definition = blockType(type);
+  if (!definition) throw new Error(`Không có loại khối "${type}"`);
+  return {
+    id: uid(),
+    type,
+    variant: variant ?? definition.variants[0].id,
+    props: { ...structuredClone(definition.defaults), ...structuredClone(props) },
+  };
+}
+
+export const starterBlocks = (item: Profession): Block[] =>
+  item.page.map(([type, variant, props]) => newBlock(type, variant, props));
+
+export const majorToProfession: Record<string, string> = {
+  it: "lap-trinh",
+  designer: "thiet-ke",
+  journalist: "bao-chi",
+  economics: "kinh-te",
+};

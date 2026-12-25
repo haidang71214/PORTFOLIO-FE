@@ -1,0 +1,65 @@
+import type { BlockProps, Item } from "./types";
+
+export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+/** Chỉ cho phép link web, email, điện thoại và link trong trang */
+export function safeHref(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const url = value.trim();
+  if (/^#[\w-]*$/.test(url)) return url;
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(url)) return url;
+  // Người dùng hay gõ thiếu https://
+  if (/^[\w-]+(\.[\w-]+)+([/?#]\S*)?$/.test(url)) return `https://${url}`;
+  return undefined;
+}
+
+export const isImageSrc = (value: unknown): value is string =>
+  typeof value === "string" && /^(https?:\/\/|blob:|\/(?!\/))/i.test(value);
+
+export const str = (props: BlockProps, key: string): string => {
+  const value = props[key];
+  return typeof value === "string" ? value : "";
+};
+
+export const list = (props: BlockProps, key = "items"): Item[] => {
+  const value = props[key];
+  if (!Array.isArray(value)) return [];
+  return (value as unknown[]).filter((item): item is Item => typeof item === "object" && item !== null);
+};
+
+export const strings = (props: BlockProps, key: string): string[] => {
+  const value = props[key];
+  return Array.isArray(value) ? (value as unknown[]).filter((item): item is string => typeof item === "string") : [];
+};
+
+export const year = (date?: string | null) => (date ? String(new Date(date).getFullYear()) : "");
+
+export const monthYear = (date?: string | null) => {
+  if (!date) return "";
+  const value = new Date(date);
+  return Number.isNaN(value.getTime()) ? "" : `${value.getUTCMonth() + 1}/${value.getUTCFullYear()}`;
+};
+
+export const period = (start?: string | null, end?: string | null) =>
+  `${monthYear(start)} đến ${end ? monthYear(end) : "nay"}`;
+
+export const initials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(-2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join("");
+
+/** Link YouTube hoặc Vimeo thành link nhúng, link khác thì bỏ qua */
+export function embedUrl(value: string): string | null {
+  const youtube = value.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{11})/);
+  if (youtube) return `https://www.youtube-nocookie.com/embed/${youtube[1]}`;
+  const vimeo = value.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  return vimeo ? `https://player.vimeo.com/video/${vimeo[1]}` : null;
+}
+
+export const formatVnd = (value: number | string) => {
+  const amount = Number(value) || 0;
+  return amount > 0 ? `${amount.toLocaleString("vi-VN")} ₫` : "Miễn phí";
+};

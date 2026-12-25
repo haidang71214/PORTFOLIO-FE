@@ -1,0 +1,86 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Check, Copy, ExternalLink, Loader2, X } from "lucide-react";
+import { toast } from "sonner";
+import { useSavePageSettingsMutation } from "@/store/queries/builder";
+import type { EditorPage } from "../types";
+import { errorMessage } from "@/utils/errorMessage";
+
+/** Cửa sổ dùng thẻ dialog có sẵn của trình duyệt: giữ focus bên trong, Esc để đóng */
+export function Dialog({ title, onClose, children, className = "" }: { title: string; onClose: () => void; children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+  return (
+    <dialog ref={ref} className={`ed-dialog ${className}`} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === ref.current) onClose(); }}>
+      <div className="ed-dialog-in">
+        <header><h2>{title}</h2><button type="button" className="ed-icon" aria-label="Đóng" onClick={onClose}><X size={18} /></button></header>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+
+export function PublishDialog({ page, empty, onPublish, onClose, onCopied }: { page: EditorPage; /** Tên các khối chưa có dữ liệu, người xem sẽ không thấy */ empty: string[]; onPublish: () => Promise<unknown>; onClose: () => void; onCopied: () => void }) {
+  const [slug, setSlug] = useState(page.slug);
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [problem, setProblem] = useState("");
+  const [saveSettings] = useSavePageSettingsMutation();
+  const link = `${window.location.origin}/p/${page.slug}`;
+  const local = /^(localhost|127\.)/.test(window.location.hostname);
+  const live = !!page.publishedAt;
+
+  const run = async (work: () => Promise<unknown>, done: string) => {
+    setBusy(true);
+    setProblem("");
+    try {
+      await work();
+      toast.success(done);
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : errorMessage(error));
+    }
+    setBusy(false);
+  };
+  const rename = () => saveSettings({ slug }).unwrap();
+  const publish = () => run(async () => {
+    if (slug !== page.slug) await rename();
+    await onPublish();
+  }, live ? "Đã xuất bản bản mới" : "Portfolio đã lên, giờ gửi link được rồi");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+      onCopied();
+    } catch {
+      setProblem("Trình duyệt không cho chép tự động. Bạn bôi đen link rồi chép nhé.");
+    }
+  };
+
+  return (
+    <Dialog title={live ? "Portfolio đang công khai" : "Xuất bản portfolio"} onClose={onClose}>
+      <div className="ed-field">
+        <label className="ed-label" htmlFor="ed-slug">Tên link</label>
+        <div className="ed-slug"><span>/p/</span><input id="ed-slug" value={slug} onChange={(event) => setSlug(event.target.value.toLowerCase())} spellCheck={false} />
+          {live && slug !== page.slug && <button type="button" className="ed-btn" disabled={busy} onClick={() => run(rename, "Đã đổi tên link")}>Đổi</button>}</div>
+        {live && slug !== page.slug && <p className="ed-warn">Đổi tên xong, link cũ sẽ không mở được nữa.</p>}
+      </div>
+      {live && <>
+        <div className="ed-link"><input readOnly value={link} aria-label="Link portfolio" onFocus={(event) => event.target.select()} />
+          <button type="button" className="ed-btn" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? "Đã chép" : "Chép link"}</button>
+          <a className="ed-btn" href={link} target="_blank" rel="noopener"><ExternalLink size={16} />Mở thử</a></div>
+        <label className="ed-check"><input type="checkbox" checked={page.isPublic} disabled={busy} onChange={(event) => { const isPublic = event.target.checked; run(() => saveSettings({ isPublic }).unwrap(), isPublic ? "Link đã bật" : "Link đã tắt, người ngoài không mở được"); }} />Ai có link cũng xem được</label>
+      </>}
+      {empty.length > 0 && <p className="ed-note">Người xem chưa thấy {empty.length > 1 ? "các khối" : "khối"} {empty.join(", ")} vì hồ sơ của bạn chưa có dữ liệu cho phần đó.</p>}
+      {local && <p className="ed-hint">Web đang chạy trên máy này, nên link chỉ mở được ở máy này cho tới khi đưa web lên mạng.</p>}
+      {problem && <p className="ed-warn" role="alert">{problem}</p>}
+      <button type="button" className="ed-btn ed-main" disabled={busy} onClick={publish}>{busy && <Loader2 size={16} className="ed-spin" />}{live ? "Xuất bản bản đang sửa" : "Xuất bản"}</button>
+      <p className="ed-hint">Người xem chỉ thấy bản đã xuất bản. Bạn sửa tiếp thoải mái, bấm lại nút này khi muốn đưa lên.</p>
+    </Dialog>
+  );
+}
