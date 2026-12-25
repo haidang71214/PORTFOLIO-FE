@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import { Providers } from "./providers";
 import { siteConfig } from "../config/site";
 import { fontHead, fontSans, fontMono } from "../config/fonts";
+import { loadFestivals } from "@/festival/load";
 import AppShell from "@/components/AppShell";
 
 export const metadata: Metadata = {
@@ -31,7 +32,8 @@ export interface RootLayoutProps {
   children: React.ReactNode;
 }
 
-export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
+export default async function RootLayout({ children }: Readonly<RootLayoutProps>) {
+  const festivals = await loadFestivals();
   return (
     <html suppressHydrationWarning className="!pr-0" lang="vi">
       <head>
@@ -47,7 +49,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
           fontMono.variable
         )}
       >
-        <Providers>
+        <Providers festivals={festivals} rendered={Date.now()}>
           <AppShell>{children}</AppShell>
           <Toaster richColors position="bottom-right" />
         </Providers>

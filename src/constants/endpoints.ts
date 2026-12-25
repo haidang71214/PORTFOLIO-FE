@@ -59,6 +59,11 @@ export const profileEndpoint = {
 // ============================================
 // TEMPLATES (themes) ENDPOINTS
 // ============================================
+export const siteEndpoint = {
+  FESTIVALS: "/site/festivals",
+  ADMIN_FESTIVAL: (id: string) => `/site/admin/festivals/${id}`,
+};
+
 export const templatesEndpoint = {
   GET_ALL: "/templates",
   GET_ONE: (id: string) => `/templates/${id}`,

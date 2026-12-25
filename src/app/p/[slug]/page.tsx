@@ -7,6 +7,8 @@ import type { PublicPage } from "@/builder/types";
 import { str } from "@/builder/utils";
 import { BASE_URL } from "@/constants";
 import { builderEndpoint } from "@/constants/endpoints";
+import { loadFestivals } from "@/festival/load";
+import { PortfolioFestival } from "@/festival/PortfolioFestival";
 import { pageTranslate } from "@/i18n/page-words";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -38,5 +40,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PublicPortfolio({ params }: Props) {
   const page = await loadPage((await params).slug);
   if (!page) notFound();
-  return <PageView doc={page.doc} data={page.data} />;
+  const { theme } = page.doc;
+  return <>
+    <PageView doc={page.doc} data={page.data} />
+    {theme.festival === "on" && <PortfolioFestival choices={await loadFestivals()} lang={pageLang(theme)} />}
+  </>;
 }

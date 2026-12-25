@@ -1,15 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import { portfolioFonts } from "../fonts";
 import { ART_STYLES, styleId } from "../styles";
 import { DEFAULT_THEME, DENSITIES, FONTS, PALETTES, RADII, contrast, pageLang } from "../theme";
 import type { PageTheme } from "../types";
+import { FESTIVALS, nextTime, type FestivalTime } from "@/festival/dates";
+import { PortfolioFestival } from "@/festival/PortfolioFestival";
 import { LOCALES, useT, type Locale } from "@/i18n";
 
 const COLORS = [["bg", "Nền"], ["text", "Chữ"], ["accent", "Nhấn"]] as const;
 
 export function ThemePanel({ theme, onChange, onLang }: { theme: PageTheme; onChange: (patch: PageTheme, tag?: string) => void; onLang: (lang: Locale) => void }) {
   const t = useT();
+  const [show, setShow] = useState<FestivalTime>();
   const now = { ...DEFAULT_THEME, ...theme };
   const choice = (label: string, key: "radius" | "density", options: readonly { id: string; name: string }[]) => (
     <div className="ed-field" role="group" aria-label={label}>
@@ -66,6 +70,15 @@ export function ThemePanel({ theme, onChange, onLang }: { theme: PageTheme; onCh
         <h3 className="ed-h3">{t("Ngôn ngữ của trang")}</h3>
         <p className="ed-hint">{t("Người xem luôn thấy trang bằng ngôn ngữ này. Câu ví dụ đổi theo, câu bạn đã viết giữ nguyên.")}</p>
         <div className="ed-segment" role="group" aria-label={t("Ngôn ngữ của trang")}>{LOCALES.map((item) => <button key={item.id} type="button" lang={item.tag} aria-pressed={pageLang(theme) === item.id} onClick={() => onLang(item.id)}>{item.name}</button>)}</div>
+      </section>
+      <section>
+        <h3 className="ed-h3">{t("Không khí lễ")}</h3>
+        <p className="ed-hint">{t("Vào {}, trang có lời chúc và ít pháo hoa lúc mới mở, hết lễ tự trở lại như cũ.", FESTIVALS.map((item) => t(item.name)).join(", "))}</p>
+        <label className="ed-check"><input type="checkbox" checked={theme.festival === "on"} onChange={(event) => {
+          onChange({ festival: event.target.checked ? "on" : "off" });
+          setShow(event.target.checked ? nextTime(FESTIVALS[0].id, {}, Date.now()) : undefined);
+        }} />{t("Bật trên portfolio này")}</label>
+        {show && <PortfolioFestival key={show.day} time={show} lang={pageLang(theme)} />}
       </section>
       {choice(t("Góc"), "radius", RADII)}
       {choice(t("Khoảng cách"), "density", DENSITIES)}
