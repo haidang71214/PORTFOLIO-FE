@@ -31,6 +31,8 @@ export interface PageTheme {
   profession?: string;
   /** Ngôn ngữ của trang, người xem luôn thấy trang bằng ngôn ngữ này */
   lang?: string;
+  /** "on" thì portfolio cũng có không khí lễ trong những ngày lễ */
+  festival?: string;
 }
 
 export interface PageDoc {

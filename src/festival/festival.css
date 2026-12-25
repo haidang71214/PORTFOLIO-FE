@@ -1,0 +1,35 @@
+/* Áo mới của web trong ngày lễ. Màu lấy từ bộ màu của web, tối đi cho pháo hoa nổi lên */
+.fe-hero { position: relative; isolation: isolate; overflow: clip; color: #fff; background: #0f1a4a; min-height: clamp(600px, calc(100svh - 64px), 940px); display: grid; touch-action: pan-y; cursor: crosshair; }
+.fe-art, .fe-art > div { position: absolute; inset: 0; }
+.fe-art { z-index: -2; }
+.fe-art img { position: absolute; max-width: none; user-select: none; will-change: transform; }
+.fe-art .fe-troi { left: -2%; top: -2%; width: 104%; height: 104%; object-fit: cover; object-position: 100% 100%; }
+.fe-sparks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.fe-glow { position: absolute; inset: 0; z-index: -1; opacity: 0; mix-blend-mode: screen; pointer-events: none; }
+.fe-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(80deg, rgb(10 16 52 / 0.62), transparent 52%); pointer-events: none; }
+.fe-copy { display: grid; align-content: start; justify-items: start; gap: 20px; padding-block: clamp(40px, 11svh, 120px) 40px; }
+.fe-copy > * { max-width: min(560px, 100%); }
+.st .fe-copy h1 { font-size: clamp(52px, 8.4vw, 124px); line-height: 0.95; letter-spacing: -0.035em; max-width: min(8.2ch, 100%); color: #ffdf3d; text-shadow: 0 2px 30px rgb(10 16 52 / 0.55); }
+.fe-copy .st-lead { color: #e6e6ff; max-width: 40ch; text-shadow: 0 1px 14px rgb(10 16 52 / 0.7); }
+.fe-clock { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-weight: 600; }
+.fe-clock strong { font-family: var(--font-head), var(--font-sans); font-size: clamp(34px, 4vw, 54px); line-height: 1; font-variant-numeric: tabular-nums; min-width: 1.25em; text-align: center; }
+.fe-clock strong:last-of-type { animation: fe-tick 0.32s var(--st-ease); }
+.fe-clock i { font-style: normal; font-size: 30px; opacity: 0.6; }
+@keyframes fe-tick { from { transform: translateY(-0.18em); opacity: 0.4; } }
+.fe-hero .st-btn:not(.st-main) { background: rgb(255 255 255 / 0.1); border-color: rgb(255 255 255 / 0.45); color: #fff; }
+.fe-hero :focus-visible { outline-color: #ffdf3d !important; }
+
+.fe-preview { position: fixed; z-index: 70; left: 50%; bottom: 18px; translate: -50% 0; margin: 0; display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px); padding: 8px 8px 8px 18px; border-radius: 12px; background: #201d45; color: #fff; font-size: 14px; box-shadow: 0 10px 30px rgb(10 10 40 / 0.35); }
+.fe-preview button { min-height: 36px; padding: 0 14px; border-radius: 8px; border: 0; background: #ffdf3d; color: #1f1d3d; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+/* Trên portfolio: hiện một lúc rồi tan, không che gì và không chặn bấm */
+.fe-over { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.fe-over .fe-sparks, .fe-over .fe-glow { z-index: 0; }
+.fe-wish { position: absolute; left: 50%; bottom: 24px; margin: 0; padding: 10px 20px; width: max-content; max-width: calc(100vw - 32px); border-radius: 12px; background: #201d45; color: #ffdf3d; font: 700 16px/1.4 var(--font-head), var(--font-sans); animation: fe-wish 9s both; }
+@keyframes fe-wish { 0% { opacity: 0; transform: translate(-50%, 16px); } 6%, 88% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); visibility: hidden; } }
+@media (max-width: 760px) {
+  .fe-hero { min-height: max(680px, calc(100svh - 64px)); }
+  .fe-hero::before { background: linear-gradient(rgb(10 16 52 / 0.62) 30%, transparent 62%); }
+  .fe-copy { padding-top: 32px; gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .fe-clock strong:last-of-type { animation: none; } .fe-wish { animation: none; transform: translateX(-50%); position: absolute; } }

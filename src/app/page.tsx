@@ -9,6 +9,8 @@ import { LivingPicture } from "@/components/site/LivingPicture";
 import { FrameTower } from "@/components/site/FrameTower";
 import { Scaled, TemplateCard, useLocalTemplate } from "@/components/site/Preview";
 import { StyleStage } from "@/components/site/StyleStage";
+import { useFestival } from "@/festival";
+import { NewYear } from "@/festival/NewYear";
 import { useT } from "@/i18n";
 import "./home.css";
 
@@ -23,12 +25,16 @@ const PHONE = BUILT_IN.find((item) => item.id === "y-te")!;
 
 export default function Home() {
   const t = useT();
+  const { time: festival } = useFestival();
   const phone = useLocalTemplate(PHONE);
+  // Vào dịp lễ thì lời chào phía trên đã là tiêu đề chính của trang
+  const Title = festival ? "h2" : "h1";
   return (
     <div className="st">
+      {festival?.id === "tet-duong" && <NewYear time={festival} />}
       <section className="st-wrap hm-hero">
         <div>
-          <h1>{t("Ghép portfolio từ những khối nhỏ")}</h1>
+          <Title>{t("Ghép portfolio từ những khối nhỏ")}</Title>
           <p className="st-lead">{t("Chọn nghề, kéo khối vào trang, đổi phong cách rồi gửi link cho nhà tuyển dụng.")}</p>
           <div className="st-row"><Link href="/manager/builder" className="st-btn st-main">{t("Ghép portfolio")}</Link><Link href="/templates" className="st-btn">{t("Xem mẫu")}</Link></div>
         </div>

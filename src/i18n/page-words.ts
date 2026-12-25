@@ -3,6 +3,7 @@ import { lookup, type Dict, type Locale, type Translate } from "./core";
 // Chữ có sẵn trong các khối. Trang công khai dựng từ server nên từ điển này đi thẳng cùng trang, không tải sau
 const en: Dict = {
   "Portfolio của {}": "Portfolio of {}",
+  "Chúc mừng năm mới {}": "Happy New Year {}",
   "{} đến {}": "{} to {}",
   "{} đến nay": "{} to now",
   "Khối này đang lỗi. Thử đổi mẫu khác hoặc xoá khối.": "This block has a problem. Try another variant or delete the block.",
@@ -68,6 +69,7 @@ const en: Dict = {
 };
 
 const zh: Dict = {
+  "Chúc mừng năm mới {}": "{} 新年快乐",
   "Portfolio của {}": "{}的作品集",
   "{} đến {}": "{} 至 {}",
   "{} đến nay": "{} 至今",
