@@ -1,10 +1,11 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { type CSSProperties, createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ImageIcon } from "lucide-react";
-import type { Block, CustomComponent, PortfolioData } from "../types";
+import type { Block, CustomComponent, Design, PortfolioData } from "../types";
 import { sceneFor } from "../scenes";
-import { initials, isImageSrc, safeHref } from "../utils";
+import { initials, isImageSrc, isPicture, safeHref, sceneIdOf } from "../utils";
+import { layersOf, paint } from "../paint";
 import { pictureAt, pictureSet } from "../picture";
 import { LAYERED_ART } from "../layers";
 import { LayeredPicture } from "./layered";
@@ -56,11 +57,25 @@ export function Empty({ title, what }: { title?: string; what: string }) {
   );
 }
 
+/** Cảnh người dùng tự ghép */
+export function ScenePicture({ design, className = "", label }: { design: Design; className?: string; label?: string }) {
+  const moving = useMotion();
+  const { mode, still } = useRender();
+  const scene = useMemo(() => layersOf(design), [design]);
+  return (
+    <span className={`pf-pic pf-art pf-scene-art ${className}`} role={label ? "img" : undefined} aria-label={label} style={{ "--scene-shape": `${design.w} / ${design.h}`, ...(design.bg && design.bg !== "none" && { background: paint(design.bg, "none") }) } as CSSProperties}>
+      <span><LayeredPicture scene={scene} moving={moving && mode !== "thumb" && !still} alone /></span>
+    </span>
+  );
+}
+
 export function Pic({ src, alt = "", className = "", label }: { src?: string | null; alt?: string; className?: string; label?: string }) {
   const t = useT();
-  const { mode, still } = useRender();
+  const { mode, still, components } = useRender();
   const { art, frame } = useContext(ArtCtx);
   const moving = useMotion();
+  const scene = components[sceneIdOf(src) ?? ""]?.design;
+  if (scene?.scene) return <ScenePicture design={scene} className={`${frame ? `pf-frame-${frame}` : ""} ${className}`} label={alt || undefined} />;
   if (isImageSrc(src)) {
     const layered = moving && !art ? LAYERED_ART[src] : undefined;
     const scene = moving && !layered ? sceneFor(src, art) : undefined;
@@ -83,7 +98,7 @@ export function Pic({ src, alt = "", className = "", label }: { src?: string | n
 /** Ảnh chân dung, chưa có ảnh thì hiện chữ cái đầu của tên */
 export function Portrait({ src, name, className = "" }: { src?: string | null; name: string; className?: string }) {
   const t = useT();
-  if (isImageSrc(src)) return <Pic src={src} alt={t("Ảnh của {}", name)} className={className} />;
+  if (isPicture(src)) return <Pic src={src} alt={t("Ảnh của {}", name)} className={className} />;
   return <span className={`pf-pic pf-initials ${className}`} aria-hidden="true"><span>{initials(name)}</span></span>;
 }
 

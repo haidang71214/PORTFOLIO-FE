@@ -1,3 +1,4 @@
+import type { PictureLayer } from "./layers";
 export type Item = Record<string, string>;
 export type PropValue = string | boolean | string[] | Item[];
 export type BlockProps = Record<string, PropValue | undefined>;
@@ -63,9 +64,15 @@ export interface Shape {
   align?: "start" | "middle" | "end";
   d?: string;
   src?: string;
+  /** Chỉ dùng trong cảnh tự ghép: gần hay xa, cách động, lật ngang */
+  depth?: number;
+  idle?: PictureLayer["idle"];
+  flip?: boolean;
 }
 
 export interface Design {
+  /** Cảnh ghép từ mảnh tranh, hiện thành nhiều lớp trôi lệch nhau */
+  scene?: boolean;
   w: number;
   h: number;
   bg?: string;

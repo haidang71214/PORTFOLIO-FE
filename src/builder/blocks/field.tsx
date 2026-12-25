@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { isImageSrc, list, monthYear, str, strings } from "../utils";
+import { isPicture, list, monthYear, str, strings } from "../utils";
 import { Empty, Go, Marquee, Paragraphs, Pic, Section, splitList, useMotion, useRender, useSeen, type BlockView } from "./base";
 import { useT } from "@/i18n/page";
 
@@ -79,9 +79,9 @@ export const Articles: BlockView = ({ p, v }) => {
   if (v === "ticker") return <Section title={title} className="pf-bleed"><div className="pf-news"><Marquee seconds={articles.length * 9} label={title}>{articles.map((item) => <Go key={item.id} href={item.content_url}><strong>{item.publisher_name}</strong>{item.title}</Go>)}</Marquee></div></Section>;
   if (v === "lead") {
     const [first, ...rest] = articles;
-    return <Section title={title}><div className="pf-lead"><article>{isImageSrc(first.thumbnail_url) && <Pic src={first.thumbnail_url} alt="" className="pf-r169" />}<h3><Go href={first.content_url}>{first.title}</Go></h3>{first.summary && <p className="pf-lede">{first.summary}</p>}{meta(first)}</article>{rest.length > 0 && <ul>{rest.map((item) => <li key={item.id}>{words(item, false)}</li>)}</ul>}</div></Section>;
+    return <Section title={title}><div className="pf-lead"><article>{isPicture(first.thumbnail_url) && <Pic src={first.thumbnail_url} alt="" className="pf-r169" />}<h3><Go href={first.content_url}>{first.title}</Go></h3>{first.summary && <p className="pf-lede">{first.summary}</p>}{meta(first)}</article>{rest.length > 0 && <ul>{rest.map((item) => <li key={item.id}>{words(item, false)}</li>)}</ul>}</div></Section>;
   }
-  if (v === "cards") return <Section title={title}><ul className="pf-grid">{articles.map((item) => <li key={item.id} className="pf-card">{isImageSrc(item.thumbnail_url) && <Pic src={item.thumbnail_url} alt="" className="pf-r169" />}{words(item)}</li>)}</ul></Section>;
+  if (v === "cards") return <Section title={title}><ul className="pf-grid">{articles.map((item) => <li key={item.id} className="pf-card">{isPicture(item.thumbnail_url) && <Pic src={item.thumbnail_url} alt="" className="pf-r169" />}{words(item)}</li>)}</ul></Section>;
   if (v === "clippings") return <Section title={title}><ul className="pf-clips">{articles.map((item) => <li key={item.id}><b>{item.publisher_name}</b><h3><Go href={item.content_url}>{item.title}</Go></h3>{item.summary && <p>{item.summary}</p>}<span>{monthYear(item.published_at)}</span></li>)}</ul></Section>;
   return <Section title={title}><ul className="pf-plist">{articles.map((item) => <li key={item.id}>{words(item)}{item.category && <span className="pf-muted">{item.category}</span>}</li>)}</ul></Section>;
 };
@@ -126,7 +126,7 @@ export const Moodboard: BlockView = ({ p, v }) => {
   const t = useT();
   const { mode } = useRender();
   const title = str(p, "title");
-  const chosen = strings(p, "images").filter(isImageSrc);
+  const chosen = strings(p, "images").filter(isPicture);
   const images = chosen.length || mode === "public" ? chosen : ["", "", ""];
   const colors = strings(p, "colors").map((color) => color.trim()).filter((color) => /^#[0-9a-f]{6}$/i.test(color));
   if (v === "swatches") return <Section title={title}><ul className="pf-swatches">{colors.map((color, index) => <li key={index}><i style={{ background: color }} /><span>{color}</span></li>)}</ul>{images.length > 0 && <div className="pf-photos pf-gap-top">{images.map((image, index) => <Pic key={index} src={image} alt={t("Ảnh {}", index + 1)} className="pf-r11" />)}</div>}</Section>;

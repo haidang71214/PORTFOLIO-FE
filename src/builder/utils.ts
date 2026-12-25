@@ -17,6 +17,11 @@ export function safeHref(value: unknown): string | undefined {
 export const isImageSrc = (value: unknown): value is string =>
   typeof value === "string" && /^(https?:\/\/|blob:|\/(?!\/))/i.test(value);
 
+const SCENE = /^scene:([\w-]{1,60})$/;
+/** Ảnh trong khối có thể là một cảnh người dùng tự ghép, ghi là scene:<mã component> */
+export const sceneIdOf = (value: unknown) => typeof value === "string" ? SCENE.exec(value)?.[1] : undefined;
+export const isPicture = (value: unknown): value is string => isImageSrc(value) || !!sceneIdOf(value);
+
 export const str = (props: BlockProps, key: string): string => {
   const value = props[key];
   return typeof value === "string" ? value : "";

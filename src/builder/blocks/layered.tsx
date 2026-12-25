@@ -13,6 +13,7 @@ const idleOf = (kind: PictureLayer["idle"], time: number): [x: number, y: number
   if (kind === "float") return [Math.sin(time * 0.7) * 0.005, Math.sin(time * 1.1) * 0.009, Math.sin(time * 0.8) * 1.6];
   if (kind === "ride") return [0, Math.abs(Math.sin(time * 3.1)) * -0.0028, Math.sin(time * 1.5) * 0.25];
   if (kind === "breathe") return [0, Math.sin(time * 1.5) * 0.002, 0];
+  if (kind === "sway") return [0, 0, Math.sin(time * 0.9) * 0.9 + Math.sin(time * 2.3) * 0.25];
   if (kind === "drift") return [Math.sin(time * 0.12) * 0.012, 0, 0];
   return [0, 0, 0];
 };
@@ -79,26 +80,35 @@ export function useLayerDrift(ref: RefObject<HTMLElement | null>, layers: Pick<P
   return near;
 }
 
-export function LayeredPicture({ scene }: { scene: LayeredScene }) {
+/** `alone`: không có ảnh tĩnh nằm dưới nên phải hiện ngay cả khi chưa cuộn tới hoặc đứng yên */
+export function LayeredPicture({ scene, moving = true, alone = false }: { scene: LayeredScene; moving?: boolean; alone?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [loaded, setLoaded] = useState(0);
   const { width, height, layers } = scene;
-  const near = useLayerDrift(ref, layers);
-  const [small, setSmall] = useState<boolean>();
+  const near = useLayerDrift(ref, layers, moving);
+  const [small, setSmall] = useState<boolean | undefined>(alone ? false : undefined);
   // Khung hẹp dùng bản lớp bằng nửa kích thước, bớt ba phần tư bộ nhớ
   useEffect(() => {
-    if (near) setSmall((now) => now ?? (ref.current?.clientWidth ?? 0) * Math.min(window.devicePixelRatio || 1, 1.5) <= 900);
-  }, [near]);
+    if (near && !alone) setSmall((now) => now ?? (ref.current?.clientWidth ?? 0) * Math.min(window.devicePixelRatio || 1, 1.5) <= 900);
+  }, [near, alone]);
 
   return (
-    <span ref={ref} className={`pf-layers ${loaded >= layers.length ? "is-ready" : ""}`} aria-hidden="true">
+    <span ref={ref} className={`pf-layers ${alone || loaded >= layers.length ? "is-ready" : ""}`} aria-hidden="true">
       <span style={{ aspectRatio: `${width} / ${height}`, width: `max(100cqw, ${((width / height) * 100).toFixed(3)}cqh)` }}>
-        {small !== undefined ? layers.map(({ src, box }, index) => {
+        {small !== undefined ? layers.map(({ src, box, idle, flip, turn }, index) => {
           const [left, top, wide, tall] = box ?? [0, 0, width, height];
+          const place = { left: `${(left / width) * 100}%`, top: `${(top / height) * 100}%`, width: `${(wide / width) * 100}%`, height: `${(tall / height) * 100}%`, ...(idle === "sway" && { transformOrigin: "50% 100%" }) };
+          // Lật và xoay nằm ở lớp trong, để không đảo hướng trôi của cả mảnh
+          if (flip || turn) return (
+            <span key={`${index}${src}`} style={place}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={small ? halfLayer(src) : pictureAt(src, 2000)} alt="" draggable={false} onLoad={() => setLoaded((count) => count + 1)} style={{ inset: 0, width: "100%", height: "100%", objectFit: "cover", scale: flip ? "-1 1" : undefined, rotate: turn ? `${turn}deg` : undefined }} />
+            </span>
+          );
           return (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={`${index}${src}`} src={small ? halfLayer(src) : pictureAt(src, 2000)} alt="" draggable={false} onLoad={() => setLoaded((count) => count + 1)}
-              style={{ left: `${(left / width) * 100}%`, top: `${(top / height) * 100}%`, width: `${(wide / width) * 100}%`, height: `${(tall / height) * 100}%`, objectFit: box ? "fill" : "cover" }} />
+              style={{ ...place, objectFit: box ? "fill" : "cover" }} />
           );
         }) : null}
       </span>
