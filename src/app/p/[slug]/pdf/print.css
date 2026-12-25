@@ -1,0 +1,24 @@
+/* Trang giấy cùng tỉ lệ A4 nhưng rộng bằng màn hình máy tính, nên bố cục giữ nguyên và in ra A4 vừa khít */
+@page { size: 1280px 1810px; margin: 0; }
+.pdf { background: #d9dbe3; min-height: 100vh; padding-bottom: 32px; }
+.pdf-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; min-height: 0; background: var(--st-bg); border-bottom: 1px solid var(--st-line); }
+.pdf-bar p { flex: 1; font-size: 14px; color: var(--st-muted); }
+.pdf-paper { width: 1280px; margin: 24px auto 0; background: var(--pf-bg); color: var(--pf-text); }
+.pdf-end { display: flex; align-items: center; gap: 24px; padding: 32px 40px 40px; font: 17px/1.6 var(--pf-body); break-inside: avoid; } .pdf-end svg { width: 120px; flex: none; } .pdf-end a { color: inherit; font-weight: 600; }
+@media (max-width: 760px) { .pdf-bar { flex-wrap: wrap; } .pdf-bar p { order: 3; flex-basis: 100%; } .pdf-bar .st-main { margin-left: auto; } }
+
+.pf-still *, .pf-still *::before, .pf-still *::after { animation: none !important; transition: none !important; }
+.pf-still :is(.pf-marquee, .pf-dragrow, .pf-spot-list, .pf-vbars, .pf-lineup) { overflow: visible; }
+.pf-still .pf-marquee-track { width: auto; } .pf-still :is(.pf-marquee-set, .pf-dragrow, .pf-spot-list) { flex-wrap: wrap; min-width: 0; }
+.pf-still .pf-marquee-set { flex: 1; row-gap: 20px; }
+.pf-still .pf-stack article { position: relative; top: 0; }
+.pf-still .pf-diorama-full .pf-diorama { max-height: 860px; }
+
+@media print {
+  html, body { background: var(--pdf-bg) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pdf { background: none; padding: 0; min-height: 0; } .pdf-bar { display: none; }
+  .pdf-paper { zoom: 1 !important; margin: 0; background: none; }
+  /* Khối vừa một trang thì sang trang cả khối, khối dài thì ngắt giữa các mục */
+  .pdf .pf-block, .pdf :is(li, article, figure, blockquote, pre, img, svg, .pf-pic) { break-inside: avoid; }
+  .pdf :is(h2, h3) { break-after: avoid; }
+}

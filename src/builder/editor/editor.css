@@ -258,3 +258,5 @@ input[type="color"]::-webkit-color-swatch { border: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .ed-btn, .ed-icon, .ed-card, .ed-dialog, .ed-start .ed-thumb { transition: none; } }
 .ed-dialog-end { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ed-take { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px 18px; align-items: center; border-top: 1px solid var(--ed-line); padding-top: 16px; }
+.ed-take svg[role="img"] { width: 100%; border-radius: 8px; box-shadow: 0 0 0 1px var(--ed-line); } .ed-take p { margin: 0 0 10px; font-size: 14px; } .ed-take .ed-row { display: flex; flex-wrap: wrap; gap: 8px; } .ed-take > .ed-warn { grid-column: 1 / -1; margin: 0; }

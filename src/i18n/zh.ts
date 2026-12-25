@@ -1436,6 +1436,22 @@ const dict: Dict = {
   "Bạn chưa có portfolio": "你还没有作品集",
   "Ghép trang đầu tiên rồi xuất bản, số liệu sẽ hiện ở đây.": "拼好第一个页面并发布，数据就会显示在这里。",
   "{} giờ {} phút": "{} 小时 {} 分",
+  "Mã QR và PDF": "二维码和 PDF",
+  "Mã QR mở {}": "打开 {} 的二维码",
+  "In mã này lên CV hoặc danh thiếp, người nhận quét là mở portfolio.": "把这个二维码印在简历或名片上，扫一扫就能打开你的作品集。",
+  "Lưu bản PDF": "保存 PDF",
+  "Chưa tạo được ảnh, bạn thử tải bản SVG nhé": "图片生成失败，请试试下载 SVG",
+  "Mã này đang trỏ về máy của bạn nên điện thoại khác quét sẽ không mở được. Khi web đã lên mạng, quản trị viên điền địa chỉ ở mục Địa chỉ web rồi hãy in.": "此二维码指向你自己的电脑，其他手机扫码打不开。网站上线后，请管理员在“网站地址”中填写地址，然后再打印。",
+  "Địa chỉ web": "网站地址",
+  "Đã lưu địa chỉ web": "网站地址已保存",
+  "Địa chỉ người ngoài gõ để mở web": "访客用来打开网站的地址",
+  "Để trống thì link và mã QR dùng địa chỉ mà người dùng đang mở.": "留空时，链接和二维码使用用户当前打开的地址。",
+  "Địa chỉ này chỉ mở được trên máy hoặc mạng nhà bạn, người khác sẽ không vào được.": "该地址只能在你的电脑或家庭网络中打开，其他人无法访问。",
+  "Link portfolio, mã QR và bản PDF đều dùng địa chỉ này. Điền sau khi web đã lên mạng.": "作品集链接、二维码和 PDF 都使用这个地址。网站上线后再填写。",
+  "Về portfolio": "返回作品集",
+  "Bấm lưu, chọn máy in là \"Lưu dưới dạng PDF\". Nếu mất màu nền, mở phần cài đặt thêm và bật Đồ hoạ nền.": "点击保存，打印机选择“另存为 PDF”。如果背景颜色丢失，请展开更多设置并开启“背景图形”。",
+  "Lưu thành PDF": "保存为 PDF",
+  "Đang tải ảnh": "正在加载图片",
 };
 
 export default dict;

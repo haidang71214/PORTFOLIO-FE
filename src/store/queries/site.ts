@@ -13,7 +13,16 @@ export const siteApi = baseApi.injectEndpoints({
       query: ({ id, choice }) => ({ url: siteEndpoint.ADMIN_FESTIVAL(id), method: "PUT", body: choice }),
       invalidatesTags: ["Festivals"],
     }),
+    getAddress: builder.query<string, void>({
+      query: () => siteEndpoint.ADDRESS,
+      transformResponse: ({ address }: { address: string }) => address,
+      providesTags: ["Address"],
+    }),
+    setAddress: builder.mutation<{ address: string }, string>({
+      query: (address) => ({ url: siteEndpoint.ADMIN_ADDRESS, method: "PUT", body: { address } }),
+      invalidatesTags: ["Address"],
+    }),
   }),
 });
 
-export const { useGetFestivalsQuery, useSetFestivalMutation } = siteApi;
+export const { useGetFestivalsQuery, useSetFestivalMutation, useGetAddressQuery, useSetAddressMutation } = siteApi;

@@ -67,6 +67,8 @@ export const statsEndpoint = {
 
 export const siteEndpoint = {
   FESTIVALS: "/site/festivals",
+  ADDRESS: "/site/address",
+  ADMIN_ADDRESS: "/site/admin/address",
   ADMIN_FESTIVAL: (id: string) => `/site/admin/festivals/${id}`,
 };
 

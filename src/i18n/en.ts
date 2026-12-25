@@ -1436,6 +1436,22 @@ const dict: Dict = {
   "Bạn chưa có portfolio": "You have no portfolio yet",
   "Ghép trang đầu tiên rồi xuất bản, số liệu sẽ hiện ở đây.": "Build your first page and publish it. The numbers will appear here.",
   "{} giờ {} phút": "{} h {} min",
+  "Mã QR và PDF": "QR code and PDF",
+  "Mã QR mở {}": "QR code that opens {}",
+  "In mã này lên CV hoặc danh thiếp, người nhận quét là mở portfolio.": "Print this code on your CV or business card. Scanning it opens your portfolio.",
+  "Lưu bản PDF": "Save as PDF",
+  "Chưa tạo được ảnh, bạn thử tải bản SVG nhé": "The image could not be made. Try the SVG instead",
+  "Mã này đang trỏ về máy của bạn nên điện thoại khác quét sẽ không mở được. Khi web đã lên mạng, quản trị viên điền địa chỉ ở mục Địa chỉ web rồi hãy in.": "This code points to your own computer, so other phones cannot open it. Once the site is online, an admin fills in the address under Site address. Print it after that.",
+  "Địa chỉ web": "Site address",
+  "Đã lưu địa chỉ web": "Site address saved",
+  "Địa chỉ người ngoài gõ để mở web": "The address visitors type to open the site",
+  "Để trống thì link và mã QR dùng địa chỉ mà người dùng đang mở.": "Leave it empty and links and QR codes use the address the user has open.",
+  "Địa chỉ này chỉ mở được trên máy hoặc mạng nhà bạn, người khác sẽ không vào được.": "This address only works on your computer or home network. Others cannot open it.",
+  "Link portfolio, mã QR và bản PDF đều dùng địa chỉ này. Điền sau khi web đã lên mạng.": "Portfolio links, QR codes and PDFs all use this address. Fill it in once the site is online.",
+  "Về portfolio": "Back to the portfolio",
+  "Bấm lưu, chọn máy in là \"Lưu dưới dạng PDF\". Nếu mất màu nền, mở phần cài đặt thêm và bật Đồ hoạ nền.": "Press save and choose \"Save as PDF\" as the printer. If background colours are missing, open more settings and turn on Background graphics.",
+  "Lưu thành PDF": "Save as PDF",
+  "Đang tải ảnh": "Loading pictures",
 };
 
 export default dict;
