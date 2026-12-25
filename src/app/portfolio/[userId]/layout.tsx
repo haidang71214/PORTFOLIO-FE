@@ -18,7 +18,7 @@ export default function PortfolioDynamicLayout({
   const userId = (params?.userId as string) || "";
   const queryThemeId = searchParams.get("themeId");
 
-  const { data: profileData, isLoading: profileLoading } = useGetProfileQuery(userId, { skip: !userId });
+  const { data: profileData, isLoading: profileLoading, isError: missing } = useGetProfileQuery(userId, { skip: !userId });
 
   if (profileLoading) {
     return (
@@ -61,9 +61,9 @@ export default function PortfolioDynamicLayout({
         <main className="flex-1 flex items-center justify-center p-6">
           <div className="max-w-md w-full bg-white/50 dark:bg-white/5 border border-black/10 dark:border-white/10 p-8 rounded-2xl shadow-xl text-center backdrop-blur-md">
             <ShieldAlert size={48} className="text-amber-500 mx-auto mb-4" />
-            <h2 className="text-lg font-bold mb-2">Chưa chọn Giao diện</h2>
+            <h2 className="text-lg font-bold mb-2">{missing ? "Không tìm thấy portfolio này" : "Chưa chọn giao diện"}</h2>
             <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-6">
-              Người dùng này chưa áp dụng theme nào hoặc theme đang chọn không được hỗ trợ.
+              {missing ? "Link có thể gõ thiếu chữ, hoặc chủ trang đã đổi địa chỉ." : "Chủ trang chưa chọn giao diện cho trang kiểu cũ."}
               {queryThemeId && " Hãy truy cập Manager để chọn và áp dụng giao diện!"}
             </p>
             {queryThemeId && (

@@ -177,7 +177,10 @@ input[type="color"]::-webkit-color-swatch { border: 0; }
 .ed-guide li.is-now > i { border-color: var(--ed-accent); }
 .ed-guide li > div { flex: 1; min-width: 0; display: grid; gap: 9px; justify-items: start; }
 .ed-owner { width: 100%; display: grid; gap: 12px; }
-.ed-owner input[type="file"] { max-width: 100%; font-size: 12.5px; }
+.ed-owner label:has(input[type="file"]) { position: relative; }
+.ed-owner input[type="file"] { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.ed-file { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 12px; border: 1.5px dashed var(--ed-line); border-radius: var(--ed-radius); font-weight: 600; font-size: 13.5px; overflow-wrap: anywhere; }
+.ed-owner label:focus-within .ed-file { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
 .ed-start { min-height: 100dvh; background: var(--ed-bg); padding: clamp(28px, 6vw, 72px) clamp(16px, 5vw, 64px); }
 .ed-start > :is(header, ul) { max-width: 1240px; margin-inline: auto; }
 .ed-start header { display: grid; justify-items: start; gap: 12px; margin-bottom: 34px; }

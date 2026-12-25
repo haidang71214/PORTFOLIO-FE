@@ -1,7 +1,7 @@
 export type SiteConfig = typeof siteConfig;
 
 export const siteConfig = {
-  name: "Portfolio",
-  description: "My Portfolio Project",
+  name: "DenDen",
+  description: "Ghép portfolio từ những khối nhỏ, đổi phong cách rồi gửi link cho nhà tuyển dụng.",
   links: {},
 };

@@ -27,7 +27,7 @@ export default function BuilderPage() {
 function Builder() {
   const wanted = useSearchParams().get("mau");
   const me = useGetMeQuery();
-  const { openLogin } = useAuthModal();
+  const { openLogin, openRegister } = useAuthModal();
   const signedIn = !!me.data;
   const page = useGetMyPageQuery(undefined, { skip: !signedIn });
   const data = useGetMyPageDataQuery(undefined, { skip: !signedIn });
@@ -48,8 +48,8 @@ function Builder() {
   if (page.data && data.data && !store.isLoading) return <Editor page={page.data} data={data.data} template={template} onTemplateDone={templateDone} onDataChange={refetch} />;
   if (store.isLoading || me.isLoading || page.isLoading || data.isLoading) return <Waiting />;
   if (!signedIn) return (
-    <div className="ed-wait"><h1>Đăng nhập để ghép portfolio</h1><p>Trang của bạn được lưu theo tài khoản.</p>
-      <button type="button" className="ed-btn ed-main" onClick={openLogin}>Đăng nhập</button><Link href="/">Về trang chủ</Link></div>
+    <div className="ed-wait"><h1>Tạo tài khoản để ghép portfolio</h1><p>Miễn phí. Trang của bạn được lưu theo tài khoản, mở máy nào cũng sửa tiếp được.</p>
+      <div className="ed-row"><button type="button" className="ed-btn ed-main" onClick={openRegister}>Tạo tài khoản</button><button type="button" className="ed-btn" onClick={openLogin}>Đăng nhập</button></div><Link href="/">Về trang chủ</Link></div>
   );
   return (
     <div className="ed-wait"><h1>Chưa mở được trang của bạn</h1><p>{errorMessage(page.error ?? data.error, "Không kết nối được với server")}</p>

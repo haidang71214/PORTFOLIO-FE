@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useGetMeQuery } from "@/store/queries/auth";
+import webStorageClient from "@/utils/webStorageClient";
 import { LivingPicture } from "@/components/site/LivingPicture";
 import ForgotPasswordModal from "../_components/ForgotPasswordModal";
 import { LoginForm } from "../_components/LoginForm";
@@ -17,6 +19,9 @@ export default function LoginPage() {
     const modal = new URLSearchParams(window.location.search).get("modal");
     if (modal === "register" || modal === "forgot-password") setOpen(modal);
   }, []);
+  // Đã đăng nhập rồi thì không hỏi lại
+  const { data: me } = useGetMeQuery(undefined, { skip: !webStorageClient.getToken() });
+  useEffect(() => { if (me && webStorageClient.getToken()) router.replace("/manager/builder"); }, [me, router]);
   const show = (modal: Open) => {
     setOpen(modal);
     window.history.replaceState(null, "", modal ? `/auth/login?modal=${modal}` : "/auth/login");
