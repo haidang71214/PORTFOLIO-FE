@@ -85,3 +85,43 @@ export const journalistEndpoint = {
   ADMIN_DELETE_ARTICLE:  (id: string)     => `/journalist/manage/articles/${id}`,
 } as const;
 
+
+// ============================================
+// ECONOMICS ENDPOINTS (thành tựu bằng số liệu, nghiên cứu)
+// ============================================
+export const economicsEndpoint = {
+  ACHIEVEMENTS:                             "/economics/achievements",
+  ACHIEVEMENTS_OF:      (userId: string) => `/economics/achievements/user/${userId}`,
+  ACHIEVEMENT:          (id: string)     => `/economics/achievements/${id}`,
+  RESEARCHES:                               "/economics/research",
+  RESEARCH_OF:          (userId: string) => `/economics/research/user/${userId}`,
+  RESEARCH:             (id: string)     => `/economics/research/${id}`,
+} as const;
+
+// ============================================
+// PROJECT ENDPOINTS
+// ============================================
+export const projectEndpoint = {
+  CREATE:                                   "/technology/project",
+  ONE:                  (id: string)     => `/technology/project/${id}`,
+  OF_USER:              (userId: string) => `/technology/project/user/${userId}`,
+  IMAGE:                (id: string)     => `/technology/project/images/${id}`,
+  TECH_STACKS:                              "/technology/techStack",
+  MANAGE_TECH:          (id = "") => `/technology/manage/techStack${id && `/${id}`}`,
+  TECH:                 (id: string, techId: string) => `/technology/project/${id}/techStack/${techId}`,
+} as const;
+
+// ============================================
+// BUILDER ENDPOINTS (trang ghép từ các khối)
+// ============================================
+export const builderEndpoint = {
+  PAGE:                                     "/builder/page",
+  PUBLISH:                                  "/builder/page/publish",
+  SETTINGS:                                 "/builder/page/settings",
+  DATA:                                     "/builder/data",
+  IMAGES:                                   "/builder/images",
+  COMPONENTS:                               "/builder/components",
+  UPLOAD_COMPONENT:                         "/builder/components/upload",
+  COMPONENT:            (id: string)     => `/builder/components/${id}`,
+  PUBLIC_PAGE:          (slug: string)   => `/builder/p/${encodeURIComponent(slug)}`,
+} as const;
