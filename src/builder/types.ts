@@ -34,6 +34,8 @@ export interface PageTheme {
   lang?: string;
   /** "on" thì portfolio cũng có không khí lễ trong những ngày lễ */
   festival?: string;
+  /** "on" thì người xem còn dạo được portfolio này như một con phố */
+  game?: string;
 }
 
 export interface PageDoc {

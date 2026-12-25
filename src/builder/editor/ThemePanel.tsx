@@ -80,6 +80,12 @@ export function ThemePanel({ theme, onChange, onLang }: { theme: PageTheme; onCh
         }} />{t("Bật trên portfolio này")}</label>
         {show && <PortfolioFestival key={show.day} time={show} lang={pageLang(theme)} />}
       </section>
+      <section>
+        <h3 className="ed-h3">{t("Dạo phố")}</h3>
+        <p className="ed-hint">{t("Thêm một cách xem như trò chơi: người xem dắt nhân vật đi qua con phố, mỗi căn nhà mở ra một phần của trang. Trang thường vẫn như cũ.")}</p>
+        <label className="ed-check"><input type="checkbox" checked={theme.game === "on"} onChange={(event) => onChange({ game: event.target.checked ? "on" : "off" })} />{t("Bật trên portfolio này")}</label>
+        {theme.game === "on" && <p className="ed-hint">{t("Xuất bản xong, trang có nút Dạo phố ở góc dưới.")}</p>}
+      </section>
       {choice(t("Góc"), "radius", RADII)}
       {choice(t("Khoảng cách"), "density", DENSITIES)}
     </div>
