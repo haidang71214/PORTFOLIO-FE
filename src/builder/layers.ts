@@ -81,4 +81,14 @@ export const LAYERED_ART: Record<string, LayeredScene> = {
       { src: "/art/pho-pixel/truoc.webp", box: [0, 16, 1428, 1008], depth: 1 },
     ],
   },
+  "/art/vuon-cay.webp": {
+    width: 1536, height: 1024,
+    layers: [
+      { src: "/art/vuon-cay/troi.webp", depth: 0 },
+      { src: "/art/vuon-cay/doi-xa.webp", box: [0, 483, 1536, 541], depth: 0.14 },
+      { src: "/art/vuon-cay/cay-giua.webp", box: [0, 375, 1536, 649], depth: 0.36 },
+      { src: "/art/vuon-cay/loi-vao.webp", box: [0, 508, 1536, 516], depth: 0.6 },
+      { src: "/art/vuon-cay/truoc.webp", box: [0, 232, 1536, 792], depth: 1 },
+    ],
+  },
 };

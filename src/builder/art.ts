@@ -1,5 +1,6 @@
 /** Tranh có sẵn để người dùng đặt tạm vào trang, hoặc giữ luôn */
 export const ART_LIBRARY = [
+  { src: "/art/vuon-cay.webp", name: "Vườn cây" },
   { src: "/art/cay-khung-tranh.webp", name: "Cây treo tranh" },
   { src: "/art/rung-dem.webp", name: "Rừng đêm" },
   { src: "/art/pho-hoi-an.webp", name: "Chiều phố Hội" },
