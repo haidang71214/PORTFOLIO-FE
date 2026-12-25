@@ -59,7 +59,7 @@ function NavbarContent() {
   };
 
   const signedIn = isAuthenticatedAccount && !!user;
-  const links = [["/", t("nav.home")], ["/manager/builder", t("nav.builder")]] as const;
+  const links = [["/", t("nav.home")], ["/templates", t("nav.templates")], ["/manager/builder", t("nav.builder")]] as const;
   const current = (href: string) => (href === "/" ? pathname === "/" : pathname?.startsWith(href)) ? "page" as const : undefined;
 
   return (
