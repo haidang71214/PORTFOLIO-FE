@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useGetCertificatesQuery, useGetExperiencesQuery } from "@/store/queries/profile";
 import { Loader2 } from "lucide-react";
+import { useT } from "@/i18n";
 
 const DEFAULT_CREDENTIALS = [
   {
@@ -52,6 +53,7 @@ const DEFAULT_TIMELINE = [
 ];
 
 export default function CredentialsPage() {
+  const t = useT();
   const params = useParams();
   const finalUserId = (params?.userId as string) || "";
 
@@ -93,7 +95,7 @@ export default function CredentialsPage() {
     ? expList
         .map((e) => ({
           year: e.start_date ? e.start_date.substring(0, 4) : "2026",
-          event: `${e.position} tại ${e.company_name}`,
+          event: t("{} tại {}", e.position, e.company_name),
         }))
         .sort((a, b) => b.year.localeCompare(a.year))
     : isDemo ? DEFAULT_TIMELINE : [];
@@ -129,7 +131,7 @@ export default function CredentialsPage() {
 
         <div className="grid md:grid-cols-2 gap-8">
           {mappedCredentials.length === 0 && (
-            <p className="font-['Source_Serif_4'] text-[#45474c] italic">Chưa có chứng chỉ nào.</p>
+            <p className="font-['Source_Serif_4'] text-[#45474c] italic">{t("Chưa có chứng chỉ nào.")}</p>
           )}
           {mappedCredentials.map((cred, idx) => (
             <div
@@ -160,9 +162,7 @@ export default function CredentialsPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs text-[#b52426] hover:underline mb-4 font-['Bricolage_Grotesque']"
-                >
-                  Xem Chứng Chỉ Gốc
-                </a>
+                >{t("Xem Chứng Chỉ Gốc")}</a>
               )}
 
               {/* Ink stamp */}
@@ -192,7 +192,7 @@ export default function CredentialsPage() {
 
           <div className="space-y-8">
             {mappedTimeline.length === 0 && (
-              <p className="font-['Source_Serif_4'] text-[#45474c] italic">Chưa có kinh nghiệm nào.</p>
+              <p className="font-['Source_Serif_4'] text-[#45474c] italic">{t("Chưa có kinh nghiệm nào.")}</p>
             )}
             {mappedTimeline.map((item, i) => (
               <div key={item.year + i} className="relative flex gap-8 items-start">

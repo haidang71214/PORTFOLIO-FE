@@ -9,8 +9,10 @@ import {
 } from "@/store/queries/profile";
 import { Loader2 } from "lucide-react";
 import { initialAvatar, socialLinks } from "@/utils/portfolio";
+import { useT } from "@/i18n";
 
 export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
+  const t = useT();
   const params = useParams();
   const finalUserId = userId || (params?.userId as string) || "";
 
@@ -92,7 +94,7 @@ export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
     ? experiences.map((exp, idx) => {
         const timeOffset = ["09:12:44", "08:55:01", "07:30:12", "06:14:02"][idx % 4];
         return {
-          title: `${exp.position} tại ${exp.company_name}`,
+          title: t("{} tại {}", exp.position, exp.company_name),
           meta: `${timeOffset} // root/${exp.company_name.toLowerCase().replace(/\s+/g, "-")}`,
           status: idx % 2 === 0 ? "SUCCESS" : "STABLE",
           statusColor: idx % 2 === 0 ? "text-[#72ff70]" : "text-[#dfb7ff]",
@@ -191,7 +193,7 @@ export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
                 </div>
               ))}
               {mappedActivities.length === 0 && (
-                <p className="text-center py-4 font-['JetBrains_Mono'] text-xs text-[#b9cacb]">Chưa ghi nhận hoạt động nào.</p>
+                <p className="text-center py-4 font-['JetBrains_Mono'] text-xs text-[#b9cacb]">{t("Chưa ghi nhận hoạt động nào.")}</p>
               )}
             </div>
           </section>
@@ -251,7 +253,7 @@ export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
                 );
               })}
               {skillsList.length === 0 && (
-                <p className="font-['JetBrains_Mono'] text-xs text-[#b9cacb]">Chưa có kỹ năng nào.</p>
+                <p className="font-['JetBrains_Mono'] text-xs text-[#b9cacb]">{t("Chưa có kỹ năng nào.")}</p>
               )}
             </div>
           </section>

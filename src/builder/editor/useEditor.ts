@@ -4,6 +4,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { usePublishPageMutation, useSaveDraftMutation } from "@/store/queries/builder";
 import type { Block, EditorPage, PageDoc } from "../types";
 import { errorMessage } from "@/utils/errorMessage";
+import { useT } from "@/i18n";
 
 interface History {
   past: PageDoc[];
@@ -38,6 +39,7 @@ function reducer(state: History, action: Action): History {
 export type SaveState = "saved" | "dirty" | "saving" | "error" | "conflict";
 
 export function useEditor(page: EditorPage) {
+  const t = useT();
   const [history, dispatch] = useReducer(reducer, { past: [], doc: { ...page.draft, version: 1, theme: page.draft.theme ?? {}, blocks: page.draft.blocks ?? [] }, future: [], tag: "", at: 0 });
   const { doc } = history;
   const [state, setState] = useState<SaveState>("saved");
@@ -68,7 +70,7 @@ export function useEditor(page: EditorPage) {
       return true;
     }, (error) => {
       conflict.current = (error as { status?: number }).status === 409;
-      setProblem(errorMessage(error, "Mất kết nối, thay đổi chưa được lưu"));
+      setProblem(errorMessage(error, t("Mất kết nối, thay đổi chưa được lưu")));
       setState(conflict.current ? "conflict" : "error");
       return false;
     });
@@ -76,7 +78,7 @@ export function useEditor(page: EditorPage) {
     const ok = await task;
     running.current = null;
     return ok && (latest.current === sending || save());
-  }, [saveDraft]);
+  }, [saveDraft, t]);
 
   useEffect(() => {
     latest.current = doc;
@@ -101,9 +103,9 @@ export function useEditor(page: EditorPage) {
   }, [state]);
 
   const publish = useCallback(async () => {
-    if (!(await save())) throw new Error("Chưa lưu được bản mới nhất nên chưa xuất bản");
+    if (!(await save())) throw new Error(t("Chưa lưu được bản mới nhất nên chưa xuất bản"));
     return publishPage({ version: version.current }).unwrap();
-  }, [save, publishPage]);
+  }, [save, publishPage, t]);
 
   return {
     doc, change, patchBlock, save, publish, state, problem,

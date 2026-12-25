@@ -4,22 +4,17 @@ import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number | string };
 
-const SHEET = "/art/ghep/bieu-tuong.webp";
-const CELL = 96;
 const COLUMNS = 6;
 const ROWS = 8;
 
 const drawn = (index: number) =>
-  function DrawnIcon({ size = 20, className, ...rest }: IconProps) {
+  function DrawnIcon({ size = 20, className, style, ...rest }: IconProps) {
     // Hình vẽ có nhiều chi tiết hơn nét mảnh nên cần to hơn một chút mới rõ
     const box = Number(size) + 4;
-    const x = (index % COLUMNS) * CELL;
-    const y = Math.floor(index / COLUMNS) * CELL;
-    return (
-      <svg width={box} height={box} viewBox={`${x} ${y} ${CELL} ${CELL}`} className={`ic ${className ?? ""}`} aria-hidden="true" {...rest}>
-        <image href={SHEET} width={CELL * COLUMNS} height={CELL * ROWS} />
-      </svg>
-    );
+    const x = ((index % COLUMNS) * 100) / (COLUMNS - 1);
+    const y = (Math.floor(index / COLUMNS) * 100) / (ROWS - 1);
+    // Tranh là ảnh nền (.ic trong site.css) để chế độ tối đổi sang bản màu sáng
+    return <svg width={box} height={box} className={`ic ${className ?? ""}`} style={{ backgroundPosition: `${x}% ${y}%`, ...style }} aria-hidden="true" {...rest} />;
   };
 
 export const Pencil = drawn(0);

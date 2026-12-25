@@ -6,8 +6,10 @@ import { useGetProfileQuery, useGetSkillsQuery } from "@/store/queries/profile";
 import { Loader2, AlertTriangle, Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { initialAvatar } from "@/utils/portfolio";
+import { useT } from "@/i18n";
 
 export default function ThemeIT1SettingsPage() {
+  const t = useT();
   const params = useParams();
   const finalUserId = (params?.userId as string) || "";
 
@@ -235,7 +237,7 @@ export default function ThemeIT1SettingsPage() {
                     ))}
                     {sessions.length === 0 && (
                       <tr>
-                        <td colSpan={5} className="text-center py-6 text-zinc-500">Không có session hoạt động nào.</td>
+                        <td colSpan={5} className="text-center py-6 text-zinc-500">{t("Không có session hoạt động nào.")}</td>
                       </tr>
                     )}
                   </tbody>

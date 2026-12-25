@@ -5,6 +5,8 @@ import { BlockContent, PageFrame } from "../PageView";
 import { newBlock } from "../professions";
 import { SAMPLE_DATA } from "../sample";
 import type { BlockProps, CustomComponent, PageTheme, PortfolioData } from "../types";
+import { translateAll, useLocale, useTranslator } from "@/i18n";
+import { pageLang } from "../theme";
 
 const NO_COMPONENTS: Record<string, CustomComponent> = {};
 
@@ -30,7 +32,7 @@ export function WhenNear({ children, className = "" }: { children: ReactNode; cl
 }
 
 /** Ảnh xem thử của một mẫu, vẽ bằng chính khối thật với dữ liệu ví dụ */
-export const Thumb = memo(function Thumb({ type, variant, theme, props, data = SAMPLE_DATA, components = NO_COMPONENTS }: {
+export const Thumb = memo(function Thumb({ type, variant, theme: lookOf, props, data = SAMPLE_DATA, components = NO_COMPONENTS }: {
   type: string;
   variant: string;
   theme: PageTheme;
@@ -38,11 +40,17 @@ export const Thumb = memo(function Thumb({ type, variant, theme, props, data = S
   data?: PortfolioData;
   components?: Record<string, CustomComponent>;
 }) {
-  const block = useMemo(() => newBlock(type, variant, props), [type, variant, props]);
+  const locale = useLocale();
+  // Trong trình ghép, nội dung ví dụ theo ngôn ngữ của trang. Ở nơi khác thì theo ngôn ngữ của web
+  const lang = lookOf.lang ? pageLang(lookOf) : locale;
+  const translate = useTranslator(lang);
+  const theme = useMemo(() => ({ ...lookOf, lang }), [lookOf, lang]);
+  const block = useMemo(() => translateAll(newBlock(type, variant, props), translate), [type, variant, props, translate]);
+  const shown = useMemo(() => translateAll(data, translate), [data, translate]);
   return (
     <WhenNear className="ed-thumb">
       <span className="ed-thumb-in" inert aria-hidden="true">
-        <PageFrame theme={theme} data={data} components={components} mode="thumb">
+        <PageFrame theme={theme} data={shown} components={components} mode="thumb">
           <div className={`pf-block pf-t-${type}`}><BlockContent block={block} mode="thumb" /></div>
         </PageFrame>
       </span>

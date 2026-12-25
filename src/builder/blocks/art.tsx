@@ -5,6 +5,7 @@ import type { Item } from "../types";
 import { embedUrl, isImageSrc, list, str } from "../utils";
 import { Go, Paragraphs, Pic, Section, useMotion, useRender, useSeen, type BlockView } from "./base";
 import { DragRow, Video } from "./work";
+import { useT } from "@/i18n/page";
 
 /** Ở trang công khai chỉ giữ mục có ảnh, trong trình ghép giữ hết để còn sửa */
 const useShown = (items: Item[]) => {
@@ -41,6 +42,7 @@ export const Showreel: BlockView = ({ p, v }) => {
 
 // ── Nhân vật ──────────────────────────────────────────────────────────
 function Turnaround({ views, name }: { views: Item[]; name: string }) {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const start = useRef<{ x: number; index: number } | null>(null);
   const count = views.length;
@@ -53,10 +55,10 @@ function Turnaround({ views, name }: { views: Item[]; name: string }) {
     <div className="pf-turn">
       <div className="pf-turn-stage" onPointerMove={move} onPointerUp={end} onPointerCancel={end}
         onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); start.current = { x: event.clientX, index }; }}>
-        {views.map((view, position) => <div key={position} className={position === index ? "on" : ""} aria-hidden={position !== index}><Pic src={view.image} alt={`${name}, ${view.name || `góc ${position + 1}`}`} /></div>)}
+        {views.map((view, position) => <div key={position} className={position === index ? "on" : ""} aria-hidden={position !== index}><Pic src={view.image} alt={`${name}, ${view.name || t("góc {}", position + 1)}`} /></div>)}
       </div>
-      <input type="range" min={0} max={Math.max(0, count - 1)} value={index} aria-label="Xoay nhân vật" aria-valuetext={views[index]?.name || `Góc ${index + 1}`} onChange={(event) => setIndex(Number(event.target.value))} />
-      <p className="pf-muted">{views[index]?.name || `Góc ${index + 1} trên ${count}`}</p>
+      <input type="range" min={0} max={Math.max(0, count - 1)} value={index} aria-label={t("Xoay nhân vật")} aria-valuetext={views[index]?.name || t("Góc {}", index + 1)} onChange={(event) => setIndex(Number(event.target.value))} />
+      <p className="pf-muted">{views[index]?.name || t("Góc {} trên {}", index + 1, count)}</p>
     </div>
   );
 }
@@ -86,6 +88,7 @@ export const Character: BlockView = ({ p, v }) => {
 
 // ── Từ phác thảo tới hoàn thiện ───────────────────────────────────────
 function Scrub({ stages }: { stages: Item[] }) {
+  const t = useT();
   const last = stages.length - 1;
   const ref = useRef<HTMLDivElement>(null);
   const moving = useMotion();
@@ -111,18 +114,19 @@ function Scrub({ stages }: { stages: Item[] }) {
   return (
     <div ref={ref} className="pf-scrub">
       <div className="pf-scrub-stage">{stages.map((stage, index) => <div key={index} style={{ opacity: index === 0 ? 1 : Math.min(1, Math.max(0, at - index + 1)) }} aria-hidden={stage !== current}><Pic src={stage.image} alt={stage.name ?? ""} /></div>)}</div>
-      <input type="range" min={0} max={last} step={0.01} value={at} aria-label="Kéo để xem từng bước" aria-valuetext={current?.name} onChange={(event) => { touched.current = true; setAt(Number(event.target.value)); }} />
-      <ol>{stages.map((stage, index) => <li key={index} className={stage === current ? "on" : ""}><button type="button" onClick={() => { touched.current = true; setAt(index); }}>{stage.name || `Bước ${index + 1}`}</button></li>)}</ol>
+      <input type="range" min={0} max={last} step={0.01} value={at} aria-label={t("Kéo để xem từng bước")} aria-valuetext={current?.name} onChange={(event) => { touched.current = true; setAt(Number(event.target.value)); }} />
+      <ol>{stages.map((stage, index) => <li key={index} className={stage === current ? "on" : ""}><button type="button" onClick={() => { touched.current = true; setAt(index); }}>{stage.name || t("Bước {}", index + 1)}</button></li>)}</ol>
     </div>
   );
 }
 
 export const Process: BlockView = ({ p, v }) => {
+  const t = useT();
   const stages = useShown(list(p));
   const title = str(p, "title");
   if (!stages.length) return null;
   if (v === "scrub") return <Section title={title}><Scrub stages={stages} /></Section>;
-  if (v === "film") return <Section title={title} className="pf-bleed"><DragRow label={title || "Các bước"} className="pf-film">{stages.map((stage, index) => <figure key={index}><Pic src={stage.image} alt={stage.name ?? ""} /><figcaption><strong>{stage.name}</strong>{stage.body && <span>{stage.body}</span>}</figcaption></figure>)}</DragRow></Section>;
+  if (v === "film") return <Section title={title} className="pf-bleed"><DragRow label={title || t("Các bước")} className="pf-film">{stages.map((stage, index) => <figure key={index}><Pic src={stage.image} alt={stage.name ?? ""} /><figcaption><strong>{stage.name}</strong>{stage.body && <span>{stage.body}</span>}</figcaption></figure>)}</DragRow></Section>;
   const final = stages[stages.length - 1];
   const before = stages.slice(0, -1);
   return (
@@ -160,6 +164,7 @@ export const Games: BlockView = ({ p, v }) => {
 
 // ── Storyboard ────────────────────────────────────────────────────────
 function Animatic({ panels }: { panels: Item[] }) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -177,7 +182,7 @@ function Animatic({ panels }: { panels: Item[] }) {
       <div className="pf-animatic-stage">{panels.map((panel, position) => <div key={position} className={position === current ? "on" : ""} aria-hidden={position !== current}><Pic src={panel.image} alt={panel.body ?? ""} /></div>)}</div>
       <p>{panels[current].body}</p>
       <div className="pf-animatic-bar">
-        {moving && <button type="button" className="pf-btn pf-btn-soft" onClick={() => setPlaying(!playing)}>{playing ? "Dừng" : "Chạy"}</button>}
+        {moving && <button type="button" className="pf-btn pf-btn-soft" onClick={() => setPlaying(!playing)}>{playing ? t("Dừng") : t("Chạy")}</button>}
         <ul>{panels.map((panel, position) => <li key={position}><button type="button" aria-label={`Khung ${position + 1}`} aria-pressed={position === current} onClick={() => { setPlaying(false); setIndex(position); }}><Pic src={panel.image} /></button></li>)}</ul>
       </div>
     </div>

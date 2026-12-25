@@ -8,11 +8,14 @@ import { portfolioFonts } from "./fonts";
 import { CANVAS, COLUMN_BELOW, canvasHeight, readingOrder } from "./layout";
 import { FRAME_MOTIONS } from "./scenes";
 import { styleId } from "./styles";
-import { themeVars } from "./theme";
+import { pageLang, themeVars } from "./theme";
 import { BLOCK_VIEWS } from "./blocks";
 import { ArtCtx, RenderCtx, type RenderContext } from "./blocks/base";
 import type { Block, CustomComponent, PageDoc, PageTheme, PortfolioData } from "./types";
 import { str } from "./utils";
+import type { Locale } from "@/i18n/core";
+import { PageLang } from "@/i18n/page";
+import { pageTranslate } from "@/i18n/page-words";
 
 /** Một khối lỗi thì chỉ khối đó biến mất, cả trang vẫn xem được */
 class BlockGuard extends Component<{ mode: string; children: ReactNode }, { failed: boolean }> {
@@ -20,9 +23,11 @@ class BlockGuard extends Component<{ mode: string; children: ReactNode }, { fail
   static getDerivedStateFromError() {
     return { failed: true };
   }
+  static contextType = PageLang;
+  declare context: Locale;
   render() {
     if (!this.state.failed) return this.props.children;
-    return this.props.mode === "public" ? null : <p className="pf-empty">Khối này đang lỗi. Thử đổi mẫu khác hoặc xoá khối.</p>;
+    return this.props.mode === "public" ? null : <p className="pf-empty">{pageTranslate(this.context)("Khối này đang lỗi. Thử đổi mẫu khác hoặc xoá khối.")}</p>;
   }
 }
 
@@ -67,10 +72,11 @@ export function PageFrame({ theme, data, components = {}, blocks = [], mode, cla
       block.hidden || SKIP_IN_MENU.has(block.type) || !str(block.props, "title") || !hasData(block) ? [] : [{ id: anchorOf(blocks, index), label: str(block.props, "title") }]);
     return { mode, data, components, nav: nav.slice(0, 7) };
   }, [mode, data, components, blocks]);
+  const lang = pageLang(theme);
   return (
-    <RenderCtx.Provider value={context}>
-      <div className={`pf ${portfolioFonts} pf-mode-${mode} ${className}`} data-style={styleId(theme.style)} style={themeVars(theme)}>{children}</div>
-    </RenderCtx.Provider>
+    <PageLang.Provider value={lang}><RenderCtx.Provider value={context}>
+      <div lang={lang === "zh" ? "zh-Hans" : lang} className={`pf ${portfolioFonts} pf-mode-${mode} ${className}`} data-style={styleId(theme.style)} style={themeVars(theme)}>{children}</div>
+    </RenderCtx.Provider></PageLang.Provider>
   );
 }
 

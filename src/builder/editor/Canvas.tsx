@@ -6,6 +6,7 @@ import { blockType } from "../catalog";
 import { CANVAS, canvasHeight, readingOrder } from "../layout";
 import { BlockContent, PageFrame, placed } from "../PageView";
 import type { Block, BlockPosition, CustomComponent, PageDoc, PortfolioData } from "../types";
+import { useT } from "@/i18n";
 
 export type Device = "desktop" | "phone";
 export interface CanvasActions {
@@ -52,6 +53,7 @@ export function Canvas({ doc, data, components, device, selected, dropAt, frameR
   frameRef: RefObject<HTMLDivElement>;
   actions: CanvasActions;
 }) {
+  const t = useT();
   const pane = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
   const [live, setLive] = useState<{ id: string; pos: BlockPosition; lines: { x?: number; y?: number } } | null>(null);
@@ -120,16 +122,16 @@ export function Canvas({ doc, data, components, device, selected, dropAt, frameR
   const tools = (block: Block, index: number) => (
     <div className="ed-tools" style={{ zoom: 1 / zoom }} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
       {free ? <>
-        <button type="button" aria-label="Đưa lên trên" title="Đưa lên trên" onClick={() => actions.depth(block.id, true)}><BringToFront size={16} /></button>
-        <button type="button" aria-label="Đưa xuống dưới" title="Đưa xuống dưới" onClick={() => actions.depth(block.id, false)}><SendToBack size={16} /></button>
+        <button type="button" aria-label={t("Đưa lên trên")} title={t("Đưa lên trên")} onClick={() => actions.depth(block.id, true)}><BringToFront size={16} /></button>
+        <button type="button" aria-label={t("Đưa xuống dưới")} title={t("Đưa xuống dưới")} onClick={() => actions.depth(block.id, false)}><SendToBack size={16} /></button>
       </> : doc.mode !== "free" && <>
-        <button type="button" className="ed-grab" aria-label="Kéo để đổi chỗ" title="Kéo để đổi chỗ" onPointerDown={(event) => actions.grab(event, block)}><GripVertical size={16} /></button>
-        <button type="button" aria-label="Lên một chỗ" title="Lên một chỗ" disabled={index === 0} onClick={() => actions.move(block.id, -1)}><ArrowUp size={16} /></button>
-        <button type="button" aria-label="Xuống một chỗ" title="Xuống một chỗ" disabled={index === shown.length - 1} onClick={() => actions.move(block.id, 1)}><ArrowDown size={16} /></button>
+        <button type="button" className="ed-grab" aria-label={t("Kéo để đổi chỗ")} title={t("Kéo để đổi chỗ")} onPointerDown={(event) => actions.grab(event, block)}><GripVertical size={16} /></button>
+        <button type="button" aria-label={t("Lên một chỗ")} title={t("Lên một chỗ")} disabled={index === 0} onClick={() => actions.move(block.id, -1)}><ArrowUp size={16} /></button>
+        <button type="button" aria-label={t("Xuống một chỗ")} title={t("Xuống một chỗ")} disabled={index === shown.length - 1} onClick={() => actions.move(block.id, 1)}><ArrowDown size={16} /></button>
       </>}
-      <button type="button" aria-label="Nhân đôi" title="Nhân đôi" onClick={() => actions.copy(block.id)}><Copy size={16} /></button>
-      <button type="button" aria-label="Ẩn khối" title="Ẩn khối" onClick={() => actions.hide(block.id)}><EyeOff size={16} /></button>
-      <button type="button" aria-label="Xoá khối" title="Xoá khối" onClick={() => actions.remove(block.id)}><Trash2 size={16} /></button>
+      <button type="button" aria-label={t("Nhân đôi")} title={t("Nhân đôi")} onClick={() => actions.copy(block.id)}><Copy size={16} /></button>
+      <button type="button" aria-label={t("Ẩn khối")} title={t("Ẩn khối")} onClick={() => actions.hide(block.id)}><EyeOff size={16} /></button>
+      <button type="button" aria-label={t("Xoá khối")} title={t("Xoá khối")} onClick={() => actions.remove(block.id)}><Trash2 size={16} /></button>
     </div>
   );
 
@@ -140,7 +142,7 @@ export function Canvas({ doc, data, components, device, selected, dropAt, frameR
     return (
       <div key={block.id} data-block={block.id} className={`ed-block ${on ? "is-on" : ""} ${moving ? "is-moving" : ""}`} style={style}
         onClick={(event) => { event.stopPropagation(); actions.select(block.id); }} onPointerDown={(event) => drag(event, block)}>
-        <button type="button" className="ed-pick" aria-pressed={on} aria-label={`Sửa khối ${blockType(block.type)?.name ?? ""}`} />
+        <button type="button" className="ed-pick" aria-pressed={on} aria-label={t("Sửa khối {}", t(blockType(block.type)?.name ?? ""))} />
         <div className={`pf-block pf-t-${block.type}`} inert><BlockContent block={block} mode="edit" /></div>
         {on && !moving && tools(block, index)}
         {on && free && <><i className="ed-edge ed-edge-l" onPointerDown={(event) => drag(event, block, "left")} /><i className="ed-edge ed-edge-r" onPointerDown={(event) => drag(event, block, "right")} /></>}
@@ -161,7 +163,7 @@ export function Canvas({ doc, data, components, device, selected, dropAt, frameR
               {live?.lines.y !== undefined && <span className="ed-line-y" style={{ top: live.lines.y }} />}
             </div>
           ) : shown.map(view)}
-          {!shown.length && <div className={`ed-blank ${dropAt !== null ? "is-over" : ""}`}><p>Trang đang trống.</p><p>Bấm hoặc kéo một khối ở bảng bên trái vào đây.</p></div>}
+          {!shown.length && <div className={`ed-blank ${dropAt !== null ? "is-over" : ""}`}><p>{t("Trang đang trống.")}</p><p>{t("Bấm hoặc kéo một khối ở bảng bên trái vào đây.")}</p></div>}
         </PageFrame>
       </div>
     </div>

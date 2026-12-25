@@ -5,8 +5,10 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useGetProfileQuery } from "@/store/queries/profile";
 import ThemeJor1CredentialsPage from "@/app/ThemesPortfolioCommon/Jonarlist/ThemeJor1/credentials/page";
 import { Loader2 } from "lucide-react";
+import { useT } from "@/i18n";
 
 export default function PortfolioDynamicCredentialsPage() {
+  const t = useT();
   const params = useParams();
   const searchParams = useSearchParams();
   const userId = (params?.userId as string) || "";
@@ -33,8 +35,6 @@ export default function PortfolioDynamicCredentialsPage() {
   }
 
   return (
-    <div className="text-center py-10 font-medium">
-      Giao diện chưa được thiết lập.
-    </div>
+    <div className="text-center py-10 font-medium">{t("Giao diện chưa được thiết lập.")}</div>
   );
 }

@@ -9,23 +9,25 @@ import type { Field } from "../catalog";
 import type { BlockProps, CustomComponent, Item, PropValue } from "../types";
 import { isImageSrc, list, safeHref, str, strings } from "../utils";
 import { errorMessage } from "@/utils/errorMessage";
+import { useT } from "@/i18n";
 
 const ACCEPT = "image/png,image/jpeg,image/webp,image/svg+xml";
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export function useImageUpload() {
+  const t = useT();
   const [upload, { isLoading }] = useUploadPageImageMutation();
   const send = async (files: Iterable<File>): Promise<string[]> => {
     const urls: string[] = [];
     for (const file of files) {
       if (file.size > MAX_BYTES) {
-        toast.error(`${file.name} nặng hơn 5 MB. Bạn giảm dung lượng rồi tải lại nhé.`);
+        toast.error(t("{} nặng hơn 5 MB. Bạn giảm dung lượng rồi tải lại nhé.", file.name));
         continue;
       }
       try {
         urls.push((await upload(file).unwrap()).url);
       } catch (error) {
-        toast.error(errorMessage(error, `Chưa tải được ${file.name}`));
+        toast.error(errorMessage(error, t("Chưa tải được {}", file.name)));
       }
     }
     return urls;
@@ -34,12 +36,13 @@ export function useImageUpload() {
 }
 
 function UploadButton({ multiple, onDone, children }: { multiple?: boolean; onDone: (urls: string[]) => void; children: React.ReactNode }) {
+  const t = useT();
   const input = useRef<HTMLInputElement>(null);
   const { send, isLoading } = useImageUpload();
   return (
     <>
       <button type="button" className="ed-btn" disabled={isLoading} onClick={() => input.current?.click()}>
-        {isLoading ? <Loader2 size={16} className="ed-spin" /> : <ImagePlus size={16} />}{isLoading ? "Đang tải" : children}
+        {isLoading ? <Loader2 size={16} className="ed-spin" /> : <ImagePlus size={16} />}{isLoading ? t("Đang tải") : children}
       </button>
       <input ref={input} type="file" hidden accept={ACCEPT} multiple={multiple} onChange={async (event) => {
         const files = [...(event.target.files ?? [])];
@@ -52,14 +55,15 @@ function UploadButton({ multiple, onDone, children }: { multiple?: boolean; onDo
 }
 
 function ArtPicker({ onPick }: { onPick: (src: string) => void }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="ed-btn" aria-expanded={open} onClick={() => setOpen(!open)}><Images size={16} />Tranh có sẵn</button>
+      <button type="button" className="ed-btn" aria-expanded={open} onClick={() => setOpen(!open)}><Images size={16} />{t("Tranh có sẵn")}</button>
       {open && (
         <div className="ed-art">
           {ART_LIBRARY.map((art) => (
-            <button key={art.src} type="button" title={art.name} aria-label={`Dùng tranh ${art.name}`} onClick={() => { onPick(art.src); setOpen(false); }}>
+            <button key={art.src} type="button" title={t(art.name)} aria-label={t("Dùng tranh {}", t(art.name))} onClick={() => { onPick(art.src); setOpen(false); }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={art.src} alt="" loading="lazy" />
             </button>
@@ -71,18 +75,20 @@ function ArtPicker({ onPick }: { onPick: (src: string) => void }) {
 }
 
 function ImageInput({ id, value, onChange }: { id: string; value: string; onChange: (value: string) => void }) {
+  const t = useT();
   return (
     <div className="ed-image">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {isImageSrc(value) && <div className="ed-image-now"><img src={value} alt="Ảnh đang dùng" /><button type="button" className="ed-icon" aria-label="Bỏ ảnh" onClick={() => onChange("")}><Trash2 size={16} /></button></div>}
-      <div className="ed-row"><UploadButton onDone={([url]) => onChange(url)}>Tải ảnh lên</UploadButton><ArtPicker onPick={onChange} /></div>
-      <input id={id} className="ed-input" value={value} placeholder="Hoặc dán link ảnh" onChange={(event) => onChange(event.target.value)} />
-      {value && !isImageSrc(value) && <p className="ed-warn">Link ảnh cần bắt đầu bằng https://</p>}
+      {isImageSrc(value) && <div className="ed-image-now"><img src={value} alt={t("Ảnh đang dùng")} /><button type="button" className="ed-icon" aria-label={t("Bỏ ảnh")} onClick={() => onChange("")}><Trash2 size={16} /></button></div>}
+      <div className="ed-row"><UploadButton onDone={([url]) => onChange(url)}>{t("Tải ảnh lên")}</UploadButton><ArtPicker onPick={onChange} /></div>
+      <input id={id} className="ed-input" value={value} placeholder={t("Hoặc dán link ảnh")} onChange={(event) => onChange(event.target.value)} />
+      {value && !isImageSrc(value) && <p className="ed-warn">{t("Link ảnh cần bắt đầu bằng https://")}</p>}
     </div>
   );
 }
 
 function ImagesInput({ value, onChange }: { value: string[]; onChange: (value: string[]) => void }) {
+  const t = useT();
   return (
     <div className="ed-image">
       {value.length > 0 && (
@@ -90,16 +96,16 @@ function ImagesInput({ value, onChange }: { value: string[]; onChange: (value: s
           {value.map((src, index) => (
             <li key={`${src}-${index}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={`Ảnh ${index + 1}`} />
+              <img src={src} alt={t("Ảnh {}", index + 1)} />
               <span>
-                <button type="button" className="ed-icon" aria-label={`Đưa ảnh ${index + 1} lên trước`} disabled={index === 0} onClick={() => onChange(swap(value, index, index - 1))}><ArrowUp size={14} /></button>
-                <button type="button" className="ed-icon" aria-label={`Bỏ ảnh ${index + 1}`} onClick={() => onChange(value.filter((_, at) => at !== index))}><Trash2 size={14} /></button>
+                <button type="button" className="ed-icon" aria-label={t("Đưa ảnh {} lên trước", index + 1)} disabled={index === 0} onClick={() => onChange(swap(value, index, index - 1))}><ArrowUp size={14} /></button>
+                <button type="button" className="ed-icon" aria-label={t("Bỏ ảnh {}", index + 1)} onClick={() => onChange(value.filter((_, at) => at !== index))}><Trash2 size={14} /></button>
               </span>
             </li>
           ))}
         </ul>
       )}
-      <div className="ed-row"><UploadButton multiple onDone={(urls) => onChange([...value, ...urls])}>Thêm ảnh</UploadButton><ArtPicker onPick={(src) => onChange([...value, src])} /></div>
+      <div className="ed-row"><UploadButton multiple onDone={(urls) => onChange([...value, ...urls])}>{t("Thêm ảnh")}</UploadButton><ArtPicker onPick={(src) => onChange([...value, src])} /></div>
     </div>
   );
 }
@@ -111,18 +117,19 @@ const swap = <T,>(values: T[], from: number, to: number): T[] => {
 };
 
 function ListInput({ field, value, onChange, components }: { field: Field; value: Item[]; onChange: (value: Item[]) => void; components: CustomComponent[] }) {
+  const t = useT();
   const [open, setOpen] = useState(0);
   const inner = field.fields ?? [];
-  const nameOf = (item: Item, index: number) => inner.map(({ key, kind }) => kind === "image" ? "" : item[key]).find(Boolean)?.split("\n")[0].slice(0, 40) || `Mục ${index + 1}`;
+  const nameOf = (item: Item, index: number) => inner.map(({ key, kind }) => kind === "image" ? "" : item[key]).find(Boolean)?.split("\n")[0].slice(0, 40) || t("Mục {}", index + 1);
   return (
     <div className="ed-list">
       {value.map((item, index) => (
         <div key={index} className="ed-list-item">
           <div className="ed-list-head">
             <button type="button" aria-expanded={open === index} onClick={() => setOpen(open === index ? -1 : index)}>{nameOf(item, index)}</button>
-            <button type="button" className="ed-icon" aria-label="Lên" disabled={index === 0} onClick={() => { onChange(swap(value, index, index - 1)); setOpen(index - 1); }}><ArrowUp size={14} /></button>
-            <button type="button" className="ed-icon" aria-label="Xuống" disabled={index === value.length - 1} onClick={() => { onChange(swap(value, index, index + 1)); setOpen(index + 1); }}><ArrowDown size={14} /></button>
-            <button type="button" className="ed-icon" aria-label="Xoá" onClick={() => onChange(value.filter((_, at) => at !== index))}><Trash2 size={14} /></button>
+            <button type="button" className="ed-icon" aria-label={t("Lên")} disabled={index === 0} onClick={() => { onChange(swap(value, index, index - 1)); setOpen(index - 1); }}><ArrowUp size={14} /></button>
+            <button type="button" className="ed-icon" aria-label={t("Xuống")} disabled={index === value.length - 1} onClick={() => { onChange(swap(value, index, index + 1)); setOpen(index + 1); }}><ArrowDown size={14} /></button>
+            <button type="button" className="ed-icon" aria-label={t("Xoá")} onClick={() => onChange(value.filter((_, at) => at !== index))}><Trash2 size={14} /></button>
           </div>
           {open === index && inner.map((child) => (
             <FieldInput key={child.key} field={child} props={item} components={components}
@@ -130,7 +137,7 @@ function ListInput({ field, value, onChange, components }: { field: Field; value
           ))}
         </div>
       ))}
-      <button type="button" className="ed-btn" onClick={() => { onChange([...value, Object.fromEntries(inner.map(({ key }) => [key, ""]))]); setOpen(value.length); }}><Plus size={16} />Thêm mục</button>
+      <button type="button" className="ed-btn" onClick={() => { onChange([...value, Object.fromEntries(inner.map(({ key }) => [key, ""]))]); setOpen(value.length); }}><Plus size={16} />{t("Thêm mục")}</button>
     </div>
   );
 }
@@ -141,6 +148,7 @@ export function FieldInput({ field, props, onChange, components }: {
   onChange: (value: PropValue) => void;
   components: CustomComponent[];
 }) {
+  const t = useT();
   const id = useId();
   const value = str(props, field.key);
   const control = () => {
@@ -148,11 +156,11 @@ export function FieldInput({ field, props, onChange, components }: {
     if (field.kind === "image") return <ImageInput id={id} value={value} onChange={onChange} />;
     if (field.kind === "images") return <ImagesInput value={strings(props, field.key)} onChange={onChange} />;
     if (field.kind === "list") return <ListInput field={field} value={list(props, field.key)} onChange={onChange} components={components} />;
-    if (field.kind === "strings") return <textarea id={id} className="ed-input" rows={4} placeholder="Mỗi dòng một mục" value={strings(props, field.key).join("\n")} onChange={(event) => onChange(event.target.value.split("\n"))} />;
-    if (field.kind === "select") return <select id={id} className="ed-input" value={value} onChange={(event) => onChange(event.target.value)}>{field.options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>;
+    if (field.kind === "strings") return <textarea id={id} className="ed-input" rows={4} placeholder={t("Mỗi dòng một mục")} value={strings(props, field.key).join("\n")} onChange={(event) => onChange(event.target.value.split("\n"))} />;
+    if (field.kind === "select") return <select id={id} className="ed-input" value={value} onChange={(event) => onChange(event.target.value)}>{field.options?.map((option) => <option key={option.value} value={option.value}>{t(option.label)}</option>)}</select>;
     if (field.kind === "component") return (
       <select id={id} className="ed-input" value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">Chọn component</option>
+        <option value="">{t("Chọn component")}</option>
         {components.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select>
     );
@@ -160,11 +168,11 @@ export function FieldInput({ field, props, onChange, components }: {
   };
   const group = field.kind === "images" || field.kind === "list";
   return (
-    <div className="ed-field" role={group ? "group" : undefined} aria-label={group ? field.label : undefined}>
-      {group ? <span className="ed-label">{field.label}</span> : <label className="ed-label" htmlFor={id}>{field.label}</label>}
+    <div className="ed-field" role={group ? "group" : undefined} aria-label={group ? t(field.label) : undefined}>
+      {group ? <span className="ed-label">{t(field.label)}</span> : <label className="ed-label" htmlFor={id}>{t(field.label)}</label>}
       {control()}
-      {field.kind === "url" && value && !safeHref(value) && <p className="ed-warn">Link này chưa mở được. Thử dạng https://ten-trang.com hoặc #contact.</p>}
-      {field.hint && <p className="ed-hint">{field.hint}</p>}
+      {field.kind === "url" && value && !safeHref(value) && <p className="ed-warn">{t("Link này chưa mở được. Thử dạng https://ten-trang.com hoặc #contact.")}</p>}
+      {field.hint && <p className="ed-hint">{t(field.hint)}</p>}
     </div>
   );
 }

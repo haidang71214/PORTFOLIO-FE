@@ -10,6 +10,7 @@ import {
 import SkillWheel from "./_components/SkillWheel";
 import { Loader2 } from "lucide-react";
 import { initialAvatar, socialLinks } from "@/utils/portfolio";
+import { useT } from "@/i18n";
 
 const DECKLED_LARGE =
   "polygon(0% 0%, 5% 1%, 10% 0%, 15% 2%, 20% 0%, 25% 1%, 30% 0%, 35% 2%, 40% 0%, 45% 1%, 50% 0%, 55% 2%, 60% 0%, 65% 1%, 70% 0%, 75% 2%, 80% 0%, 85% 1%, 90% 0%, 95% 2%, 100% 0%, 99% 5%, 100% 10%, 98% 15%, 100% 20%, 99% 25%, 100% 30%, 98% 35%, 100% 40%, 99% 45%, 100% 50%, 98% 55%, 100% 60%, 99% 65%, 100% 70%, 98% 75%, 100% 80%, 99% 85%, 100% 90%, 98% 95%, 100% 100%, 95% 99%, 90% 100%, 85% 98%, 80% 100%, 75% 99%, 70% 100%, 65% 98%, 60% 100%, 55% 99%, 50% 100%, 45% 98%, 40% 100%, 35% 99%, 30% 100%, 25% 98%, 20% 100%, 15% 99%, 10% 100%, 5% 98%, 0% 100%, 1% 95%, 0% 90%, 2% 85%, 0% 80%, 1% 75%, 0% 70%, 2% 65%, 0% 60%, 1% 55%, 0% 50%, 2% 45%, 0% 40%, 1% 35%, 0% 30%, 2% 25%, 0% 20%, 1% 15%, 0% 10%, 2% 5%)";
@@ -46,6 +47,7 @@ interface ThemeJor1ProfilePageProps {
 }
 
 export default function ThemeJor1ProfilePage({ userId }: ThemeJor1ProfilePageProps) {
+  const t = useT();
   const cardRef = useRef<HTMLDivElement>(null);
   const params = useParams();
 
@@ -104,7 +106,7 @@ export default function ThemeJor1ProfilePage({ userId }: ThemeJor1ProfilePagePro
   const mappedExperiences = experiences && experiences.length > 0
     ? experiences.map((e, idx) => ({
         org: e.company_name,
-        period: `${e.start_date ? e.start_date.slice(0, 7) : ""} — ${e.end_date ? e.end_date.slice(0, 7) : "Hiện tại"}`,
+        period: `${e.start_date ? e.start_date.slice(0, 7) : ""} — ${e.end_date ? e.end_date.slice(0, 7) : t("Hiện tại")}`,
         desc: e.description || "",
         tags: ["#Experience"],
         rotate: idx % 2 === 0 ? "-rotate-1" : "rotate-1",
@@ -141,8 +143,7 @@ export default function ThemeJor1ProfilePage({ userId }: ThemeJor1ProfilePagePro
                 {displayName}
               </h2>
               {specialty && (
-                <p className="font-['Bricolage_Grotesque'] text-[#b52426] mb-6 text-lg tracking-wide">
-                  Chuyên ngành: {specialty}
+                <p className="font-['Bricolage_Grotesque'] text-[#b52426] mb-6 text-lg tracking-wide">{t("Chuyên ngành: {}", specialty)}
                 </p>
               )}
               {quote && (
@@ -153,7 +154,7 @@ export default function ThemeJor1ProfilePage({ userId }: ThemeJor1ProfilePagePro
 
               <div className="space-y-4 border-t border-[#030813]/10 pt-6">
                 {[
-                  { icon: "calendar_today", text: joinedDate && `Ngày tham gia: ${joinedDate}` },
+                  { icon: "calendar_today", text: joinedDate && t("Ngày tham gia: {}", joinedDate) },
                   { icon: "alternate_email", text: email },
                   { icon: "location_on", text: location },
                 ].filter((item) => item.text).map((item) => (
@@ -220,7 +221,7 @@ export default function ThemeJor1ProfilePage({ userId }: ThemeJor1ProfilePagePro
 
         <div className="space-y-10">
           {mappedExperiences.length === 0 && (
-            <p className="font-['Source_Serif_4'] text-[#45474c] italic">Chưa có kinh nghiệm nào.</p>
+            <p className="font-['Source_Serif_4'] text-[#45474c] italic">{t("Chưa có kinh nghiệm nào.")}</p>
           )}
           {mappedExperiences.map((exp, idx) => (
             <div key={exp.org + idx} className="relative group">

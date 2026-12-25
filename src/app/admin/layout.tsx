@@ -6,6 +6,7 @@ import { Tabs } from "@/components/site/Tabs";
 import { useGetMeQuery } from "@/store/queries/auth";
 import { useAppSelector } from "@/utils/redux";
 import webStorageClient from "@/utils/webStorageClient";
+import { useT } from "@/i18n";
 
 const TABS: [string, string][] = [
   ["/admin", "Tổng quan"],
@@ -16,6 +17,7 @@ const TABS: [string, string][] = [
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const t = useT();
   const pathname = usePathname();
   const router = useRouter();
   const { isAuthenticatedAccount, user } = useAppSelector((state) => state.auth);
@@ -34,9 +36,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="st">
       <div className="st-wrap st-page">
-        {!allowed ? <p role="status">Đang kiểm tra quyền quản trị</p> : (
+        {!allowed ? <p role="status">{t("Đang kiểm tra quyền quản trị")}</p> : (
           <div className="st-split">
-            <Tabs label="Quản trị" items={TABS} current={pathname} />
+            <Tabs label={t("Quản trị")} items={TABS} current={pathname} />
             <div className="st-section">{children}</div>
           </div>
         )}

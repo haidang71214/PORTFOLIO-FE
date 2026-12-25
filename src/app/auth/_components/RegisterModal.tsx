@@ -10,8 +10,10 @@ import { useLoginMutation, useRegisterMutation } from "@/store/queries/auth";
 import type { RegisterRequest } from "@/types";
 import { PasswordField } from "./fields";
 import { errorMessage } from "@/utils/errorMessage";
+import { useT } from "@/i18n";
 
 export default function RegisterModal({ onClose, onSwitchToLogin }: { onClose: () => void; onSwitchToLogin?: () => void }) {
+  const t = useT();
   const router = useRouter();
   const [register, registering] = useRegisterMutation();
   const [login, loggingIn] = useLoginMutation();
@@ -26,7 +28,7 @@ export default function RegisterModal({ onClose, onSwitchToLogin }: { onClose: (
     try {
       await register({ ...form, username: form.username.trim(), email, role: "user" }).unwrap();
     } catch (error) {
-      setProblem(errorMessage(error, "Chưa đăng ký được, bạn thử lại nhé"));
+      setProblem(errorMessage(error, t("Chưa đăng ký được, bạn thử lại nhé")));
       return;
     }
     try {
@@ -35,20 +37,20 @@ export default function RegisterModal({ onClose, onSwitchToLogin }: { onClose: (
       onClose();
       router.push("/manager/builder");
     } catch {
-      toast.success("Đã tạo tài khoản, bạn đăng nhập nhé");
+      toast.success(t("Đã tạo tài khoản, bạn đăng nhập nhé"));
       if (onSwitchToLogin) onSwitchToLogin(); else onClose();
     }
   };
   return (
-    <Modal title="Tạo tài khoản" onClose={onClose}>
+    <Modal title={t("Tạo tài khoản")} onClose={onClose}>
       <form className="st-form" onSubmit={submit}>
-        <label className="st-field"><span>Tên hiển thị</span><input className="st-input" name="username" required maxLength={100} autoComplete="name" value={form.username} onChange={(event) => set({ username: event.target.value })} /></label>
-        <label className="st-field"><span>Email</span><input className="st-input" type="email" name="email" required maxLength={100} autoComplete="email" value={form.email} onChange={(event) => set({ email: event.target.value })} /></label>
-        <PasswordField label="Mật khẩu, từ 6 ký tự" name="pass" required minLength={6} maxLength={100} autoComplete="new-password" value={form.pass} onChange={(event) => set({ pass: event.target.value })} />
-        <label className="st-field"><span>Ngành của bạn</span><select className="st-input" name="major" value={form.major} onChange={(event) => set({ major: event.target.value as RegisterRequest["major"] })}>{MAJORS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+        <label className="st-field"><span>{t("Tên hiển thị")}</span><input className="st-input" name="username" required maxLength={100} autoComplete="name" value={form.username} onChange={(event) => set({ username: event.target.value })} /></label>
+        <label className="st-field"><span>{t("Email")}</span><input className="st-input" type="email" name="email" required maxLength={100} autoComplete="email" value={form.email} onChange={(event) => set({ email: event.target.value })} /></label>
+        <PasswordField label={t("Mật khẩu, từ 6 ký tự")} name="pass" required minLength={6} maxLength={100} autoComplete="new-password" value={form.pass} onChange={(event) => set({ pass: event.target.value })} />
+        <label className="st-field"><span>{t("Ngành của bạn")}</span><select className="st-input" name="major" value={form.major} onChange={(event) => set({ major: event.target.value as RegisterRequest["major"] })}>{MAJORS.map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}</select></label>
         {problem && <p className="st-error" role="alert">{problem}</p>}
-        <button type="submit" className="st-btn st-main" disabled={busy}>{busy && <Loader2 size={18} className="st-spin" />}Tạo tài khoản</button>
-        {onSwitchToLogin && <p className="st-muted">Đã có tài khoản? <button type="button" className="st-link" onClick={onSwitchToLogin}>Đăng nhập</button></p>}
+        <button type="submit" className="st-btn st-main" disabled={busy}>{busy && <Loader2 size={18} className="st-spin" />}{t("Tạo tài khoản")}</button>
+        {onSwitchToLogin && <p className="st-muted">{t("Đã có tài khoản? ")}<button type="button" className="st-link" onClick={onSwitchToLogin}>{t("Đăng nhập")}</button></p>}
       </form>
     </Modal>
   );

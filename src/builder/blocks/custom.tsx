@@ -4,6 +4,7 @@ import { useRef } from "react";
 import type { Design, Shape } from "../types";
 import { isImageSrc, str } from "../utils";
 import { useMotion, useRender, useSeen, type BlockView } from "./base";
+import { useT } from "@/i18n/page";
 
 const COLOR = /^(#[0-9a-f]{6}|none|theme-(text|accent|bg))$/i;
 /** Màu trong bản vẽ: mã hex, hoặc theo màu của trang để đổi màu là đổi theo */
@@ -42,13 +43,14 @@ export function DesignView({ design, label }: { design: Design; label?: string }
 }
 
 export const Custom: BlockView = ({ p, v }) => {
+  const t = useT();
   const { components, mode } = useRender();
   const ref = useRef<HTMLDivElement>(null);
   const seen = useSeen(ref);
   const moving = useMotion();
   const component = components[str(p, "componentId")];
   const motion = str(p, "motion");
-  if (!component) return mode === "public" ? null : <div className="pf-sec"><p className="pf-empty">Chọn một component bạn đã vẽ hoặc tải lên ở bảng bên phải.</p></div>;
+  if (!component) return mode === "public" ? null : <div className="pf-sec"><p className="pf-empty">{t("Chọn một component bạn đã vẽ hoặc tải lên ở bảng bên phải.")}</p></div>;
   const label = str(p, "title") || component.name;
   return (
     <div className={`pf-sec pf-custom pf-custom-${v}`}>

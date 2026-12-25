@@ -6,12 +6,14 @@ import type { ProjectData } from "../types";
 import { embedUrl, isImageSrc, list, str, strings } from "../utils";
 import { LayeredPicture } from "./layered";
 import { Empty, Go, Marquee, Paragraphs, Pic, Section, useMotion, usePointer, useRender, type BlockView } from "./base";
+import { useT } from "@/i18n/page";
 
 const cover = (project: ProjectData) => project.thumbnail || project.images[0];
 const mainLink = (project: ProjectData) => project.demo_url || project.github_url_fe || project.github_url_be;
 
 function ProjectLinks({ project }: { project: ProjectData }) {
-  const links = [[project.demo_url, "Xem bản chạy"], [project.github_url_fe, project.github_url_be ? "Code giao diện" : "Xem code"], [project.github_url_be, "Code máy chủ"]] as const;
+  const t = useT();
+  const links = [[project.demo_url, t("Xem bản chạy")], [project.github_url_fe, project.github_url_be ? t("Code giao diện") : t("Xem code")], [project.github_url_be, t("Code máy chủ")]] as const;
   const shown = links.filter(([url]) => url);
   return shown.length ? <p className="pf-links">{shown.map(([url, label]) => <Go key={label} href={url}>{label}</Go>)}</p> : null;
 }
@@ -91,14 +93,15 @@ export function DragRow({ children, className = "", label }: { children: React.R
 }
 
 export const Projects: BlockView = ({ p, v }) => {
+  const t = useT();
   const { data: { projects } } = useRender();
   const title = str(p, "title");
-  if (!projects.length) return <Empty title={title} what="dự án" />;
+  if (!projects.length) return <Empty title={title} what={t("dự án")} />;
   const [first, ...rest] = projects;
 
   if (v === "spotlight") return <Section title={title}><Spotlight projects={projects} /></Section>;
   if (v === "follow") return <Section title={title}><FollowList projects={projects} /></Section>;
-  if (v === "drag") return <Section title={title} className="pf-bleed"><DragRow label={title || "Dự án"}>{projects.map((project) => <article key={project.id} className="pf-drag-card"><Pic src={cover(project)} alt={project.title} className="pf-r43" /><ProjectText project={project} /></article>)}</DragRow></Section>;
+  if (v === "drag") return <Section title={title} className="pf-bleed"><DragRow label={title || t("Dự án")}>{projects.map((project) => <article key={project.id} className="pf-drag-card"><Pic src={cover(project)} alt={project.title} className="pf-r43" /><ProjectText project={project} /></article>)}</DragRow></Section>;
   if (v === "stack") return <Section title={title}><div className="pf-stack">{projects.map((project, index) => <article key={project.id} style={{ "--i": index } as CSSProperties}><ProjectText project={project} /><Pic src={cover(project)} alt={project.title} /></article>)}</div></Section>;
   if (v === "feature") return <Section title={title}><article className="pf-feature"><Pic src={cover(first)} alt={first.title} className="pf-r219" /><ProjectText project={first} /></article>{rest.length > 0 && <ul className="pf-grid">{rest.map((project) => <li key={project.id}><ProjectText project={project} /></li>)}</ul>}</Section>;
   if (v === "rows") return <Section title={title}><ul className="pf-prows">{projects.map((project) => <li key={project.id}><Pic src={cover(project)} alt={project.title} className="pf-r43" /><ProjectText project={project} /></li>)}</ul></Section>;
@@ -110,6 +113,7 @@ export const Projects: BlockView = ({ p, v }) => {
 
 // ── Thư viện ảnh ──────────────────────────────────────────────────────
 function Coverflow({ images }: { images: string[] }) {
+  const t = useT();
   const [active, setActive] = useState(Math.floor((images.length - 1) / 2));
   const start = useRef<number | null>(null);
   const go = (step: number) => setActive((value) => Math.min(images.length - 1, Math.max(0, value + step)));
@@ -120,7 +124,7 @@ function Coverflow({ images }: { images: string[] }) {
         {images.map((image, index) => {
           const offset = index - active;
           const side = Math.sign(offset);
-          return <div key={index} className="pf-flow-item" aria-hidden={offset !== 0} style={{ transform: `translateX(${offset * 42 + side * 18}%) translateZ(${offset ? -140 : 0}px) rotateY(${side * -48}deg)`, zIndex: 20 - Math.abs(offset), opacity: Math.abs(offset) > 3 ? 0 : 1 }}><Pic src={image} alt={`Ảnh ${index + 1}`} /></div>;
+          return <div key={index} className="pf-flow-item" aria-hidden={offset !== 0} style={{ transform: `translateX(${offset * 42 + side * 18}%) translateZ(${offset ? -140 : 0}px) rotateY(${side * -48}deg)`, zIndex: 20 - Math.abs(offset), opacity: Math.abs(offset) > 3 ? 0 : 1 }}><Pic src={image} alt={t("Ảnh {}", index + 1)} /></div>;
         })}
       </div>
       <Stepper index={active} count={images.length} go={go} />
@@ -129,16 +133,18 @@ function Coverflow({ images }: { images: string[] }) {
 }
 
 function Stepper({ index, count, go }: { index: number; count: number; go: (step: number) => void }) {
+  const t = useT();
   return (
     <div className="pf-steps">
-      <button type="button" className="pf-btn pf-btn-soft" onClick={() => go(-1)}>Trước</button>
-      <span className="pf-muted" aria-live="polite">{index + 1} trên {count}</span>
-      <button type="button" className="pf-btn pf-btn-soft" onClick={() => go(1)}>Sau</button>
+      <button type="button" className="pf-btn pf-btn-soft" onClick={() => go(-1)}>{t("Lùi")}</button>
+      <span className="pf-muted" aria-live="polite">{t("{} trên {}", index + 1, count)}</span>
+      <button type="button" className="pf-btn pf-btn-soft" onClick={() => go(1)}>{t("Tiếp")}</button>
     </div>
   );
 }
 
 function SwipeDeck({ images }: { images: string[] }) {
+  const t = useT();
   const [top, setTop] = useState(0);
   const [shift, setShift] = useState(0);
   const [leaving, setLeaving] = useState(0);
@@ -173,47 +179,50 @@ function SwipeDeck({ images }: { images: string[] }) {
               onPointerDown={isTop ? (event) => { event.currentTarget.setPointerCapture(event.pointerId); start.current = { x: event.clientX, time: event.timeStamp }; } : undefined}
               onPointerMove={isTop ? (event) => { if (start.current) setShift(event.clientX - start.current.x); } : undefined}
               onPointerUp={isTop ? end : undefined} onPointerCancel={isTop ? end : undefined}>
-              <Pic src={image} alt={`Ảnh ${index + 1}`} />
+              <Pic src={image} alt={t("Ảnh {}", index + 1)} />
             </div>
           );
         })}
       </div>
-      <div className="pf-steps"><span className="pf-muted" aria-live="polite">{top + 1} trên {count}</span><button type="button" className="pf-btn pf-btn-soft" onClick={() => throwCard(1)}>Ảnh tiếp theo</button></div>
+      <div className="pf-steps"><span className="pf-muted" aria-live="polite">{t("{} trên {}", top + 1, count)}</span><button type="button" className="pf-btn pf-btn-soft" onClick={() => throwCard(1)}>{t("Ảnh tiếp theo")}</button></div>
     </div>
   );
 }
 
 export const Gallery: BlockView = ({ p, v }) => {
+  const t = useT();
   const { mode } = useRender();
   const chosen = strings(p, "images").filter(isImageSrc);
   const title = str(p, "title");
   if (!chosen.length && mode === "public") return null;
   const images = chosen.length ? chosen : ["", "", "", "", ""];
-  const pic = (image: string, index: number, className = "") => <Pic key={index} src={image} alt={`Ảnh ${index + 1}`} className={className} />;
+  const pic = (image: string, index: number, className = "") => <Pic key={index} src={image} alt={t("Ảnh {}", index + 1)} className={className} />;
   if (v === "drift") return <Section title={title} className="pf-bleed"><Marquee seconds={images.length * 8} label={title}>{images.map((image, index) => pic(image, index, "pf-drift-pic"))}</Marquee></Section>;
   if (v === "coverflow") return <Section title={title}><Coverflow images={images} /></Section>;
   if (v === "swipe") return <Section title={title}><SwipeDeck images={images} /></Section>;
-  if (v === "strip") return <Section title={title} className="pf-bleed"><DragRow label={title || "Ảnh"} className="pf-strip">{images.map((image, index) => pic(image, index))}</DragRow></Section>;
+  if (v === "strip") return <Section title={title} className="pf-bleed"><DragRow label={title || t("Ảnh")} className="pf-strip">{images.map((image, index) => pic(image, index))}</DragRow></Section>;
   if (v === "masonry") return <Section title={title}><div className="pf-masonry">{images.map((image, index) => pic(image, index, isImageSrc(image) ? "pf-natural" : ["pf-r45", "pf-r43", "pf-r11"][index % 3]))}</div></Section>;
   return <Section title={title}><div className={v === "mosaic" ? "pf-mosaic" : v === "framed" ? "pf-frames" : `pf-photos ${images.length % 3 === 0 ? "" : images.length % 4 === 0 ? "pf-count-4" : images.length % 2 === 0 ? "pf-count-2" : ""}`}>{images.map((image, index) => v === "framed" ? <div key={index}>{pic(image, index, "pf-r45")}</div> : pic(image, index, v === "grid" ? "pf-r11" : ""))}</div></Section>;
 };
 
 // ── Bài phân tích dự án ───────────────────────────────────────────────
 export const CaseStudy: BlockView = ({ p, v }) => {
+  const t = useT();
   const title = str(p, "title");
-  const parts = [["Vấn đề", str(p, "problem")], ["Cách làm", str(p, "solution")], ["Kết quả", str(p, "result")]].filter(([, text]) => text);
+  const parts = [[t("Vấn đề"), str(p, "problem")], [t("Cách làm"), str(p, "solution")], [t("Kết quả"), str(p, "result")]].filter(([, text]) => text);
   const image = str(p, "image");
   if (v === "steps") return <Section title={title}>{image && <Pic src={image} className="pf-r219" />}<ol className="pf-steplist">{parts.map(([name, text]) => <li key={name}><h3 className="pf-h3">{name}</h3><Paragraphs text={text} /></li>)}</ol></Section>;
-  if (v === "split") return <Section title={title}><div className="pf-two"><div className="pf-card"><h3 className="pf-h3">Vấn đề</h3><Paragraphs text={str(p, "problem")} /></div><div className="pf-panel"><h3 className="pf-h3">Cách làm</h3><Paragraphs text={str(p, "solution")} /></div></div>{str(p, "result") && <Paragraphs text={str(p, "result")} className="pf-lede pf-gap-top" />}</Section>;
-  if (v === "results") return <Section className="pf-two"><div>{title && <h2 className="pf-h2">{title}</h2>}<p className="pf-result">{str(p, "result")}</p></div><div><h3 className="pf-h3">Vấn đề</h3><Paragraphs text={str(p, "problem")} /><h3 className="pf-h3 pf-gap-top">Cách làm</h3><Paragraphs text={str(p, "solution")} /></div></Section>;
+  if (v === "split") return <Section title={title}><div className="pf-two"><div className="pf-card"><h3 className="pf-h3">{t("Vấn đề")}</h3><Paragraphs text={str(p, "problem")} /></div><div className="pf-panel"><h3 className="pf-h3">{t("Cách làm")}</h3><Paragraphs text={str(p, "solution")} /></div></div>{str(p, "result") && <Paragraphs text={str(p, "result")} className="pf-lede pf-gap-top" />}</Section>;
+  if (v === "results") return <Section className="pf-two"><div>{title && <h2 className="pf-h2">{title}</h2>}<p className="pf-result">{str(p, "result")}</p></div><div><h3 className="pf-h3">{t("Vấn đề")}</h3><Paragraphs text={str(p, "problem")} /><h3 className="pf-h3 pf-gap-top">{t("Cách làm")}</h3><Paragraphs text={str(p, "solution")} /></div></Section>;
   return <Section title={title} narrow><Pic src={image} className="pf-r169" />{parts.map(([name, text]) => <div key={name} className="pf-gap-top"><h3 className="pf-h3">{name}</h3><Paragraphs text={text} /></div>)}</Section>;
 };
 
 // ── Video ─────────────────────────────────────────────────────────────
 export function Video({ url, name }: { url: string; name: string }) {
+  const t = useT();
   const { mode } = useRender();
   const embed = embedUrl(url);
-  if (!embed || mode === "thumb") return <span className="pf-pic pf-ph pf-r169 pf-video-ph">{mode === "edit" && <span>Dán link YouTube hoặc Vimeo</span>}</span>;
+  if (!embed || mode === "thumb") return <span className="pf-pic pf-ph pf-r169 pf-video-ph">{mode === "edit" && <span>{t("Dán link YouTube hoặc Vimeo")}</span>}</span>;
   return <iframe className="pf-pic pf-r169" src={embed} title={name || "Video"} loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowFullScreen />;
 }
 
@@ -230,19 +239,20 @@ export const Videos: BlockView = ({ p, v }) => {
 
 // ── Ảnh trước và sau ──────────────────────────────────────────────────
 export const BeforeAfter: BlockView = ({ p, v }) => {
+  const t = useT();
   const { mode } = useRender();
   const [at, setAt] = useState(50);
   const before = str(p, "before");
   const after = str(p, "after");
   if (mode === "public" && !(before && after)) return null;
   const title = str(p, "title");
-  if (v === "side") return <Section title={title}><div className="pf-two"><figure><Pic src={before} alt="Trước" className="pf-r43" /><figcaption>Trước</figcaption></figure><figure><Pic src={after} alt="Sau" className="pf-r43" /><figcaption>Sau</figcaption></figure></div></Section>;
+  if (v === "side") return <Section title={title}><div className="pf-two"><figure><Pic src={before} alt={t("Trước")} className="pf-r43" /><figcaption>{t("Trước")}</figcaption></figure><figure><Pic src={after} alt={t("Sau")} className="pf-r43" /><figcaption>{t("Sau")}</figcaption></figure></div></Section>;
   return (
     <Section title={title}>
       <div className="pf-compare" style={{ "--at": `${at}%` } as CSSProperties}>
-        <Pic src={after} alt="Sau" className="pf-r169" />
-        <div className="pf-compare-top"><Pic src={before} alt="Trước" className="pf-r169" /></div>
-        <input type="range" min={0} max={100} value={at} aria-label="Kéo để so sánh ảnh trước và sau" onChange={(event) => setAt(Number(event.target.value))} />
+        <Pic src={after} alt={t("Sau")} className="pf-r169" />
+        <div className="pf-compare-top"><Pic src={before} alt={t("Trước")} className="pf-r169" /></div>
+        <input type="range" min={0} max={100} value={at} aria-label={t("Kéo để so sánh ảnh trước và sau")} onChange={(event) => setAt(Number(event.target.value))} />
         <span className="pf-compare-bar" aria-hidden="true" />
       </div>
     </Section>
@@ -251,6 +261,7 @@ export const BeforeAfter: BlockView = ({ p, v }) => {
 
 // ── Tranh nhiều lớp ───────────────────────────────────────────────────
 export const LayeredArt: BlockView = ({ p, v }) => {
+  const t = useT();
   const moving = useMotion();
   const sources = list(p).filter((item) => isImageSrc(item.image)).map((item) => `${item.idle ?? ""} ${item.image}`).join("\n");
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -276,7 +287,7 @@ export const LayeredArt: BlockView = ({ p, v }) => {
       </span>
     </span>
   ) : <Pic src="/art/pho-hoi-an.webp" className="pf-diorama" />;
-  const note = !scene.layers.length && mode === "edit" ? "Đây là tranh mẫu. Thêm lớp ảnh của bạn thì khối này mới hiện trên link công khai." : title;
+  const note = !scene.layers.length && mode === "edit" ? t("Đây là tranh mẫu. Thêm lớp ảnh của bạn thì khối này mới hiện trên link công khai.") : title;
   const figure = <figure>{picture}{note && <figcaption>{note}</figcaption>}</figure>;
   return v === "full" ? <div className="pf-diorama-full">{figure}</div> : <Section>{figure}</Section>;
 };

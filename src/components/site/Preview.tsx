@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { WhenNear } from "@/builder/editor/Thumb";
 import { PageView } from "@/builder/PageView";
-import type { PageTemplate } from "@/builder/templates";
+import { localTemplate, type PageTemplate } from "@/builder/templates";
+import { t, useLocale, useT } from "@/i18n";
 
 /** Vẽ nội dung ở khổ thật rồi thu nhỏ cho vừa khung */
 export function Scaled({ width, children, className = "" }: { width: number; children: ReactNode; className?: string }) {
@@ -22,16 +23,24 @@ export function Scaled({ width, children, className = "" }: { width: number; chi
   return <div ref={ref} className={className}>{zoom > 0 && <div style={{ width, zoom }}>{children}</div>}</div>;
 }
 
-export const priceOf = (price: number) => price > 0 ? "Sắp có" : "Miễn phí";
+export const priceOf = (price: number) => price > 0 ? t("Sắp có") : t("Miễn phí");
+
+/** Mẫu có sẵn hiện bằng ngôn ngữ của web */
+export function useLocalTemplate(item: PageTemplate): PageTemplate {
+  const lang = useLocale();
+  const translate = useT();
+  return useMemo(() => localTemplate(item, lang, translate), [item, lang, translate]);
+}
 
 export function TemplateCard({ item }: { item: PageTemplate }) {
   // Vài khối đầu là đủ nhận ra mẫu, vẽ cả trang cho từng thẻ sẽ nặng
-  const doc = useMemo(() => ({ ...item.demo, blocks: item.demo.blocks.slice(0, 4) }), [item.demo]);
+  const { name, hint, demo, data } = useLocalTemplate(item);
+  const doc = useMemo(() => ({ ...demo, blocks: demo.blocks.slice(0, 4) }), [demo]);
   return (
     <article className="st-tpl">
-      <WhenNear className="st-tpl-pic"><span inert aria-hidden="true"><Scaled width={1100}><PageView doc={doc} data={item.data} mode="thumb" /></Scaled></span></WhenNear>
-      <h3><Link href={`/templates/${item.id}`}>{item.name}</Link></h3>
-      <span className="st-muted">{item.hint}</span>
+      <WhenNear className="st-tpl-pic"><span inert aria-hidden="true"><Scaled width={1100}><PageView doc={doc} data={data} mode="thumb" /></Scaled></span></WhenNear>
+      <h3><Link href={`/templates/${item.id}`}>{name}</Link></h3>
+      <span className="st-muted">{hint}</span>
       {item.price > 0 && <em>{priceOf(item.price)}</em>}
     </article>
   );

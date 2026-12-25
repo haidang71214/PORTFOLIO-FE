@@ -25,6 +25,8 @@ export const viewport: Viewport = {
   ],
 };
 
+const WAIT_FOR_LANGUAGE = `try{var l=localStorage.getItem("locale");if((l==="en"||l==="zh")&&!/^\\/p\\//.test(location.pathname)){var d=document.documentElement;d.dataset.loading="";setTimeout(function(){delete d.dataset.loading},2500)}}catch(e){}`;
+
 export interface RootLayoutProps {
   children: React.ReactNode;
 }
@@ -32,7 +34,10 @@ export interface RootLayoutProps {
 export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
   return (
     <html suppressHydrationWarning className="!pr-0" lang="vi">
-      <head />
+      <head>
+        {/* Trang dựng sẵn bằng tiếng Việt, ai dùng ngôn ngữ khác thì đợi dịch xong mới hiện để khỏi nháy chữ */}
+        <script dangerouslySetInnerHTML={{ __html: WAIT_FOR_LANGUAGE }} />
+      </head>
       <body
         suppressHydrationWarning
         className={clsx(

@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { PageView } from "@/builder/PageView";
+import { pageLang } from "@/builder/theme";
 import type { PublicPage } from "@/builder/types";
 import { str } from "@/builder/utils";
 import { BASE_URL } from "@/constants";
 import { builderEndpoint } from "@/constants/endpoints";
+import { pageTranslate } from "@/i18n/page-words";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -21,9 +23,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await loadPage((await params).slug);
   if (!page) return { title: "Không tìm thấy portfolio" };
   const { owner } = page.data;
+  const t = pageTranslate(pageLang(page.doc.theme));
   const hero = page.doc.blocks.find((block) => block.type === "hero");
   const title = owner.title ? `${owner.username}, ${owner.title}` : owner.username;
-  const description = (hero && str(hero.props, "body")) || owner.bio || `Portfolio của ${owner.username}`;
+  const description = (hero && str(hero.props, "body")) || owner.bio || t("Portfolio của {}", owner.username);
   const image = (hero && str(hero.props, "image")) || owner.images_url;
   return {
     title: { absolute: title },

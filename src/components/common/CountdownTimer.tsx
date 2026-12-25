@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useT } from "@/i18n";
 
 export const CountdownTimer = ({ expiresAt }: { expiresAt: string | null }) => {
+  const t = useT();
   const [timeLeft, setTimeLeft] = useState<string>("");
 
   useEffect(() => {
     if (!expiresAt) {
-      setTimeLeft("Vĩnh viễn");
+      setTimeLeft(t("Vĩnh viễn"));
       return;
     }
 
@@ -18,7 +20,7 @@ export const CountdownTimer = ({ expiresAt }: { expiresAt: string | null }) => {
 
       if (distance < 0) {
         clearInterval(interval);
-        setTimeLeft("Đã hết hạn");
+        setTimeLeft(t("Đã hết hạn"));
         return;
       }
 
@@ -27,16 +29,16 @@ export const CountdownTimer = ({ expiresAt }: { expiresAt: string | null }) => {
       const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
       const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-      setTimeLeft(`${days}d ${hours}h ${minutes}m ${seconds}s`);
+      setTimeLeft(t("{} ngày {} giờ {} phút {} giây", days, hours, minutes, seconds));
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [expiresAt]);
+  }, [expiresAt, t]);
 
-  if (!timeLeft) return <span className="text-gray-400 text-xs">Loading...</span>;
+  if (!timeLeft) return <span className="text-gray-400 text-xs">{t("Đang tải")}</span>;
 
-  const isExpired = timeLeft === "Đã hết hạn";
-  const isLifetime = timeLeft === "Vĩnh viễn";
+  const isExpired = !!expiresAt && timeLeft === t("Đã hết hạn");
+  const isLifetime = !expiresAt;
 
   return (
     <div className={`font-semibold text-[10px] py-0.5 px-2 rounded-full inline-block ${
