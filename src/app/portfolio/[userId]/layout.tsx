@@ -7,12 +7,14 @@ import ThemeJor1Layout from "@/app/ThemesPortfolioCommon/Jonarlist/ThemeJor1/lay
 import ThemeIT1Layout from "@/app/ThemesPortfolioCommon/IT/ThemeIT1/layout";
 import { Loader2, ShieldAlert } from "lucide-react";
 import Link from "next/link";
+import { useT } from "@/i18n";
 
 export default function PortfolioDynamicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const t = useT();
   const params = useParams();
   const searchParams = useSearchParams();
   const userId = (params?.userId as string) || "";
@@ -49,34 +51,26 @@ export default function PortfolioDynamicLayout({
       <div className="min-h-screen bg-[#faf7ff] dark:bg-[#0b0912] text-[#1d1a24] dark:text-[#e8e0f0] flex flex-col justify-between">
         {queryThemeId && (
           <header className="h-16 border-b border-black/10 dark:border-white/10 flex items-center justify-between px-6 bg-white/40 backdrop-blur-md sticky top-0 z-50">
-            <Link href="/" className="font-bold text-lg text-[#630ed4] dark:text-[#c084fc]">
-              PORTFOLIO Hub
-            </Link>
-            <Link href="/manager/portfolio" className="text-xs font-semibold bg-[#630ed4] text-white py-1.5 px-3 rounded hover:bg-[#630ed4]/80">
-              Quay lại Manager
-            </Link>
+            <Link href="/" className="font-bold text-lg text-[#630ed4] dark:text-[#c084fc]">{t("PORTFOLIO Hub")}</Link>
+            <Link href="/manager/portfolio" className="text-xs font-semibold bg-[#630ed4] text-white py-1.5 px-3 rounded hover:bg-[#630ed4]/80">{t("Quay lại Manager")}</Link>
           </header>
         )}
 
         <main className="flex-1 flex items-center justify-center p-6">
           <div className="max-w-md w-full bg-white/50 dark:bg-white/5 border border-black/10 dark:border-white/10 p-8 rounded-2xl shadow-xl text-center backdrop-blur-md">
             <ShieldAlert size={48} className="text-amber-500 mx-auto mb-4" />
-            <h2 className="text-lg font-bold mb-2">{missing ? "Không tìm thấy portfolio này" : "Chưa chọn giao diện"}</h2>
+            <h2 className="text-lg font-bold mb-2">{missing ? t("Không tìm thấy portfolio này") : t("Chưa chọn giao diện")}</h2>
             <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-6">
-              {missing ? "Link có thể gõ thiếu chữ, hoặc chủ trang đã đổi địa chỉ." : "Chủ trang chưa chọn giao diện cho trang kiểu cũ."}
-              {queryThemeId && " Hãy truy cập Manager để chọn và áp dụng giao diện!"}
+              {missing ? t("Link có thể gõ thiếu chữ, hoặc chủ trang đã đổi địa chỉ.") : t("Chủ trang chưa chọn giao diện cho trang kiểu cũ.")}
+              {queryThemeId && t(" Hãy truy cập Manager để chọn và áp dụng giao diện!")}
             </p>
             {queryThemeId && (
-              <Link href="/manager/portfolio" className="inline-block w-full bg-[#630ed4] text-white font-semibold py-2 rounded-lg hover:bg-[#630ed4]/80 transition-colors">
-                Đi tới Thiết lập Portfolio
-              </Link>
+              <Link href="/manager/portfolio" className="inline-block w-full bg-[#630ed4] text-white font-semibold py-2 rounded-lg hover:bg-[#630ed4]/80 transition-colors">{t("Đi tới Thiết lập Portfolio")}</Link>
             )}
           </div>
         </main>
 
-        <footer className="py-6 text-center border-t border-black/10 dark:border-white/10 text-xs text-zinc-400">
-          © 2026 Portfolio Platform. All rights reserved.
-        </footer>
+        <footer className="py-6 text-center border-t border-black/10 dark:border-white/10 text-xs text-zinc-400">{t("© 2026 Portfolio Platform. All rights reserved.")}</footer>
       </div>
     );
   }

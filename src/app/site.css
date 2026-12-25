@@ -8,6 +8,22 @@
   --st-bg: #15142b; --st-paper: #1f1d3d; --st-soft: #2b2950; --st-ink: #eef0f4; --st-muted: #a6adba; --st-line: #3c3a66;
   --st-accent: #d9331a; --st-accent-ink: #ff9279; --st-tint: #3a211c;
 }
+.dark { color-scheme: dark; }
+
+/* ── Ngôn ngữ ── */
+/* Người chọn tiếng Anh, tiếng Trung không thấy chữ Việt nháy lên trước khi bản dịch tải xong */
+html[data-loading] body { visibility: hidden; }
+:root:lang(zh) { --font-zh: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif; }
+:root:lang(zh) :is(.st, .st-nav, .st-dialog, .ed, .ed-start, .ed-wait, .ed-dialog) { font-family: var(--font-sans), var(--font-zh); }
+:root:lang(zh) :is(.st, .st-dialog, .ed, .ed-start, .ed-wait, .ed-dialog) :is(h1, h2, h3):not(.pf *) { font-family: var(--font-head), var(--font-zh); letter-spacing: 0; line-height: 1.25; }
+.lang-pick { position: relative; cursor: pointer; font-weight: 700; font-size: 13px; }
+.lang-pick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; color: #1f1d3d; background: #fff; }
+.lang-pick:focus-within { outline: 2px solid var(--st-accent); outline-offset: 2px; }
+.st-menu-lang { padding: 4px 8px; } .st-menu-lang .lang-pick { width: 100%; }
+
+/* Biểu tượng vẽ tay: một tấm 6 cột 8 hàng, icons.tsx chọn ô */
+.ic { flex: none; overflow: hidden; background: url("/art/ghep/bieu-tuong.webp") 0 0 / 600% 800% no-repeat; }
+.dark .ic { background-image: url("/art/ghep/bieu-tuong-toi.webp"); }
 .st { background: var(--st-bg); color: var(--st-ink); font-size: 16px; line-height: 1.6; overflow-x: clip; min-height: calc(100dvh - 64px); }
 .st :where(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0; }
 .st :where(ul, ol) { list-style: none; }

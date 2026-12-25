@@ -7,7 +7,7 @@ import * as React from "react";
 import { Provider } from "react-redux";
 import { store } from "@/store";
 import { AuthModalProvider } from "@/context/AuthModalContext";
-import { I18nProvider } from "@/context/I18nContext";
+import { I18nProvider } from "@/i18n";
 import "@/app/auth/auth.css";
 
 // Suppress React 19 next-themes script tag and internal console warnings

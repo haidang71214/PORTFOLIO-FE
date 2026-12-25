@@ -8,6 +8,7 @@ import { initials, isImageSrc, safeHref } from "../utils";
 import { LAYERED_ART } from "../layers";
 import { LayeredPicture } from "./layered";
 import { LivingLayer } from "./living";
+import { useT } from "@/i18n/page";
 
 export interface RenderContext {
   /** public: người ngoài xem, edit: trong trình ghép, thumb: ảnh xem thử đứng yên */
@@ -42,16 +43,18 @@ export function Section({ title, narrow, className = "", children }: { title?: s
 
 /** Khối lấy dữ liệu hồ sơ mà hồ sơ còn trống */
 export function Empty({ title, what }: { title?: string; what: string }) {
+  const t = useT();
   const { mode } = useRender();
   if (mode === "public") return null;
   return (
     <Section title={title}>
-      <p className="pf-empty">Hồ sơ của bạn chưa có {what}. Thêm trong phần Dữ liệu hồ sơ, khối này sẽ tự hiện.</p>
+      <p className="pf-empty">{t("Hồ sơ của bạn chưa có {}. Thêm trong phần Dữ liệu hồ sơ, khối này sẽ tự hiện.", what)}</p>
     </Section>
   );
 }
 
-export function Pic({ src, alt = "", className = "", label = "Chưa có ảnh" }: { src?: string | null; alt?: string; className?: string; label?: string }) {
+export function Pic({ src, alt = "", className = "", label }: { src?: string | null; alt?: string; className?: string; label?: string }) {
+  const t = useT();
   const { mode } = useRender();
   const { art, frame } = useContext(ArtCtx);
   const moving = useMotion();
@@ -69,14 +72,15 @@ export function Pic({ src, alt = "", className = "", label = "Chưa có ảnh" }
   }
   return (
     <span className={`pf-pic pf-ph ${className}`} aria-hidden="true">
-      {mode === "edit" && <><ImageIcon size={22} /><span>{label}</span></>}
+      {mode === "edit" && <><ImageIcon size={22} /><span>{label ?? t("Chưa có ảnh")}</span></>}
     </span>
   );
 }
 
 /** Ảnh chân dung, chưa có ảnh thì hiện chữ cái đầu của tên */
 export function Portrait({ src, name, className = "" }: { src?: string | null; name: string; className?: string }) {
-  if (isImageSrc(src)) return <Pic src={src} alt={`Ảnh của ${name}`} className={className} />;
+  const t = useT();
+  if (isImageSrc(src)) return <Pic src={src} alt={t("Ảnh của {}", name)} className={className} />;
   return <span className={`pf-pic pf-initials ${className}`} aria-hidden="true"><span>{initials(name)}</span></span>;
 }
 

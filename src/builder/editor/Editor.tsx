@@ -9,7 +9,7 @@ import { blockType } from "../catalog";
 import { CANVAS, canvasHeight, toFree, toGuided } from "../layout";
 import { PageView } from "../PageView";
 import { PROFESSIONS, firstProps, newBlock, starterBlocks } from "../professions";
-import { docFrom, type PageTemplate } from "../templates";
+import { docFrom, localTemplate, templateWords, type PageTemplate } from "../templates";
 import type { Block, EditorPage, PageDoc, PageTheme, PortfolioData } from "../types";
 import { uid } from "../utils";
 import { Canvas, heightsIn, type CanvasActions, type Device } from "./Canvas";
@@ -21,6 +21,10 @@ import { MinePanel } from "./MinePanel";
 import { Dialog, PublishDialog } from "./PublishDialog";
 import { ThemePanel } from "./ThemePanel";
 import { useEditor } from "./useEditor";
+import { retranslate, translateAll, useLocale, useT, useTranslator, type Locale } from "@/i18n";
+import { pageLang } from "../theme";
+import LanguagePicker from "@/components/LanguagePicker";
+import ThemeToggle from "@/Provider/ThemeToggle";
 
 type Panel = "add" | "layers" | "theme" | "mine";
 const PANELS = [["add", "Thêm khối", LayoutGrid], ["layers", "Các khối", Layers], ["theme", "Giao diện", Palette], ["mine", "Của tôi", PenTool]] as const;
@@ -37,6 +41,7 @@ function readGuide(slug: string): GuideMemory {
 }
 
 export function Editor({ page, data: profile, template, onTemplateDone, onDataChange }: { page: EditorPage; data: PortfolioData; /** Mẫu người dùng vừa chọn trong kho mẫu */ template?: PageTemplate; onTemplateDone: () => void; onDataChange: () => void }) {
+  const t = useT();
   const editor = useEditor(page);
   const { doc, change, patchBlock, undo, redo } = editor;
   const [panel, setPanel] = useState<Panel | null>(() => window.innerWidth < 900 ? null : "add");
@@ -47,6 +52,7 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
   const [ownerDraft, setOwnerDraft] = useState<Partial<Owner>>({});
   const [firstSlug] = useState(page.slug);
   const [guide, setGuideNow] = useState<GuideMemory>(() => readGuide(page.slug));
+  const locale = useLocale();
   const [picking, setPicking] = useState(!template && !doc.blocks.length && !page.publishedAt && !guide.skipped);
   const [drag, setDrag] = useState<{ label: string; x: number; y: number; at: number | null } | null>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -57,9 +63,14 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
   const current = doc.blocks.find((block) => block.id === selected);
   const empty = [...new Set(doc.blocks.flatMap((block) => {
     const type = blockType(block.type);
-    return !block.hidden && type?.source && !data[type.source].length ? [type.name] : [];
+    return !block.hidden && type?.source && !data[type.source].length ? [t(type.name)] : [];
   }))];
   const free = doc.mode === "free";
+  // Trang trống thì theo ngôn ngữ đang dùng, trang đã có khối thì giữ ngôn ngữ của nó
+  const lang = doc.theme.lang || doc.blocks.length ? pageLang(doc.theme) : locale;
+  const inPage = useTranslator(lang);
+  const pageTheme = useMemo(() => ({ ...doc.theme, lang }), [doc.theme, lang]);
+  const fresh = (type: string, variant?: string) => translateAll(newBlock(type, variant, firstProps(type, doc.theme.profession)), inPage);
 
   const setGuide = useCallback((patch: Partial<GuideMemory>) => setGuideNow((old) => {
     const next = { ...old, ...patch };
@@ -95,24 +106,24 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
         ? { ...block, pos: { x: 0, y: canvasHeight(blocks), w: CANVAS, h: 320, z: Math.min(blocks.length + 1, 999) } }
         : block;
       blocks.splice(block.type === "menu" && at === undefined ? 0 : at ?? last, 0, placedBlock);
-      return { ...now, blocks };
+      return { ...now, theme: { ...now.theme, lang }, blocks };
     });
     setSelected(block.id);
     setGuide({ changed: true });
     requestAnimationFrame(() => frame.current?.querySelector(`[data-block="${block.id}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
-  }, [change, setGuide]);
+  }, [change, lang, setGuide]);
 
   const add = (picked: Picked) => {
     if (wasDragged.current) return;
-    if (doc.blocks.length >= 80) return void toast.error("Trang có tối đa 80 khối");
-    insert(newBlock(picked.type, picked.variant, firstProps(picked.type, doc.theme.profession)));
+    if (doc.blocks.length >= 80) return void toast.error(t("Trang có tối đa 80 khối"));
+    insert(fresh(picked.type, picked.variant));
     if (window.innerWidth < 900) setPanel(null);
   };
   const remove = useCallback((id: string) => {
     change((now) => ({ ...now, blocks: now.blocks.filter((block) => block.id !== id) }));
     setSelected("");
-    toast("Đã xoá khối", { action: { label: "Hoàn tác", onClick: undo } });
-  }, [change, undo]);
+    toast(t("Đã xoá khối"), { action: { label: t("Hoàn tác"), onClick: undo } });
+  }, [change, undo, t]);
   const move = useCallback((id: string, step: -1 | 1) => change((now) => {
     const blocks = [...now.blocks];
     const from = blocks.findIndex((block) => block.id === id);
@@ -131,6 +142,11 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
   }, [doc.blocks, insert]);
   const hide = useCallback((id: string) => patchBlock(id, (block) => ({ ...block, hidden: !block.hidden })), [patchBlock]);
   const setTheme = (patch: PageTheme, tag?: string) => change((now) => ({ ...now, theme: { ...now.theme, ...patch } }), tag);
+  const setLang = async (next: Locale) => {
+    // Câu ví dụ còn nguyên thì đổi theo, câu người dùng đã sửa thì giữ
+    const blocks = await retranslate(doc.blocks, lang, next);
+    change((now) => ({ ...now, theme: { ...now.theme, lang: next }, blocks: now.blocks.map((block) => blocks.find((item) => item.id === block.id) ?? block) }));
+  };
   const order = (ids: string[], tag?: string) => change((now) => ({ ...now, blocks: ids.map((id) => now.blocks.find((block) => block.id === id)!) }), tag);
 
   // ── Kéo khối từ danh mục, hoặc kéo khối đang có sang chỗ khác ─────
@@ -175,7 +191,7 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
     return target ? blocks.indexOf(target) : blocks.length;
   };
   const grabNew = (event: React.PointerEvent, picked: Picked, label: string) => startDrag(event, label, (at, point) => {
-    const block = newBlock(picked.type, picked.variant, firstProps(picked.type, doc.theme.profession));
+    const block = fresh(picked.type, picked.variant);
     if (!free) return insert(block, realIndex(doc.blocks, at));
     const box = frame.current!.getBoundingClientRect();
     const zoom = box.width / CANVAS;
@@ -186,7 +202,7 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
 
   const actions: CanvasActions = {
     select: setSelected, move, copy, hide, remove,
-    grab: (event, block) => startDrag(event, blockType(block.type)?.name ?? "Khối", (at) => change((now) => {
+    grab: (event, block) => startDrag(event, t(blockType(block.type)?.name ?? "Khối"), (at) => change((now) => {
       const target = realIndex(now.blocks, at);
       const from = now.blocks.findIndex((item) => item.id === block.id);
       const blocks = now.blocks.filter((item) => item.id !== block.id);
@@ -243,17 +259,17 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
   // ── Hướng dẫn 5 bước ──────────────────────────────────────────────
   const pickProfession = (id: string) => {
     const item = PROFESSIONS.find((one) => one.id === id)!;
-    change((now) => ({ ...now, mode: "guided", theme: { ...item.theme, profession: id }, blocks: starterBlocks(item) }));
+    change((now) => ({ ...now, mode: "guided", theme: { ...item.theme, profession: id, lang: locale }, blocks: translateAll(starterBlocks(item), t) }));
     setPicking(false);
     setGuide({ on: true });
   };
   const applyTemplate = useCallback((item: PageTemplate, isNew: boolean) => {
-    change(() => docFrom(item));
+    change(() => docFrom(localTemplate(item, locale, t)));
     setSelected("");
     if (isNew) setGuide({ on: true });
-    else toast(`Đã dùng mẫu ${item.name}`, { action: { label: "Hoàn tác", onClick: undo } });
+    else toast(t("Đã dùng mẫu {}", templateWords(item, t).name), { action: { label: t("Hoàn tác"), onClick: undo } });
     onTemplateDone();
-  }, [change, onTemplateDone, setGuide, undo]);
+  }, [change, locale, onTemplateDone, setGuide, t, undo]);
   // Trang còn trống thì dùng mẫu luôn, trang đã có khối thì phải hỏi trước
   const blank = !doc.blocks.length;
   useEffect(() => {
@@ -261,21 +277,21 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
   }, [template, blank, applyTemplate, page.publishedAt]);
 
   const steps: GuideStep[] = [
-    { id: "job", name: "Chọn nghề", hint: "Chọn nghề để có trang mẫu hợp với bạn.", done: !!doc.theme.profession, action: { label: "Chọn nghề", run: () => setPicking(true) } },
-    { id: "info", name: "Điền thông tin chính", hint: "Gõ tới đâu, trang mẫu đổi tới đó.", done: !!profile.owner.title && !!profile.owner.bio },
-    { id: "block", name: "Đổi hoặc thêm một khối", hint: "Bấm vào một khối trên trang để đổi kiểu, hoặc thêm khối được gợi ý cho nghề của bạn.", done: !!guide.changed, action: { label: "Xem khối gợi ý", run: () => setPanel("add") } },
-    { id: "phone", name: "Xem trên điện thoại", hint: "Nhà tuyển dụng hay mở link bằng điện thoại.", done: !!guide.phone || device === "phone", action: { label: "Xem khổ điện thoại", run: () => setDevice("phone") } },
-    { id: "send", name: "Xuất bản và chép link", hint: "Xuất bản xong, chép link rồi gửi đi.", done: !!page.publishedAt && !!guide.copied, action: { label: "Xuất bản", run: () => setPublishing(true) } },
+    { id: "job", name: t("Chọn nghề"), hint: t("Chọn nghề để có trang mẫu hợp với bạn."), done: !!doc.theme.profession, action: { label: t("Chọn nghề"), run: () => setPicking(true) } },
+    { id: "info", name: t("Điền thông tin chính"), hint: t("Gõ tới đâu, trang mẫu đổi tới đó."), done: !!profile.owner.title && !!profile.owner.bio },
+    { id: "block", name: t("Đổi hoặc thêm một khối"), hint: t("Bấm vào một khối trên trang để đổi kiểu, hoặc thêm khối được gợi ý cho nghề của bạn."), done: !!guide.changed, action: { label: t("Xem khối gợi ý"), run: () => setPanel("add") } },
+    { id: "phone", name: t("Xem trên điện thoại"), hint: t("Nhà tuyển dụng hay mở link bằng điện thoại."), done: !!guide.phone || device === "phone", action: { label: t("Xem khổ điện thoại"), run: () => setDevice("phone") } },
+    { id: "send", name: t("Xuất bản và chép link"), hint: t("Xuất bản xong, chép link rồi gửi đi."), done: !!page.publishedAt && !!guide.copied, action: { label: t("Xuất bản"), run: () => setPublishing(true) } },
   ];
 
-  const status = { saved: ["Đã lưu", Check], dirty: ["Đang lưu", Loader2], saving: ["Đang lưu", Loader2], error: ["Chưa lưu được", CloudOff], conflict: ["Có bản mới hơn", CloudOff] }[editor.state] as [string, typeof Check];
+  const status = { saved: [t("Đã lưu"), Check], dirty: [t("Đang lưu"), Loader2], saving: [t("Đang lưu"), Loader2], error: [t("Chưa lưu được"), CloudOff], conflict: [t("Có bản mới hơn"), CloudOff] }[editor.state] as [string, typeof Check];
   const [statusText, StatusIcon] = status;
 
   if (picking) return <ProfessionPicker major={profile.owner.major} onPick={pickProfession} onSkip={() => { setPicking(false); setGuide({ skipped: true }); }} />;
 
   if (preview) return (
     <div className="ed-preview">
-      <button type="button" className="ed-btn ed-main ed-preview-off" onClick={() => setPreview(false)}><X size={16} />Quay lại sửa</button>
+      <button type="button" className="ed-btn ed-main ed-preview-off" onClick={() => setPreview(false)}><X size={16} />{t("Quay lại sửa")}</button>
       <PageView doc={{ ...doc, components }} data={data} />
     </div>
   );
@@ -285,45 +301,46 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
       <header className="ed-top">
         <Link href="/" className="ed-home">DenDen</Link>
         <p className={`ed-status is-${editor.state}`} role="status"><StatusIcon size={15} className={editor.state === "dirty" || editor.state === "saving" ? "ed-spin" : ""} /><span>{statusText}</span></p>
-        <div className="ed-segment" role="group" aria-label="Chế độ sắp xếp">
-          <button type="button" aria-pressed={!free} onClick={() => switchMode("guided")} title="Khối tự xếp thẳng hàng">Có hướng dẫn</button>
-          <button type="button" aria-pressed={free} onClick={() => switchMode("free")} title="Đặt khối ở bất kỳ đâu">Tự do</button>
+        <div className="ed-segment" role="group" aria-label={t("Chế độ sắp xếp")}>
+          <button type="button" aria-pressed={!free} onClick={() => switchMode("guided")} title={t("Khối tự xếp thẳng hàng")}>{t("Có hướng dẫn")}</button>
+          <button type="button" aria-pressed={free} onClick={() => switchMode("free")} title={t("Đặt khối ở bất kỳ đâu")}>{t("Tự do")}</button>
         </div>
-        <div className="ed-segment" role="group" aria-label="Khổ xem">
-          <button type="button" aria-label="Khổ máy tính" aria-pressed={device === "desktop"} onClick={() => setDevice("desktop")}><Monitor size={17} /></button>
-          <button type="button" aria-label="Khổ điện thoại" aria-pressed={device === "phone"} onClick={() => setDevice("phone")}><Smartphone size={17} /></button>
+        <div className="ed-segment" role="group" aria-label={t("Khổ xem")}>
+          <button type="button" aria-label={t("Khổ máy tính")} aria-pressed={device === "desktop"} onClick={() => setDevice("desktop")}><Monitor size={17} /></button>
+          <button type="button" aria-label={t("Khổ điện thoại")} aria-pressed={device === "phone"} onClick={() => setDevice("phone")}><Smartphone size={17} /></button>
         </div>
         <div className="ed-top-end">
-          <button type="button" className="ed-icon" aria-label="Hoàn tác" title="Hoàn tác" disabled={!editor.canUndo} onClick={undo}><Undo2 size={18} /></button>
-          <button type="button" className="ed-icon" aria-label="Làm lại" title="Làm lại" disabled={!editor.canRedo} onClick={redo}><Redo2 size={18} /></button>
-          <button type="button" className="ed-btn ed-help" aria-pressed={guide.on} onClick={toggleGuide}><LifeBuoy size={16} /><span>Hướng dẫn</span></button>
-          <button type="button" className="ed-btn" onClick={() => setPreview(true)}><Eye size={16} /><span>Xem thử</span></button>
-          <button type="button" className="ed-btn ed-main" onClick={() => setPublishing(true)}>Xuất bản</button>
+          <button type="button" className="ed-icon" aria-label={t("Hoàn tác")} title={t("Hoàn tác")} disabled={!editor.canUndo} onClick={undo}><Undo2 size={18} /></button>
+          <button type="button" className="ed-icon" aria-label={t("Làm lại")} title={t("Làm lại")} disabled={!editor.canRedo} onClick={redo}><Redo2 size={18} /></button>
+          <span className="ed-prefs"><LanguagePicker className="ed-icon" /><ThemeToggle className="ed-icon" /></span>
+          <button type="button" className="ed-btn ed-help" aria-pressed={guide.on} onClick={toggleGuide}><LifeBuoy size={16} /><span>{t("Hướng dẫn")}</span></button>
+          <button type="button" className="ed-btn" onClick={() => setPreview(true)}><Eye size={16} /><span>{t("Xem thử")}</span></button>
+          <button type="button" className="ed-btn ed-main" onClick={() => setPublishing(true)}>{t("Xuất bản")}</button>
         </div>
       </header>
       {(editor.state === "conflict" || editor.state === "error") && (
-        <div className="ed-alert" role="alert"><p>{editor.problem}</p>{editor.state === "conflict" ? <button type="button" className="ed-btn" onClick={() => window.location.reload()}>Tải bản mới</button> : <button type="button" className="ed-btn" onClick={editor.save}>Lưu lại</button>}</div>
+        <div className="ed-alert" role="alert"><p>{editor.problem}</p>{editor.state === "conflict" ? <button type="button" className="ed-btn" onClick={() => window.location.reload()}>{t("Tải bản mới")}</button> : <button type="button" className="ed-btn" onClick={editor.save}>{t("Lưu lại")}</button>}</div>
       )}
       <div className="ed-body">
-        <nav className="ed-rail ed-side" aria-label="Công cụ">
-          {PANELS.map(([id, label, Icon]) => <button key={id} type="button" aria-pressed={panel === id} onClick={() => openPanel(id)}><Icon size={20} /><span>{label}</span></button>)}
+        <nav className="ed-rail ed-side" aria-label={t("Công cụ")}>
+          {PANELS.map(([id, label, Icon]) => <button key={id} type="button" aria-pressed={panel === id} onClick={() => openPanel(id)}><Icon size={20} /><span>{t(label)}</span></button>)}
         </nav>
         {panel && (
           <div className="ed-panel ed-side">
-            <header><h2>{PANELS.find(([id]) => id === panel)![1]}</h2><button type="button" className="ed-icon" aria-label="Đóng bảng" onClick={() => setPanel(null)}><X size={18} /></button></header>
-            {panel === "add" && <CatalogPanel theme={doc.theme} used={doc.blocks.map((block) => `${block.type}/${block.variant}`).join(" ")} onAdd={add} onGrab={grabNew} onProfession={(id) => setTheme({ profession: id })} />}
+            <header><h2>{t(PANELS.find(([id]) => id === panel)![1])}</h2><button type="button" className="ed-icon" aria-label={t("Đóng bảng")} onClick={() => setPanel(null)}><X size={18} /></button></header>
+            {panel === "add" && <CatalogPanel theme={pageTheme} used={doc.blocks.map((block) => `${block.type}/${block.variant}`).join(" ")} onAdd={add} onGrab={grabNew} onProfession={(id) => setTheme({ profession: id })} />}
             {panel === "layers" && <LayersPanel blocks={doc.blocks} selected={selected} onSelect={(id) => { setSelected(id); frame.current?.querySelector(`[data-block="${id}"]`)?.scrollIntoView({ block: "center" }); }} onOrder={order} onHide={hide} onRemove={remove} />}
-            {panel === "theme" && <ThemePanel theme={doc.theme} onChange={setTheme} />}
+            {panel === "theme" && <ThemePanel theme={pageTheme} onChange={setTheme} onLang={setLang} />}
             {panel === "mine" && <MinePanel components={mine} theme={doc.theme} used={new Set(doc.blocks.map((block) => String(block.props.componentId ?? "")))} onAdd={(id) => insert(newBlock("custom", "medium", { componentId: id }))} />}
           </div>
         )}
         <main className="ed-main-area">
-          {free && device === "phone" && <p className="ed-banner">Trên điện thoại, trang tự do xếp thành một cột từ trên xuống. Chuyển về khổ máy tính để kéo khối.</p>}
+          {free && device === "phone" && <p className="ed-banner">{t("Trên điện thoại, trang tự do xếp thành một cột từ trên xuống. Chuyển về khổ máy tính để kéo khối.")}</p>}
           <Canvas doc={doc} data={data} components={components} device={device} selected={selected} dropAt={drag && !free ? drag.at : null} frameRef={frame} actions={actions} />
         </main>
         {current && (
           <div className="ed-side ed-side-end">
-            <Inspector block={current} theme={doc.theme} data={data} components={mine} onClose={() => setSelected("")} onData={onDataChange}
+            <Inspector block={current} theme={pageTheme} data={data} components={mine} onClose={() => setSelected("")} onData={onDataChange}
               onVariant={(variant) => { patchBlock(current.id, (block) => ({ ...block, variant })); setGuide({ changed: true }); }}
               onProp={(key, value) => patchBlock(current.id, (block) => ({ ...block, props: { ...block.props, [key]: value } }), `${current.id}-${key}`)} />
           </div>
@@ -332,9 +349,9 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
       </div>
       {drag && <div className="ed-ghost" style={{ transform: `translate(${drag.x + 12}px, ${drag.y + 8}px)` }}>{drag.label}</div>}
       {template && !blank && (
-        <Dialog title={`Dùng mẫu ${template.name}?`} onClose={onTemplateDone}>
-          <p>Mẫu này sẽ thay {doc.blocks.length} khối đang có trong bản nháp. Hồ sơ của bạn giữ nguyên, trang đã xuất bản chưa đổi, và bạn bấm Hoàn tác được.</p>
-          <div className="ed-dialog-end"><button type="button" className="ed-btn" onClick={onTemplateDone}>Giữ trang hiện tại</button><button type="button" className="ed-btn ed-main" onClick={() => applyTemplate(template, false)}>Dùng mẫu này</button></div>
+        <Dialog title={t("Dùng mẫu {}?", templateWords(template, t).name)} onClose={onTemplateDone}>
+          <p>{t("Mẫu này sẽ thay {} khối đang có trong bản nháp. Hồ sơ của bạn giữ nguyên, trang đã xuất bản chưa đổi, và bạn bấm Hoàn tác được.", doc.blocks.length)}</p>
+          <div className="ed-dialog-end"><button type="button" className="ed-btn" onClick={onTemplateDone}>{t("Giữ trang hiện tại")}</button><button type="button" className="ed-btn ed-main" onClick={() => applyTemplate(template, false)}>{t("Dùng mẫu này")}</button></div>
         </Dialog>
       )}
       {publishing && <PublishDialog page={page} empty={empty} onPublish={editor.publish} onClose={() => setPublishing(false)} onCopied={() => setGuide({ copied: true })} />}

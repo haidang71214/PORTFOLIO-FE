@@ -6,6 +6,7 @@ import { useGetArticlesQuery } from "@/store/queries/journalist";
 import ArticleSnippetCard from "../_components/ArticleSnippetCard";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
+import { useT } from "@/i18n";
 
 const DECKLED =
   "polygon(0% 2%, 5% 0%, 10% 3%, 15% 1%, 20% 4%, 25% 2%, 30% 5%, 35% 2%, 40% 4%, 45% 1%, 50% 3%, 55% 0%, 60% 4%, 65% 2%, 70% 5%, 75% 2%, 80% 4%, 85% 1%, 90% 3%, 95% 0%, 100% 2%, 100% 98%, 95% 100%, 90% 97%, 85% 99%, 80% 96%, 75% 98%, 70% 95%, 65% 98%, 60% 96%, 55% 100%, 50% 97%, 45% 99%, 40% 96%, 35% 98%, 30% 95%, 25% 98%, 20% 96%, 15% 99%, 10% 97%, 5% 100%, 0% 98%)";
@@ -42,6 +43,7 @@ const DEFAULT_SNIPPETS = [
 ];
 
 export default function ArticlesPage() {
+  const t = useT();
   const feat1Ref = useRef<HTMLElement>(null);
   const feat2Ref = useRef<HTMLElement>(null);
   const params = useParams();
@@ -85,8 +87,8 @@ export default function ArticlesPage() {
     id: art.id,
     title: art.title,
     publisher: art.publisher_name,
-    date: art.published_at ? new Date(art.published_at).toLocaleDateString("vi-VN") : "Bản thảo",
-    excerpt: art.summary || "Chi tiết bài viết xem trong link đính kèm.",
+    date: art.published_at ? new Date(art.published_at).toLocaleDateString("vi-VN") : t("Bản thảo"),
+    excerpt: art.summary || t("Chi tiết bài viết xem trong link đính kèm."),
     contentUrl: art.content_url,
     category: art.category || "General",
     image: art.thumbnail_url || "https://lh3.googleusercontent.com/aida-public/AB6AXuAxIAxo4RxuuJG9xZR6Q0c4ijBk7aS-zy_d3XmkaWq8JMnzZQJwfX_1qkl6GHhmrerLWzsPBsfty5mCB6QPKjPuu_5UHHvUn7w9_16v1NrJ5-oY2OWU6s9x9mNXSMb-W_-xNJQcZWDjMX3uKUtc-Vtp7UGqUqkt4Z4Tq0YsL2xjyeqoCB_v7vqC7D1jqNowinRxHw1D_dcFG6sfqDGPrInTOKsz4XuQ1043qQTGAgwFpgo0_VizXb4O7Pyf7s2NO5mR4gUKQQmLpg",
@@ -139,7 +141,7 @@ export default function ArticlesPage() {
       {/* ── FEATURED ARTICLES BENTO ── */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {!isDemo && !hasLiveArticles && (
-          <p className="lg:col-span-12 font-['Source_Serif_4'] text-[#45474c] italic">Chưa có bài báo nào.</p>
+          <p className="lg:col-span-12 font-['Source_Serif_4'] text-[#45474c] italic">{t("Chưa có bài báo nào.")}</p>
         )}
 
         {/* Featured 1 — Main/First Article */}
@@ -240,20 +242,11 @@ export default function ArticlesPage() {
                       Environment Beat
                     </span>
                   </div>
-                  <h3 className="font-['Playfair_Display'] text-[28px] md:text-[32px] font-bold text-[#030813] mb-4 leading-tight">
-                    Hành trình giải cứu những dòng sông đang 'chết'
-                  </h3>
-                  <p className="font-['Source_Serif_4'] text-[15px] text-[#45474c] mb-6 line-clamp-3 leading-relaxed">
-                    An in-depth investigative report for Báo Tuổi Trẻ detailing
-                    systemic efforts to revive dying river ecosystems across the
-                    Mekong Delta, uncovering illegal industrial runoff and the
-                    resilient communities fighting for their water sources.
-                  </p>
+                  <h3 className="font-['Playfair_Display'] text-[28px] md:text-[32px] font-bold text-[#030813] mb-4 leading-tight">{t("Hành trình giải cứu những dòng sông đang 'chết'")}</h3>
+                  <p className="font-['Source_Serif_4'] text-[15px] text-[#45474c] mb-6 line-clamp-3 leading-relaxed">{t("An in-depth investigative report for Báo Tuổi Trẻ detailing systemic efforts to revive dying river ecosystems across the Mekong Delta, uncovering illegal industrial runoff and the resilient communities fighting for their water sources.")}</p>
                   <div className="flex items-center justify-between flex-wrap gap-4">
                     <div className="flex flex-col">
-                      <span className="font-['Bricolage_Grotesque'] text-[#030813] text-sm font-semibold">
-                        Báo Tuổi Trẻ
-                      </span>
+                      <span className="font-['Bricolage_Grotesque'] text-[#030813] text-sm font-semibold">{t("Báo Tuổi Trẻ")}</span>
                       <span className="font-['Source_Serif_4'] text-xs text-[#45474c] italic">
                         October 14, 2023
                       </span>
@@ -366,9 +359,7 @@ export default function ArticlesPage() {
                     Tech &amp; Media
                   </span>
                 </div>
-                <h3 className="font-['Playfair_Display'] text-[24px] font-bold text-[#030813] leading-tight">
-                  Chuyển đổi số trong báo chí truyền thông
-                </h3>
+                <h3 className="font-['Playfair_Display'] text-[24px] font-bold text-[#030813] leading-tight">{t("Chuyển đổi số trong báo chí truyền thông")}</h3>
               </div>
 
               <div className="bg-white p-1.5 shadow-[2px_2px_0_0_rgba(0,0,0,0.15)] rotate-3 mb-5">

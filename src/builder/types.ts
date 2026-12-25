@@ -29,6 +29,8 @@ export interface PageTheme {
   radius?: string;
   density?: string;
   profession?: string;
+  /** Ngôn ngữ của trang, người xem luôn thấy trang bằng ngôn ngữ này */
+  lang?: string;
 }
 
 export interface PageDoc {

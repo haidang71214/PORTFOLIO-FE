@@ -13,6 +13,7 @@ import { uid } from "../utils";
 import { useImageUpload } from "./Fields";
 import { Dialog } from "./PublishDialog";
 import { errorMessage } from "@/utils/errorMessage";
+import { useT } from "@/i18n";
 
 type Tool = "select" | "text" | "rect" | "ellipse" | "line" | "path";
 const TOOLS = [["select", "Chọn", MousePointer2], ["path", "Vẽ tay", PenLine], ["text", "Chữ", Type], ["rect", "Hình chữ nhật", Square], ["ellipse", "Hình tròn", Circle], ["line", "Đường thẳng", Minus]] as const;
@@ -42,20 +43,22 @@ export function strokeToShape(points: Point[], look: Partial<Shape>): Shape | nu
 }
 
 function ColorField({ label, value, theme, onChange }: { label: string; value: string; theme: PageTheme; onChange: (value: string) => void }) {
+  const t = useT();
   const now = { ...DEFAULT_THEME, ...theme };
   const swatch: Record<string, string> = { "theme-text": now.text, "theme-accent": now.accent, "theme-bg": now.bg };
   return (
     <div className="ed-field" role="group" aria-label={label}>
       <span className="ed-label">{label}</span>
       <div className="ed-swatches">
-        {THEME_COLORS.map(([id, name]) => <button key={id} type="button" title={name} aria-label={name} aria-pressed={value === id} className={id === "none" ? "is-none" : ""} style={{ background: swatch[id] }} onClick={() => onChange(id)} />)}
-        <input type="color" aria-label={`${label}, màu tự chọn`} value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#d9331a"} onChange={(event) => onChange(event.target.value)} />
+        {THEME_COLORS.map(([id, name]) => <button key={id} type="button" title={t(name)} aria-label={t(name)} aria-pressed={value === id} className={id === "none" ? "is-none" : ""} style={{ background: swatch[id] }} onClick={() => onChange(id)} />)}
+        <input type="color" aria-label={t("{}, màu tự chọn", label)} value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#d9331a"} onChange={(event) => onChange(event.target.value)} />
       </div>
     </div>
   );
 }
 
 export function Designer({ component, theme, onClose, onSaved }: { component: CustomComponent | null; theme: PageTheme; onClose: () => void; onSaved: (made: CustomComponent) => void }) {
+  const t = useT();
   const [name, setName] = useState(component?.name ?? "");
   const [steps, setSteps] = useState<{ past: Design[]; now: Design; future: Design[] }>({ past: [], now: component?.design ?? { w: 800, h: 500, bg: "none", items: [] }, future: [] });
   const [tool, setTool] = useState<Tool>(component ? "select" : "path");
@@ -82,7 +85,7 @@ export function Designer({ component, theme, onClose, onSaved }: { component: Cu
   const setItems = (items: Shape[], tag?: string) => commit({ ...design, items }, tag);
   const patch = (change: Partial<Shape>, tag?: string) => setItems(design.items.map((item) => item.id === picked ? { ...item, ...change } : item), tag && `${picked}-${tag}`);
   const add = (shape: Shape) => {
-    if (design.items.length >= MAX_ITEMS) return void toast.error(`Một bản vẽ có tối đa ${MAX_ITEMS} hình`);
+    if (design.items.length >= MAX_ITEMS) return void toast.error(t("Một bản vẽ có tối đa {} hình", MAX_ITEMS));
     setItems([...design.items, shape]);
     setPicked(shape.id);
   };
@@ -139,7 +142,7 @@ export function Designer({ component, theme, onClose, onSaved }: { component: Cu
     if (tool === "select") return setPicked("");
     event.preventDefault();
     if (tool === "text") {
-      add({ id: uid(), kind: "text", x: from[0], y: from[1], w: 280, h: 60, text: "Chữ của bạn", fontSize: 44, bold: true, align: "start", fill: look.stroke === "none" ? "theme-text" : look.stroke });
+      add({ id: uid(), kind: "text", x: from[0], y: from[1], w: 280, h: 60, text: t("Chữ của bạn"), fontSize: 44, bold: true, align: "start", fill: look.stroke === "none" ? "theme-text" : look.stroke });
       setTool("select");
       return;
     }
@@ -215,11 +218,11 @@ export function Designer({ component, theme, onClose, onSaved }: { component: Cu
   };
 
   const save = async () => {
-    if (!design.items.length) return void toast.error("Bản vẽ đang trống. Vẽ một nét rồi lưu nhé.");
-    const body = { name: name.trim() || "Hình của tôi", design };
+    if (!design.items.length) return void toast.error(t("Bản vẽ đang trống. Vẽ một nét rồi lưu nhé."));
+    const body = { name: name.trim() || t("Hình của tôi"), design };
     try {
       const made = component ? await update({ id: component.id, ...body }).unwrap() : await create(body).unwrap();
-      toast.success("Đã lưu bản vẽ");
+      toast.success(t("Đã lưu bản vẽ"));
       onSaved(made);
     } catch (error) {
       toast.error(errorMessage(error));
@@ -234,18 +237,18 @@ export function Designer({ component, theme, onClose, onSaved }: { component: Cu
   );
 
   return (
-    <Dialog title={component ? "Sửa bản vẽ" : "Vẽ component"} onClose={close} className="ed-dialog-full">
+    <Dialog title={component ? t("Sửa bản vẽ") : t("Vẽ component")} onClose={close} className="ed-dialog-full">
       <div className="ed-draw">
-        <div className="ed-draw-tools" role="toolbar" aria-label="Dụng cụ vẽ">
-          {TOOLS.map(([id, label, Icon]) => <button key={id} type="button" className="ed-icon" title={label} aria-label={label} aria-pressed={tool === id} onClick={() => setTool(id)}><Icon size={19} /></button>)}
-          <button type="button" className="ed-icon" title="Ảnh" aria-label="Thêm ảnh" disabled={uploading} onClick={() => file.current?.click()}>{uploading ? <Loader2 size={19} className="ed-spin" /> : <ImagePlus size={19} />}</button>
+        <div className="ed-draw-tools" role="toolbar" aria-label={t("Dụng cụ vẽ")}>
+          {TOOLS.map(([id, label, Icon]) => <button key={id} type="button" className="ed-icon" title={t(label)} aria-label={t(label)} aria-pressed={tool === id} onClick={() => setTool(id)}><Icon size={19} /></button>)}
+          <button type="button" className="ed-icon" title={t("Ảnh")} aria-label={t("Thêm ảnh")} disabled={uploading} onClick={() => file.current?.click()}>{uploading ? <Loader2 size={19} className="ed-spin" /> : <ImagePlus size={19} />}</button>
           <input ref={file} type="file" hidden accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(event) => { const chosen = event.target.files?.[0]; event.target.value = ""; if (chosen) placeImage(chosen); }} />
-          <button type="button" className="ed-icon" aria-label="Hoàn tác nét vẽ" title="Hoàn tác" disabled={!steps.past.length} onClick={undo}><Undo2 size={19} /></button>
-          <button type="button" className="ed-icon" aria-label="Làm lại nét vẽ" title="Làm lại" disabled={!steps.future.length} onClick={redo}><Redo2 size={19} /></button>
+          <button type="button" className="ed-icon" aria-label={t("Hoàn tác nét vẽ")} title={t("Hoàn tác")} disabled={!steps.past.length} onClick={undo}><Undo2 size={19} /></button>
+          <button type="button" className="ed-icon" aria-label={t("Làm lại nét vẽ")} title={t("Làm lại")} disabled={!steps.future.length} onClick={redo}><Redo2 size={19} /></button>
         </div>
         <div className="ed-draw-stage">
           <PageFrame theme={theme} data={SAMPLE_DATA} blocks={[]} mode="edit" className="ed-draw-page">
-            <svg ref={svg} viewBox={`0 0 ${design.w} ${design.h}`} style={{ aspectRatio: `${design.w} / ${design.h}`, maxWidth: `calc((100dvh - 260px) * ${design.w / design.h})` }} className={`ed-draw-svg is-${tool}`} role="application" aria-label="Mặt giấy vẽ" onPointerDown={startDraw}>
+            <svg ref={svg} viewBox={`0 0 ${design.w} ${design.h}`} style={{ aspectRatio: `${design.w} / ${design.h}`, maxWidth: `calc((100dvh - 260px) * ${design.w / design.h})` }} className={`ed-draw-svg is-${tool}`} role="application" aria-label={t("Mặt giấy vẽ")} onPointerDown={startDraw}>
               <rect width={design.w} height={design.h} fill={paint(design.bg, "none")} />
               {items.map((item) => (
                 <g key={item.id} onPointerDown={(event) => startMove(event, item)}>
@@ -265,40 +268,40 @@ export function Designer({ component, theme, onClose, onSaved }: { component: Cu
           </PageFrame>
         </div>
         <div className="ed-draw-side">
-          <label className="ed-field"><span className="ed-label">Tên</span><input className="ed-input" value={name} maxLength={80} placeholder="Hình của tôi" onChange={(event) => setName(event.target.value)} /></label>
+          <label className="ed-field"><span className="ed-label">{t("Tên")}</span><input className="ed-input" value={name} maxLength={80} placeholder={t("Hình của tôi")} onChange={(event) => setName(event.target.value)} /></label>
           {current ? <>
             {current.kind === "text" && <>
-              <label className="ed-field"><span className="ed-label">Chữ</span><textarea className="ed-input" rows={2} value={current.text ?? ""} onChange={(event) => patch({ text: event.target.value }, "text")} /></label>
-              {number("Cỡ chữ", current.fontSize ?? 32, (fontSize) => patch({ fontSize, h: Math.round(fontSize * 1.3 * (current.text ?? "").split("\n").length) }, "size"), 8, 400)}
-              <label className="ed-check"><input type="checkbox" checked={!!current.bold} onChange={(event) => patch({ bold: event.target.checked })} />Chữ đậm</label>
+              <label className="ed-field"><span className="ed-label">{t("Chữ")}</span><textarea className="ed-input" rows={2} value={current.text ?? ""} onChange={(event) => patch({ text: event.target.value }, "text")} /></label>
+              {number(t("Cỡ chữ"), current.fontSize ?? 32, (fontSize) => patch({ fontSize, h: Math.round(fontSize * 1.3 * (current.text ?? "").split("\n").length) }, "size"), 8, 400)}
+              <label className="ed-check"><input type="checkbox" checked={!!current.bold} onChange={(event) => patch({ bold: event.target.checked })} />{t("Chữ đậm")}</label>
             </>}
-            {(current.kind === "rect" || current.kind === "ellipse" || current.kind === "text" || current.kind === "path") && <ColorField label={current.kind === "text" ? "Màu chữ" : "Màu tô"} theme={theme} value={current.fill ?? "none"} onChange={(fill) => { patch({ fill }, "fill"); if (current.kind !== "text" && current.kind !== "path") setLook({ ...look, fill }); }} />}
+            {(current.kind === "rect" || current.kind === "ellipse" || current.kind === "text" || current.kind === "path") && <ColorField label={current.kind === "text" ? t("Màu chữ") : t("Màu tô")} theme={theme} value={current.fill ?? "none"} onChange={(fill) => { patch({ fill }, "fill"); if (current.kind !== "text" && current.kind !== "path") setLook({ ...look, fill }); }} />}
             {current.kind !== "text" && current.kind !== "image" && <>
-              <ColorField label="Màu nét" theme={theme} value={current.stroke ?? "none"} onChange={(stroke) => patch({ stroke, strokeWidth: current.strokeWidth || 4 }, "stroke")} />
-              {number("Độ dày nét", current.strokeWidth ?? 0, (strokeWidth) => patch({ strokeWidth }, "width"), 0, 80)}
+              <ColorField label={t("Màu nét")} theme={theme} value={current.stroke ?? "none"} onChange={(stroke) => patch({ stroke, strokeWidth: current.strokeWidth || 4 }, "stroke")} />
+              {number(t("Độ dày nét"), current.strokeWidth ?? 0, (strokeWidth) => patch({ strokeWidth }, "width"), 0, 80)}
             </>}
-            {current.kind === "rect" && number("Bo góc", current.radius ?? 0, (radius) => patch({ radius }, "radius"), 0, 400)}
-            {current.kind !== "line" && number("Xoay (độ)", current.rotate ?? 0, (rotate) => patch({ rotate }, "rotate"), -360, 360)}
+            {current.kind === "rect" && number(t("Bo góc"), current.radius ?? 0, (radius) => patch({ radius }, "radius"), 0, 400)}
+            {current.kind !== "line" && number(t("Xoay (độ)"), current.rotate ?? 0, (rotate) => patch({ rotate }, "rotate"), -360, 360)}
             <div className="ed-row">
-              <button type="button" className="ed-icon" aria-label="Đưa lên trên" title="Đưa lên trên" onClick={() => reorder(1)}><ArrowUp size={16} /></button>
-              <button type="button" className="ed-icon" aria-label="Đưa xuống dưới" title="Đưa xuống dưới" onClick={() => reorder(-1)}><ArrowDown size={16} /></button>
-              <button type="button" className="ed-icon" aria-label="Nhân đôi hình" title="Nhân đôi" onClick={() => add({ ...current, id: uid(), x: current.x + 20, y: current.y + 20 })}><Copy size={16} /></button>
-              <button type="button" className="ed-icon" aria-label="Xoá hình" title="Xoá" onClick={drop}><Trash2 size={16} /></button>
+              <button type="button" className="ed-icon" aria-label={t("Đưa lên trên")} title={t("Đưa lên trên")} onClick={() => reorder(1)}><ArrowUp size={16} /></button>
+              <button type="button" className="ed-icon" aria-label={t("Đưa xuống dưới")} title={t("Đưa xuống dưới")} onClick={() => reorder(-1)}><ArrowDown size={16} /></button>
+              <button type="button" className="ed-icon" aria-label={t("Nhân đôi hình")} title={t("Nhân đôi")} onClick={() => add({ ...current, id: uid(), x: current.x + 20, y: current.y + 20 })}><Copy size={16} /></button>
+              <button type="button" className="ed-icon" aria-label={t("Xoá hình")} title={t("Xoá")} onClick={drop}><Trash2 size={16} /></button>
             </div>
           </> : <>
-            <ColorField label="Màu nét vẽ" theme={theme} value={look.stroke} onChange={(stroke) => setLook({ ...look, stroke })} />
-            {number("Độ dày nét", look.strokeWidth, (strokeWidth) => setLook({ ...look, strokeWidth }), 1, 80)}
-            <ColorField label="Nền bản vẽ" theme={theme} value={design.bg ?? "none"} onChange={(bg) => commit({ ...design, bg }, "bg")} />
-            <label className="ed-field"><span className="ed-label">Khổ giấy</span>
+            <ColorField label={t("Màu nét vẽ")} theme={theme} value={look.stroke} onChange={(stroke) => setLook({ ...look, stroke })} />
+            {number(t("Độ dày nét"), look.strokeWidth, (strokeWidth) => setLook({ ...look, strokeWidth }), 1, 80)}
+            <ColorField label={t("Nền bản vẽ")} theme={theme} value={design.bg ?? "none"} onChange={(bg) => commit({ ...design, bg }, "bg")} />
+            <label className="ed-field"><span className="ed-label">{t("Khổ giấy")}</span>
               <select className="ed-input" value={`${design.w}x${design.h}`} onChange={(event) => { const [w, h] = event.target.value.split("x").map(Number); commit({ ...design, w, h }); }}>
                 {!SIZES.some(([id]) => id === `${design.w}x${design.h}`) && <option value={`${design.w}x${design.h}`}>{design.w} x {design.h}</option>}
-                {SIZES.map(([id, label]) => <option key={id} value={id}>{label} ({id.replace("x", " x ")})</option>)}
+                {SIZES.map(([id, label]) => <option key={id} value={id}>{t(label)} ({id.replace("x", " x ")})</option>)}
               </select></label>
-            <p className="ed-hint">Màu chữ, màu nhấn và màu nền đi theo trang. Đổi giao diện trang thì bản vẽ đổi theo.</p>
+            <p className="ed-hint">{t("Màu chữ, màu nhấn và màu nền đi theo trang. Đổi giao diện trang thì bản vẽ đổi theo.")}</p>
           </>}
           <div className="ed-draw-end">
-            {leaving && <div className="ed-ask"><p>Bản vẽ chưa lưu.</p><button type="button" className="ed-btn ed-danger" onClick={onClose}>Bỏ bản vẽ</button><button type="button" className="ed-btn" onClick={() => setLeaving(false)}>Vẽ tiếp</button></div>}
-            <button type="button" className="ed-btn ed-main" disabled={busy} onClick={save}>{busy && <Loader2 size={16} className="ed-spin" />}Lưu bản vẽ</button>
+            {leaving && <div className="ed-ask"><p>{t("Bản vẽ chưa lưu.")}</p><button type="button" className="ed-btn ed-danger" onClick={onClose}>{t("Bỏ bản vẽ")}</button><button type="button" className="ed-btn" onClick={() => setLeaving(false)}>{t("Vẽ tiếp")}</button></div>}
+            <button type="button" className="ed-btn ed-main" disabled={busy} onClick={save}>{busy && <Loader2 size={16} className="ed-spin" />}{t("Lưu bản vẽ")}</button>
           </div>
         </div>
       </div>

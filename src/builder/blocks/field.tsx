@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { isImageSrc, list, monthYear, str, strings } from "../utils";
 import { Empty, Go, Marquee, Paragraphs, Pic, Section, splitList, useMotion, useRender, useSeen, type BlockView } from "./base";
+import { useT } from "@/i18n/page";
 
 export const TechStack: BlockView = ({ p, v }) => {
   const groups = list(p);
@@ -68,9 +69,10 @@ export const Code: BlockView = ({ p, v }) => {
 
 // ── Bài báo ───────────────────────────────────────────────────────────
 export const Articles: BlockView = ({ p, v }) => {
+  const t = useT();
   const { data: { articles } } = useRender();
   const title = str(p, "title");
-  if (!articles.length) return <Empty title={title} what="bài báo" />;
+  if (!articles.length) return <Empty title={title} what={t("bài báo")} />;
   type Article = (typeof articles)[number];
   const meta = (item: Article) => <p className="pf-muted">{[item.publisher_name, monthYear(item.published_at)].filter(Boolean).join(", ")}</p>;
   const words = (item: Article, summary = true) => <div><h3 className="pf-h3"><Go href={item.content_url}>{item.title}</Go></h3>{summary && item.summary && <p>{item.summary}</p>}{meta(item)}</div>;
@@ -86,12 +88,13 @@ export const Articles: BlockView = ({ p, v }) => {
 
 // ── Thành tựu bằng số liệu ────────────────────────────────────────────
 export const Metrics: BlockView = ({ p, v }) => {
+  const t = useT();
   const { data: { achievements } } = useRender();
   const title = str(p, "title");
   const ref = useRef<HTMLUListElement>(null);
   const seen = useSeen(ref);
   const moving = useMotion();
-  if (!achievements.length) return <Empty title={title} what="thành tựu" />;
+  if (!achievements.length) return <Empty title={title} what={t("thành tựu")} />;
   const value = (item: (typeof achievements)[number]) => [item.metric_value, item.metric_unit].filter(Boolean).join(item.metric_unit === "%" ? "" : " ");
   const amount = (item: (typeof achievements)[number]) => Math.abs(Number(String(item.metric_value ?? "").replace(",", "."))) || 0;
   // Biểu đồ chỉ vẽ các số cùng đơn vị, số khác đơn vị thì ghi riêng bên dưới
@@ -102,16 +105,17 @@ export const Metrics: BlockView = ({ p, v }) => {
   const most = Math.max(...charted.map(amount)) || 1;
   const share = (item: (typeof achievements)[number]) => amount(item) / most;
   const rest = others.length > 0 && <ul className="pf-stats pf-gap-top">{others.map((item) => <li key={item.id}><strong>{value(item)}</strong><span>{item.title}</span></li>)}</ul>;
-  if (v === "table") return <Section title={title}><div className="pf-scroll"><table className="pf-table"><thead><tr><th>Kết quả</th><th>Số liệu</th><th>Nơi làm</th><th>Thời gian</th></tr></thead><tbody>{achievements.map((item) => <tr key={item.id}><td><strong>{item.title}</strong></td><td>{value(item)}</td><td>{item.organization}</td><td>{monthYear(item.achieved_at)}</td></tr>)}</tbody></table></div></Section>;
+  if (v === "table") return <Section title={title}><div className="pf-scroll"><table className="pf-table"><thead><tr><th>{t("Kết quả")}</th><th>{t("Số liệu")}</th><th>{t("Nơi làm")}</th><th>{t("Thời gian")}</th></tr></thead><tbody>{achievements.map((item) => <tr key={item.id}><td><strong>{item.title}</strong></td><td>{value(item)}</td><td>{item.organization}</td><td>{monthYear(item.achieved_at)}</td></tr>)}</tbody></table></div></Section>;
   if (v === "bars") return <Section title={title}><ul className="pf-hbars">{charted.map((item) => <li key={item.id}><span>{item.title}</span><span className="pf-bar"><i style={{ transform: `scaleX(${share(item)})` }} /></span><strong>{value(item)}</strong></li>)}</ul>{rest}</Section>;
   if (v === "grow") return <Section title={title}><ul ref={ref} className="pf-vbars">{charted.slice(0, 8).map((item, index) => <li key={item.id}><strong>{value(item)}</strong><span className="pf-vbar"><i style={{ transform: `scaleY(${!moving || seen ? Math.max(0.03, share(item)) : 0})`, transitionDelay: `${index * 70}ms` }} /></span><span>{item.title}</span></li>)}</ul>{rest}</Section>;
   return <Section title={title}><ul className="pf-grid">{achievements.map((item) => <li key={item.id} className="pf-card pf-metric"><strong>{value(item)}</strong><h3 className="pf-h3">{item.title}</h3>{item.description && <p>{item.description}</p>}<p className="pf-muted">{[item.organization, monthYear(item.achieved_at)].filter(Boolean).join(", ")}</p></li>)}</ul></Section>;
 };
 
 export const Research: BlockView = ({ p, v }) => {
+  const t = useT();
   const { data: { research } } = useRender();
   const title = str(p, "title");
-  if (!research.length) return <Empty title={title} what="nghiên cứu" />;
+  if (!research.length) return <Empty title={title} what={t("nghiên cứu")} />;
   const meta = (item: (typeof research)[number]) => <p className="pf-muted">{[item.organization, monthYear(item.published_at)].filter(Boolean).join(", ")}</p>;
   if (v === "cards") return <Section title={title}><ul className="pf-grid">{research.map((item) => <li key={item.id} className="pf-card"><h3 className="pf-h3"><Go href={item.file_url}>{item.title}</Go></h3>{meta(item)}</li>)}</ul></Section>;
   if (v === "abstract") return <Section title={title}><ul className="pf-rows">{research.map((item) => <li key={item.id}><div><h3 className="pf-h3"><Go href={item.file_url}>{item.title}</Go></h3>{meta(item)}</div><p>{item.summary}</p></li>)}</ul></Section>;
@@ -119,11 +123,12 @@ export const Research: BlockView = ({ p, v }) => {
 };
 
 export const Moodboard: BlockView = ({ p, v }) => {
+  const t = useT();
   const { mode } = useRender();
   const title = str(p, "title");
   const chosen = strings(p, "images").filter(isImageSrc);
   const images = chosen.length || mode === "public" ? chosen : ["", "", ""];
   const colors = strings(p, "colors").map((color) => color.trim()).filter((color) => /^#[0-9a-f]{6}$/i.test(color));
-  if (v === "swatches") return <Section title={title}><ul className="pf-swatches">{colors.map((color, index) => <li key={index}><i style={{ background: color }} /><span>{color}</span></li>)}</ul>{images.length > 0 && <div className="pf-photos pf-gap-top">{images.map((image, index) => <Pic key={index} src={image} alt={`Ảnh ${index + 1}`} className="pf-r11" />)}</div>}</Section>;
-  return <Section title={title}><div className="pf-collage">{images.map((image, index) => <Pic key={`i${index}`} src={image} alt={`Ảnh ${index + 1}`} />)}{colors.map((color, index) => <i key={`c${index}`} style={{ background: color }} />)}</div></Section>;
+  if (v === "swatches") return <Section title={title}><ul className="pf-swatches">{colors.map((color, index) => <li key={index}><i style={{ background: color }} /><span>{color}</span></li>)}</ul>{images.length > 0 && <div className="pf-photos pf-gap-top">{images.map((image, index) => <Pic key={index} src={image} alt={t("Ảnh {}", index + 1)} className="pf-r11" />)}</div>}</Section>;
+  return <Section title={title}><div className="pf-collage">{images.map((image, index) => <Pic key={`i${index}`} src={image} alt={t("Ảnh {}", index + 1)} />)}{colors.map((color, index) => <i key={`c${index}`} style={{ background: color }} />)}</div></Section>;
 };

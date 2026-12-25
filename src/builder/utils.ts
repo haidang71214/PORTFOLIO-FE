@@ -1,3 +1,4 @@
+import type { Translate } from "@/i18n/core";
 import type { BlockProps, Item } from "./types";
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -40,8 +41,8 @@ export const monthYear = (date?: string | null) => {
   return Number.isNaN(value.getTime()) ? "" : `${value.getUTCMonth() + 1}/${value.getUTCFullYear()}`;
 };
 
-export const period = (start?: string | null, end?: string | null) =>
-  `${monthYear(start)} đến ${end ? monthYear(end) : "nay"}`;
+export const period = (t: Translate, start?: string | null, end?: string | null) =>
+  end ? t("{} đến {}", monthYear(start), monthYear(end)) : t("{} đến nay", monthYear(start));
 
 export const initials = (name: string) =>
   name
@@ -58,8 +59,3 @@ export function embedUrl(value: string): string | null {
   const vimeo = value.match(/vimeo\.com\/(?:video\/)?(\d+)/);
   return vimeo ? `https://player.vimeo.com/video/${vimeo[1]}` : null;
 }
-
-export const formatVnd = (value: number | string) => {
-  const amount = Number(value) || 0;
-  return amount > 0 ? `${amount.toLocaleString("vi-VN")} ₫` : "Miễn phí";
-};

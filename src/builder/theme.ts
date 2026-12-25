@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { PageTheme } from "./types";
+import { isLocale, type Locale } from "@/i18n/core";
 
 export interface Palette {
   id: string;
@@ -53,7 +54,7 @@ export const DENSITIES = [
   { id: "thoang", name: "Thoáng", value: "1.4" },
 ] as const;
 
-export const DEFAULT_THEME: Required<Omit<PageTheme, "profession">> = {
+export const DEFAULT_THEME: Required<Omit<PageTheme, "profession" | "lang">> = {
   style: "phong-tranh",
   bg: PALETTES[0].bg,
   text: PALETTES[0].text,
@@ -95,6 +96,9 @@ function readable(accent: string, bg: string, text: string): string {
   return text;
 }
 
+/** Font của trang không có chữ Hán, nên trang tiếng Trung mượn font có sẵn trong máy */
+const FALLBACK = `"PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif`;
+
 /** Biến CSS mà mọi khối dùng, tính từ ba màu người dùng chọn */
 export function themeVars(theme: PageTheme): CSSProperties {
   const bg = color(theme.bg, DEFAULT_THEME.bg);
@@ -112,11 +116,14 @@ export function themeVars(theme: PageTheme): CSSProperties {
     "--pf-on-text": onColor(text),
     "--pf-dark": luminance(bg) < luminance(text) ? bg : text,
     "--pf-light": luminance(bg) < luminance(text) ? text : bg,
-    "--pf-heading": `var(${font.heading}), system-ui, sans-serif`,
-    "--pf-body": `var(${font.body}), system-ui, sans-serif`,
+    "--pf-heading": `var(${font.heading}), ${FALLBACK}`,
+    "--pf-body": `var(${font.body}), ${FALLBACK}`,
     "--pf-weight": font.weight,
     "--pf-radius": radius.value,
     "--pf-space": density.value,
     colorScheme: luminance(bg) < 0.2 ? "dark" : "light",
   } as CSSProperties;
 }
+
+/** Trang làm trước khi có nhiều ngôn ngữ đều là tiếng Việt */
+export const pageLang = (theme: PageTheme): Locale => isLocale(theme.lang) ? theme.lang : "vi";

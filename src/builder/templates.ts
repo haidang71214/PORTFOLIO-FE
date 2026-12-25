@@ -5,11 +5,14 @@ import { SAMPLE_DATA } from "./sample";
 import { ART_STYLES } from "./styles";
 import type { BlockProps, PageDoc, PortfolioData } from "./types";
 import { uid } from "./utils";
+import { translateAll, type Locale, type Translate } from "@/i18n/core";
 
 export interface PageTemplate {
   id: string;
   name: string;
   hint: string;
+  /** Mẫu thứ hai của một nghề: tên ghép từ nghề và phong cách nên phải dịch từng phần */
+  look?: { job: string; style: string };
   profession?: string;
   price: number;
   doc: PageDoc;
@@ -145,7 +148,7 @@ const second: Omit<PageTemplate, "demo">[] = PROFESSIONS.flatMap((item) => {
   const middle = [...item.more, ...item.page].filter(([type], index, all) =>
     !["hero", "menu", "footer", "contact", "divider"].includes(type) && all.findIndex(([other]) => other === type) === index).slice(0, 5);
   const blocks = [newBlock("menu", "bar"), newBlock("hero", hero, image ? { image: art(image) } : {}), ...middle.map(([type, variant, props]) => newBlock(type, variant, props)), newBlock("contact", "split"), newBlock("footer", "columns")];
-  return [{ id: `${item.id}-${style.id}`, name: `${item.name} 2`, hint: `Phong cách ${style.name.toLowerCase()}`, profession: item.id, price: 0, doc: { version: 1 as const, mode: "guided" as const, theme: { ...style.theme, profession: item.id }, blocks }, data: sampleFor(item.name, item.id) }];
+  return [{ id: `${item.id}-${style.id}`, name: `${item.name} 2`, hint: `Phong cách ${style.name.toLowerCase()}`, look: { job: item.name, style: style.name }, profession: item.id, price: 0, doc: { version: 1 as const, mode: "guided" as const, theme: { ...style.theme, profession: item.id }, blocks }, data: sampleFor(item.name, item.id) }];
 });
 
 /** Mẫu miễn phí đi kèm app */
@@ -154,6 +157,17 @@ export const styleOf = (item: PageTemplate) => lookName(item.doc.theme);
 
 /** Mỗi lần dùng mẫu phải có id khối mới, nếu không hai trang sẽ trùng id */
 export const docFrom = (item: PageTemplate): PageDoc => structuredClone({ ...item.doc, blocks: item.doc.blocks.map((block) => ({ ...block, id: uid() })) });
+
+/** Mẫu có sẵn viết bằng tiếng Việt, đổi sang ngôn ngữ người dùng đang chọn. Câu admin tự viết không có bản dịch thì giữ nguyên */
+/** Tên và mô tả của mẫu theo ngôn ngữ của web */
+export const templateWords = (item: PageTemplate, t: Translate) => item.look
+  ? { name: `${t(item.look.job)} 2`, hint: t("Phong cách {}", t(item.look.style).toLowerCase()) }
+  : { name: t(item.name), hint: t(item.hint) };
+
+export function localTemplate(item: PageTemplate, lang: Locale, translate: Translate): PageTemplate {
+  const local = (doc: PageDoc): PageDoc => ({ ...doc, theme: { ...doc.theme, lang }, blocks: translateAll(doc.blocks, translate) });
+  return { ...item, ...templateWords(item, translate), doc: local(item.doc), demo: local(item.demo), data: translateAll(item.data, translate) };
+}
 
 /** Mẫu admin tạo trên server. Theme kiểu cũ không có khối nào nên không mở được trong trình ghép */
 export function fromServer(item: ThemeTemplate): PageTemplate | null {

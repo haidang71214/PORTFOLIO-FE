@@ -1,3 +1,5 @@
+import { getLocale } from "@/i18n";
+import { localeTag } from "@/i18n/core";
 import { BASE_URL } from "@/constants";
 import webStorageClient from "@/utils/webStorageClient";
 import {
@@ -23,6 +25,8 @@ const fetchQuery = fetchBaseQuery({
     if (token && !authEndpoints.includes(endpoint as string)) {
       headers.set("Authorization", `Bearer ${token}`);
     }
+    // Email từ server theo ngôn ngữ người dùng đang chọn
+    headers.set("Accept-Language", localeTag(getLocale()));
     return headers;
   },
 });

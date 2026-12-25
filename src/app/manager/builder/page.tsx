@@ -13,11 +13,13 @@ import { useGetMeQuery } from "@/store/queries/auth";
 import { useGetAllTemplatesQuery } from "@/store/queries/templates";
 import { useGetMyPageDataQuery, useGetMyPageQuery } from "@/store/queries/builder";
 import { errorMessage } from "@/utils/errorMessage";
+import { useT } from "@/i18n";
 
 const Editor = dynamic(() => import("@/builder/editor/Editor").then((module) => module.Editor), { ssr: false, loading: () => <Waiting /> });
 
 function Waiting() {
-  return <div className="ed-wait" role="status"><Loader2 className="animate-spin" size={22} /><p>Đang mở trình ghép</p></div>;
+  const t = useT();
+  return <div className="ed-wait" role="status"><Loader2 className="animate-spin" size={22} /><p>{t("Đang mở trình ghép")}</p></div>;
 }
 
 export default function BuilderPage() {
@@ -25,6 +27,7 @@ export default function BuilderPage() {
 }
 
 function Builder() {
+  const t = useT();
   const wanted = useSearchParams().get("mau");
   const me = useGetMeQuery();
   const { openLogin, openRegister } = useAuthModal();
@@ -48,11 +51,11 @@ function Builder() {
   if (page.data && data.data && !store.isLoading) return <Editor page={page.data} data={data.data} template={template} onTemplateDone={templateDone} onDataChange={refetch} />;
   if (store.isLoading || me.isLoading || page.isLoading || data.isLoading) return <Waiting />;
   if (!signedIn) return (
-    <div className="ed-wait"><h1>Tạo tài khoản để ghép portfolio</h1><p>Miễn phí. Trang của bạn được lưu theo tài khoản, mở máy nào cũng sửa tiếp được.</p>
-      <div className="ed-row"><button type="button" className="ed-btn ed-main" onClick={openRegister}>Tạo tài khoản</button><button type="button" className="ed-btn" onClick={openLogin}>Đăng nhập</button></div><Link href="/">Về trang chủ</Link></div>
+    <div className="ed-wait"><h1>{t("Tạo tài khoản để ghép portfolio")}</h1><p>{t("Miễn phí. Trang của bạn được lưu theo tài khoản, mở máy nào cũng sửa tiếp được.")}</p>
+      <div className="ed-row"><button type="button" className="ed-btn ed-main" onClick={openRegister}>{t("Tạo tài khoản")}</button><button type="button" className="ed-btn" onClick={openLogin}>{t("Đăng nhập")}</button></div><Link href="/">{t("Về trang chủ")}</Link></div>
   );
   return (
-    <div className="ed-wait"><h1>Chưa mở được trang của bạn</h1><p>{errorMessage(page.error ?? data.error, "Không kết nối được với server")}</p>
-      <button type="button" className="ed-btn ed-main" onClick={() => { page.refetch(); data.refetch(); }}>Thử lại</button></div>
+    <div className="ed-wait"><h1>{t("Chưa mở được trang của bạn")}</h1><p>{errorMessage(page.error ?? data.error, t("Không kết nối được với server"))}</p>
+      <button type="button" className="ed-btn ed-main" onClick={() => { page.refetch(); data.refetch(); }}>{t("Thử lại")}</button></div>
   );
 }

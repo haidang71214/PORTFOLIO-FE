@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { list, str, strings } from "../utils";
 import { Action, Paragraphs, Portrait, Section, Pic, useMotion, usePointer, useRender, useSeen, type BlockView } from "./base";
+import { useT } from "@/i18n/page";
 
 // ── Ảnh bìa ───────────────────────────────────────────────────────────
 function Roles({ roles }: { roles: string[] }) {
@@ -30,6 +31,7 @@ function Tilt({ children }: { children: React.ReactNode }) {
 }
 
 export const Hero: BlockView = ({ p, v }) => {
+  const t = useT();
   const { data: { owner } } = useRender();
   const title = str(p, "title") || owner.username;
   const role = str(p, "role") || owner.title || "";
@@ -50,7 +52,7 @@ export const Hero: BlockView = ({ p, v }) => {
           ? <><span className="pf-sr">{title}</span>{lines.map((line, index) => <span key={index} className="pf-rise" aria-hidden="true"><span style={{ animationDelay: `${index * 90}ms` }}>{line}</span></span>)}</>
           : title}
       </h1>
-      {v === "roles" ? <p className="pf-role"><Roles roles={roles.length ? roles : [role || "Nghề của bạn"]} /></p> : role && <p className="pf-role">{role}</p>}
+      {v === "roles" ? <p className="pf-role"><Roles roles={roles.length ? roles : [role || t("Nghề của bạn")]} /></p> : role && <p className="pf-role">{role}</p>}
       {body && <p className="pf-lede">{body}</p>}
       <Action href={str(p, "buttonUrl")}>{str(p, "button")}</Action>
     </div>
@@ -78,9 +80,10 @@ export const Hero: BlockView = ({ p, v }) => {
 
 // ── Giới thiệu ────────────────────────────────────────────────────────
 export const Intro: BlockView = ({ p, v }) => {
+  const t = useT();
   const { data: { owner }, mode } = useRender();
   const title = str(p, "title");
-  const body = str(p, "body") || owner.bio || (mode === "public" ? "" : "Viết vài dòng về bạn ở đây.");
+  const body = str(p, "body") || owner.bio || (mode === "public" ? "" : t("Viết vài dòng về bạn ở đây."));
   if (v === "photo") return (
     <Section className="pf-two">
       <Portrait src={str(p, "image") || owner.images_url} name={owner.username} className="pf-r45" />
