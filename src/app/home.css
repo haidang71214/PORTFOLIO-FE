@@ -1,4 +1,7 @@
-.hm-hero { position: relative; isolation: isolate; overflow: clip; background: var(--st-sky); color: #1f1d3d; min-height: clamp(620px, calc(100svh - 64px), 940px); }
+.hm-hero { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.35fr); gap: clamp(28px, 4vw, 64px); align-items: center; padding-block: clamp(28px, 4vw, 56px) clamp(56px, 7vw, 104px); }
+.hm-hero > div:first-child { display: grid; gap: 22px; justify-items: start; }
+.hm-hero .st-row { margin-top: 6px; }
+.hm-tower { position: relative; isolation: isolate; overflow: clip; background: var(--st-sky); color: #1f1d3d; min-height: clamp(620px, calc(100svh - 64px), 940px); }
 .hm-art, .hm-art > div { position: absolute; inset: 0; }
 .hm-art { z-index: -1; }
 .hm-art img { position: absolute; max-width: none; will-change: transform; user-select: none; }
@@ -9,10 +12,8 @@
 .dark .hm-art { filter: brightness(0.88); }
 .hm-copy { display: grid; gap: 18px; justify-items: start; padding-top: clamp(32px, 7svh, 84px); }
 .hm-copy > * { max-width: min(600px, 47vw); }
-.hm-copy h1 { font-size: clamp(42px, 5.6vw, 84px); line-height: 1; }
+.hm-copy h2 { font-size: clamp(42px, 5.6vw, 84px); line-height: 1; }
 .hm-copy .st-lead { color: #34315c; font-weight: 500; max-width: min(460px, 42vw); }
-.hm-copy .st-btn:not(.st-main) { background: #fff; border-color: #fff; color: #1f1d3d; }
-.hm-styles { display: grid; gap: clamp(24px, 3vw, 40px); padding-block: clamp(56px, 8vw, 120px); }
 .hm-head { display: grid; gap: 12px; }
 .hm-blocks { background: var(--st-night); color: #fff; padding-block: clamp(56px, 7vw, 104px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; overflow: clip; }
 .hm-blocks .st-lead { color: #c3c0e6; }
@@ -41,8 +42,9 @@
 .hm-end h2 { font-size: clamp(38px, 6vw, 88px); max-width: 12ch; line-height: 1; }
 .hm-end nav { width: 100%; margin-top: clamp(30px, 5vw, 72px); display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 15px; } .hm-end nav strong { margin-right: auto; } .hm-end nav a { color: #fff; }
 .hm-end :focus-visible { outline-color: #fff !important; }
+@media (max-width: 1000px) { .hm-art .hm-thap { height: 66%; right: 16px; } .hm-art .hm-dieu { left: 50%; top: 24%; } }
 @media (max-width: 760px) {
-  .hm-hero { min-height: max(700px, calc(100svh - 64px)); }
+  .hm-tower { min-height: max(700px, calc(100svh - 64px)); }
   .hm-copy { padding-top: 28px; gap: 14px; } .hm-copy > *, .hm-copy .st-lead { max-width: 100%; }
   .hm-art .hm-thap { height: 50%; right: 50%; margin-right: -128px; bottom: 9%; }
   .hm-art .hm-san { --w: 880px; bottom: -74px; }
@@ -50,7 +52,7 @@
   .hm-end > .st-wrap { min-height: 640px; }
 }
 @media (max-width: 900px) {
-  .hm-link { grid-template-columns: minmax(0, 1fr); } .hm-phone { justify-self: center; order: 2; }
+  .hm-hero, .hm-link { grid-template-columns: minmax(0, 1fr); } .hm-phone { justify-self: center; order: 2; }
   .hm-draw { grid-template-rows: auto auto; min-height: 0; } .hm-draw .st-living { position: relative; height: 62vw; z-index: 0; }
   .hm-band .ed-thumb { width: 288px; height: 180px; } .hm-band .ed-thumb-in { zoom: 0.288; }
 }

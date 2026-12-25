@@ -7,7 +7,7 @@ import { ART_STYLES } from "@/builder/styles";
 import { Thumb } from "@/builder/editor/Thumb";
 import { PageView } from "@/builder/PageView";
 import { LivingPicture } from "@/components/site/LivingPicture";
-import { HomeHero } from "@/components/site/HomeHero";
+import { FrameTower } from "@/components/site/FrameTower";
 import { Scaled, TemplateCard } from "@/components/site/Preview";
 import { StyleStage } from "@/components/site/StyleStage";
 import { useI18n } from "@/context/I18nContext";
@@ -26,16 +26,16 @@ export default function Home() {
   const { t } = useI18n();
   return (
     <div className="st">
-      <HomeHero>
-        <h1>{t("home.title")}</h1>
-        <p className="st-lead">{t("home.lead")}</p>
-        <div className="st-row"><Link href="/manager/builder" className="st-btn st-main">{t("home.start")}</Link><Link href="/templates" className="st-btn">{t("home.browse")}</Link></div>
-      </HomeHero>
-
-      <section className="st-wrap hm-styles">
-        <div className="hm-head"><h2>{t("home.styles.title")}</h2><p className="st-lead">{t("home.styles.lead")}</p></div>
+      <section className="st-wrap hm-hero">
+        <div>
+          <h1>{t("home.title")}</h1>
+          <p className="st-lead">{t("home.lead")}</p>
+          <div className="st-row"><Link href="/manager/builder" className="st-btn st-main">{t("home.start")}</Link><Link href="/templates" className="st-btn">{t("home.browse")}</Link></div>
+        </div>
         <StyleStage label={t("home.styles")} />
       </section>
+
+      <FrameTower><h2>{t("home.tower.title")}</h2><p className="st-lead">{t("home.tower.lead")}</p></FrameTower>
 
       <section className="hm-blocks">
         <div className="st-wrap hm-head"><h2>{t("home.blocks.title")}</h2><p className="st-lead">{t("home.blocks.lead")}</p></div>
