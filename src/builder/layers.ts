@@ -6,7 +6,10 @@ export interface PictureLayer {
   box?: [number, number, number, number];
   /** 0 là rất xa, gần như đứng yên. 1 là gần nhất, trôi nhiều nhất */
   depth: number;
-  idle?: "float" | "ride" | "breathe" | "drift";
+  idle?: "float" | "ride" | "breathe" | "drift" | "sway";
+  flip?: boolean;
+  /** Góc xoay, tính bằng độ */
+  turn?: number;
 }
 
 export interface LayeredScene {

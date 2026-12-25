@@ -79,7 +79,7 @@
 .pf-block .pf-diorama-full figure, .pf-block .pf-diorama-full .pf-diorama { transform: none; rotate: none; }
 .pf-diorama-full figcaption { padding-inline: var(--pf-pad); }
 .pf-block[data-away] :is(*, *::before, *::after) { animation-play-state: paused !important; }
-.pf-layers img { position: absolute; max-width: none; will-change: transform; }
+.pf-layers img, .pf-layers > span > span { position: absolute; max-width: none; will-change: transform; }
 @media (prefers-reduced-motion: no-preference) {
   .pf:not(.pf-mode-thumb) .pf-frame-float { animation: pf-frame-float 7s ease-in-out infinite; }
   .pf:not(.pf-mode-thumb) .pf-frame-sway { animation: pf-frame-sway 6s ease-in-out infinite; transform-origin: 50% -12%; }
@@ -510,3 +510,6 @@
 @media print { .pf *, .pf *::before { animation: none !important; } }
 .pf-foot { margin: 0; padding: 12px 20px; text-align: center; font: 13px/1.5 var(--font-sans), sans-serif; color: #5a5a78; background: #f3f4f7; } .pf-foot + .pf-foot { padding-top: 0; }
 .pf-foot a { color: #1d1a3d; font-weight: 700; text-underline-offset: 3px; }
+.pf-scene { display: block; width: 100%; } .pf-scene > .pf-pic { height: 100%; }
+/* Cảnh ghép không có ảnh thật bên trong nên tự giữ tỉ lệ, khối nào đặt khung riêng thì theo khung đó */
+:where(.pf-scene-art) { aspect-ratio: var(--scene-shape); }

@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { FileUp, Loader2, Pencil, PenTool, Plus, Trash2 } from "@/components/site/icons";
+import { FileUp, Images, Loader2, Pencil, PenTool, Plus, Trash2 } from "@/components/site/icons";
 import { toast } from "sonner";
 import { useDeleteComponentMutation, useUploadComponentMutation } from "@/store/queries/builder";
 import type { CustomComponent, PageTheme } from "../types";
 import { Designer } from "./Designer";
+import { SceneMaker } from "./SceneMaker";
 import { Thumb } from "./Thumb";
 import { errorMessage } from "@/utils/errorMessage";
 import { useT } from "@/i18n";
@@ -18,10 +19,12 @@ export function MinePanel({ components, theme, used, onAdd }: {
 }) {
   const t = useT();
   const file = useRef<HTMLInputElement>(null);
-  const [drawing, setDrawing] = useState<CustomComponent | "new" | null>(null);
+  const [drawing, setDrawing] = useState<CustomComponent | "new" | "scene" | null>(null);
   const [asking, setAsking] = useState("");
   const [upload, uploading] = useUploadComponentMutation();
   const [remove] = useDeleteComponentMutation();
+  const scene = drawing === "scene" || (typeof drawing === "object" && !!drawing?.design?.scene);
+  const Maker = scene ? SceneMaker : Designer;
   const byId = useMemo(() => Object.fromEntries(components.map((item) => [item.id, item])), [components]);
   const send = async (picked: File) => {
     if (picked.size > 5 * 1024 * 1024) return toast.error(t("File nặng hơn 5 MB. Bạn giảm dung lượng rồi tải lại nhé."));
@@ -34,9 +37,10 @@ export function MinePanel({ components, theme, used, onAdd }: {
   };
   return (
     <div className="ed-panel-body">
-      <p className="ed-hint">{t("Tự vẽ một component hoặc tải file SVG, PNG, JPG, WebP lên, rồi đặt vào trang như mọi khối khác.")}</p>
+      <p className="ed-hint">{t("Tự vẽ, ghép một cảnh từ mảnh tranh, hoặc tải file SVG, PNG, JPG, WebP lên, rồi đặt vào trang như mọi khối khác. Cảnh đã ghép còn dùng được làm ảnh bìa ở các khối có ảnh.")}</p>
       <div className="ed-row">
         <button type="button" className="ed-btn" onClick={() => setDrawing("new")}><PenTool size={16} />{t("Vẽ mới")}</button>
+        <button type="button" className="ed-btn" onClick={() => setDrawing("scene")}><Images size={16} />{t("Ghép cảnh")}</button>
         <button type="button" className="ed-btn" disabled={uploading.isLoading} onClick={() => file.current?.click()}>{uploading.isLoading ? <Loader2 size={16} className="ed-spin" /> : <FileUp size={16} />}{t("Tải file lên")}</button>
         <input ref={file} type="file" hidden accept="image/svg+xml,image/png,image/jpeg,image/webp" onChange={(event) => {
           const picked = event.target.files?.[0];
@@ -65,7 +69,7 @@ export function MinePanel({ components, theme, used, onAdd }: {
           </li>
         ))}
       </ul>
-      {drawing && <Designer component={drawing === "new" ? null : drawing} theme={theme} onClose={() => setDrawing(null)} onSaved={(made) => { setDrawing(null); if (drawing === "new") onAdd(made.id); }} />}
+      {drawing && <Maker component={typeof drawing === "string" ? null : drawing} theme={theme} onClose={() => setDrawing(null)} onSaved={(made) => { setDrawing(null); if (typeof drawing === "string") onAdd(made.id); }} />}
     </div>
   );
 }

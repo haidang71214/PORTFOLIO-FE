@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Item } from "../types";
-import { embedUrl, isImageSrc, list, str } from "../utils";
+import { embedUrl, isPicture, list, str } from "../utils";
 import { Go, Paragraphs, Pic, Section, useMotion, useRender, useSeen, type BlockView } from "./base";
 import { DragRow, Video } from "./work";
 import { useT } from "@/i18n/page";
@@ -10,7 +10,7 @@ import { useT } from "@/i18n/page";
 /** Ở trang công khai chỉ giữ mục có ảnh, trong trình ghép giữ hết để còn sửa */
 const useShown = (items: Item[]) => {
   const { mode } = useRender();
-  return mode === "public" ? items.filter((item) => isImageSrc(item.image)) : items;
+  return mode === "public" ? items.filter((item) => isPicture(item.image)) : items;
 };
 
 // ── Showreel ──────────────────────────────────────────────────────────

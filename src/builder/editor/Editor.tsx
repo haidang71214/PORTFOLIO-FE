@@ -331,7 +331,7 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
             {panel === "add" && <CatalogPanel theme={pageTheme} used={doc.blocks.map((block) => `${block.type}/${block.variant}`).join(" ")} onAdd={add} onGrab={grabNew} onProfession={(id) => setTheme({ profession: id })} />}
             {panel === "layers" && <LayersPanel blocks={doc.blocks} selected={selected} onSelect={(id) => { setSelected(id); frame.current?.querySelector(`[data-block="${id}"]`)?.scrollIntoView({ block: "center" }); }} onOrder={order} onHide={hide} onRemove={remove} />}
             {panel === "theme" && <ThemePanel theme={pageTheme} onChange={setTheme} onLang={setLang} />}
-            {panel === "mine" && <MinePanel components={mine} theme={doc.theme} used={new Set(doc.blocks.map((block) => String(block.props.componentId ?? "")))} onAdd={(id) => insert(newBlock("custom", "medium", { componentId: id }))} />}
+            {panel === "mine" && <MinePanel components={mine} theme={doc.theme} used={new Set(doc.blocks.map((block) => String(block.props.componentId ?? "")))} onAdd={(id) => insert(newBlock("custom", mine.find((item) => item.id === id)?.design?.scene ? "full" : "medium", { componentId: id }))} />}
           </div>
         )}
         <main className="ed-main-area">

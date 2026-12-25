@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import type { LayeredScene, PictureLayer } from "../layers";
 import type { ProjectData } from "../types";
-import { embedUrl, isImageSrc, list, str, strings } from "../utils";
+import { embedUrl, isImageSrc, isPicture, list, str, strings } from "../utils";
 import { LayeredPicture } from "./layered";
 import { Empty, Go, Marquee, Paragraphs, Pic, Section, useMotion, usePointer, useRender, type BlockView } from "./base";
 import { useT } from "@/i18n/page";
@@ -192,7 +192,7 @@ function SwipeDeck({ images }: { images: string[] }) {
 export const Gallery: BlockView = ({ p, v }) => {
   const t = useT();
   const { mode } = useRender();
-  const chosen = strings(p, "images").filter(isImageSrc);
+  const chosen = strings(p, "images").filter(isPicture);
   const title = str(p, "title");
   if (!chosen.length && mode === "public") return null;
   const images = chosen.length ? chosen : ["", "", "", "", ""];
@@ -201,7 +201,7 @@ export const Gallery: BlockView = ({ p, v }) => {
   if (v === "coverflow") return <Section title={title}><Coverflow images={images} /></Section>;
   if (v === "swipe") return <Section title={title}><SwipeDeck images={images} /></Section>;
   if (v === "strip") return <Section title={title} className="pf-bleed"><DragRow label={title || t("Ảnh")} className="pf-strip">{images.map((image, index) => pic(image, index))}</DragRow></Section>;
-  if (v === "masonry") return <Section title={title}><div className="pf-masonry">{images.map((image, index) => pic(image, index, isImageSrc(image) ? "pf-natural" : ["pf-r45", "pf-r43", "pf-r11"][index % 3]))}</div></Section>;
+  if (v === "masonry") return <Section title={title}><div className="pf-masonry">{images.map((image, index) => pic(image, index, isPicture(image) ? "pf-natural" : ["pf-r45", "pf-r43", "pf-r11"][index % 3]))}</div></Section>;
   return <Section title={title}><div className={v === "mosaic" ? "pf-mosaic" : v === "framed" ? "pf-frames" : `pf-photos ${images.length % 3 === 0 ? "" : images.length % 4 === 0 ? "pf-count-4" : images.length % 2 === 0 ? "pf-count-2" : ""}`}>{images.map((image, index) => v === "framed" ? <div key={index}>{pic(image, index, "pf-r45")}</div> : pic(image, index, v === "grid" ? "pf-r11" : ""))}</div></Section>;
 };
 

@@ -7,7 +7,8 @@ import { useUploadPageImageMutation } from "@/store/queries/builder";
 import { ART_LIBRARY } from "../art";
 import type { Field } from "../catalog";
 import type { BlockProps, CustomComponent, Item, PropValue } from "../types";
-import { isImageSrc, list, safeHref, str, strings } from "../utils";
+import { isImageSrc, isPicture, list, safeHref, sceneIdOf, str, strings } from "../utils";
+import { SceneStill } from "./SceneStill";
 import { errorMessage } from "@/utils/errorMessage";
 import { useT } from "@/i18n";
 
@@ -54,7 +55,7 @@ function UploadButton({ multiple, onDone, children }: { multiple?: boolean; onDo
   );
 }
 
-function ArtPicker({ onPick }: { onPick: (src: string) => void }) {
+function ArtPicker({ scenes, onPick }: { scenes: CustomComponent[]; onPick: (src: string) => void }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   return (
@@ -62,6 +63,9 @@ function ArtPicker({ onPick }: { onPick: (src: string) => void }) {
       <button type="button" className="ed-btn" aria-expanded={open} onClick={() => setOpen(!open)}><Images size={16} />{t("Tranh có sẵn")}</button>
       {open && (
         <div className="ed-art">
+          {scenes.map((scene) => (
+            <button key={scene.id} type="button" title={scene.name} aria-label={t("Dùng cảnh {}", scene.name)} onClick={() => { onPick(`scene:${scene.id}`); setOpen(false); }}><SceneStill design={scene.design!} /></button>
+          ))}
           {ART_LIBRARY.map((art) => (
             <button key={art.src} type="button" title={t(art.name)} aria-label={t("Dùng tranh {}", t(art.name))} onClick={() => { onPick(art.src); setOpen(false); }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -74,15 +78,18 @@ function ArtPicker({ onPick }: { onPick: (src: string) => void }) {
   );
 }
 
-function ImageInput({ id, value, onChange }: { id: string; value: string; onChange: (value: string) => void }) {
+function ImageInput({ id, value, components, onChange }: { id: string; value: string; components: CustomComponent[]; onChange: (value: string) => void }) {
   const t = useT();
+  const scenes = components.filter((item) => item.design?.scene);
+  const scene = scenes.find((item) => item.id === sceneIdOf(value));
   return (
     <div className="ed-image">
+      {scene && <div className="ed-image-now"><SceneStill design={scene.design!} /><button type="button" className="ed-icon" aria-label={t("Bỏ ảnh")} onClick={() => onChange("")}><Trash2 size={16} /></button></div>}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {isImageSrc(value) && <div className="ed-image-now"><img src={value} alt={t("Ảnh đang dùng")} /><button type="button" className="ed-icon" aria-label={t("Bỏ ảnh")} onClick={() => onChange("")}><Trash2 size={16} /></button></div>}
-      <div className="ed-row"><UploadButton onDone={([url]) => onChange(url)}>{t("Tải ảnh lên")}</UploadButton><ArtPicker onPick={onChange} /></div>
-      <input id={id} className="ed-input" value={value} placeholder={t("Hoặc dán link ảnh")} onChange={(event) => onChange(event.target.value)} />
-      {value && !isImageSrc(value) && <p className="ed-warn">{t("Link ảnh cần bắt đầu bằng https://")}</p>}
+      <div className="ed-row"><UploadButton onDone={([url]) => onChange(url)}>{t("Tải ảnh lên")}</UploadButton><ArtPicker scenes={scenes} onPick={onChange} /></div>
+      <input id={id} className="ed-input" value={sceneIdOf(value) ? "" : value} placeholder={t("Hoặc dán link ảnh")} onChange={(event) => onChange(event.target.value)} />
+      {value && !isPicture(value) && <p className="ed-warn">{t("Link ảnh cần bắt đầu bằng https://")}</p>}
     </div>
   );
 }
@@ -105,7 +112,7 @@ function ImagesInput({ value, onChange }: { value: string[]; onChange: (value: s
           ))}
         </ul>
       )}
-      <div className="ed-row"><UploadButton multiple onDone={(urls) => onChange([...value, ...urls])}>{t("Thêm ảnh")}</UploadButton><ArtPicker onPick={(src) => onChange([...value, src])} /></div>
+      <div className="ed-row"><UploadButton multiple onDone={(urls) => onChange([...value, ...urls])}>{t("Thêm ảnh")}</UploadButton><ArtPicker scenes={[]} onPick={(src) => onChange([...value, src])} /></div>
     </div>
   );
 }
@@ -153,7 +160,7 @@ export function FieldInput({ field, props, onChange, components }: {
   const value = str(props, field.key);
   const control = () => {
     if (field.kind === "textarea" || field.kind === "code") return <textarea id={id} className={`ed-input ${field.kind === "code" ? "ed-code" : ""}`} rows={field.kind === "code" ? 8 : 4} value={value} spellCheck={field.kind !== "code"} onChange={(event) => onChange(event.target.value)} />;
-    if (field.kind === "image") return <ImageInput id={id} value={value} onChange={onChange} />;
+    if (field.kind === "image") return <ImageInput id={id} value={value} components={components} onChange={onChange} />;
     if (field.kind === "images") return <ImagesInput value={strings(props, field.key)} onChange={onChange} />;
     if (field.kind === "list") return <ListInput field={field} value={list(props, field.key)} onChange={onChange} components={components} />;
     if (field.kind === "strings") return <textarea id={id} className="ed-input" rows={4} placeholder={t("Mỗi dòng một mục")} value={strings(props, field.key).join("\n")} onChange={(event) => onChange(event.target.value.split("\n"))} />;

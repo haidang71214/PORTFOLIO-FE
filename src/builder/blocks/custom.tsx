@@ -1,17 +1,11 @@
 "use client";
 
 import { useRef } from "react";
+import { paint } from "../paint";
 import type { Design, Shape } from "../types";
 import { isImageSrc, str } from "../utils";
-import { useMotion, useRender, useSeen, type BlockView } from "./base";
+import { ScenePicture, useMotion, useRender, useSeen, type BlockView } from "./base";
 import { useT } from "@/i18n/page";
-
-const COLOR = /^(#[0-9a-f]{6}|none|theme-(text|accent|bg))$/i;
-/** Màu trong bản vẽ: mã hex, hoặc theo màu của trang để đổi màu là đổi theo */
-export const paint = (value: string | undefined, fallback: string) => {
-  const color = value && COLOR.test(value) ? value : fallback;
-  return color.startsWith("theme-") ? `var(--pf-${color.slice(6)})` : color;
-};
 
 export function ShapeView({ shape }: { shape: Shape }) {
   const { x, y, w, h } = shape;
@@ -22,7 +16,7 @@ export function ShapeView({ shape }: { shape: Shape }) {
   if (shape.kind === "line") return <line x1={x} y1={y} x2={x + w} y2={y + h} {...common} strokeLinecap="round" />;
   // Nét vẽ tay lưu trong khung 100x100 rồi kéo giãn theo ô
   if (shape.kind === "path") return <g transform={turn}><svg x={x} y={y} width={w} height={h} viewBox="0 0 100 100" preserveAspectRatio="none" overflow="visible"><path d={/^[\d\s.,MLQCZ-]*$/i.test(shape.d ?? "") ? shape.d : ""} fill={paint(shape.fill, "none")} stroke={paint(shape.stroke, "theme-text")} strokeWidth={shape.strokeWidth ?? 4} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /></svg></g>;
-  if (shape.kind === "image") return isImageSrc(shape.src) ? <image href={shape.src} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMid slice" transform={turn} /> : <rect x={x} y={y} width={w} height={h} fill="#8886" transform={turn} />;
+  if (shape.kind === "image") return isImageSrc(shape.src) ? <image href={shape.src} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMid slice" transform={shape.flip ? `${turn ?? ""} translate(${2 * x + w} 0) scale(-1 1)` : turn} /> : <rect x={x} y={y} width={w} height={h} fill="#8886" transform={turn} />;
   const size = shape.fontSize ?? 32;
   const anchor = shape.align ?? "start";
   const left = anchor === "middle" ? x + w / 2 : anchor === "end" ? x + w : x;
@@ -55,7 +49,8 @@ export const Custom: BlockView = ({ p, v }) => {
   return (
     <div className={`pf-sec pf-custom pf-custom-${v}`}>
       <div ref={ref} className={moving && motion ? `pf-m-${motion} ${seen ? "on" : ""}` : ""}>
-        {component.kind === "DESIGN" && component.design
+        {component.design?.scene ? <span className="pf-scene" style={{ aspectRatio: `${component.design.w} / ${component.design.h}` }}><ScenePicture design={component.design} label={label} /></span>
+          : component.kind === "DESIGN" && component.design
           ? <DesignView design={component.design} label={label} />
           // File tải lên chỉ hiện qua thẻ img: trong đó trình duyệt không chạy script của SVG
           // eslint-disable-next-line @next/next/no-img-element

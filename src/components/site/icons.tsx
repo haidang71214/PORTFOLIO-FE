@@ -89,4 +89,4 @@ export function Loader2({ size = 20, className, ...rest }: IconProps) {
 }
 
 // Công cụ vẽ cần hình đơn giản, đọc nhanh nên giữ nét gốc
-export { Circle, Minus, MousePointer2, Square, Type } from "lucide-react";
+export { Circle, FlipHorizontal2, Minus, MousePointer2, Square, Type } from "lucide-react";

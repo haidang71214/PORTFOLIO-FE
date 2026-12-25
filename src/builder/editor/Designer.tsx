@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Circle, Copy, ImagePlus, Loader2, Minus, MousePointer2, PenLine, Redo2, Square, Trash2, Type, Undo2 } from "@/components/site/icons";
 import { toast } from "sonner";
 import { useCreateComponentMutation, useUpdateComponentMutation } from "@/store/queries/builder";
-import { ShapeView, paint } from "../blocks/custom";
+import { ShapeView } from "../blocks/custom";
+import { paint } from "../paint";
 import { PageFrame } from "../PageView";
 import { SAMPLE_DATA } from "../sample";
 import { DEFAULT_THEME } from "../theme";
-import type { CustomComponent, Design, PageTheme, Shape } from "../types";
+import type { CustomComponent, PageTheme, Shape } from "../types";
 import { uid } from "../utils";
+import { follow, useSteps } from "./drawing";
 import { useImageUpload } from "./Fields";
 import { Dialog } from "./PublishDialog";
 import { errorMessage } from "@/utils/errorMessage";
@@ -60,7 +62,7 @@ function ColorField({ label, value, theme, onChange }: { label: string; value: s
 export function Designer({ component, theme, onClose, onSaved }: { component: CustomComponent | null; theme: PageTheme; onClose: () => void; onSaved: (made: CustomComponent) => void }) {
   const t = useT();
   const [name, setName] = useState(component?.name ?? "");
-  const [steps, setSteps] = useState<{ past: Design[]; now: Design; future: Design[] }>({ past: [], now: component?.design ?? { w: 800, h: 500, bg: "none", items: [] }, future: [] });
+  const { design, commit, undo, redo, canUndo, canRedo } = useSteps(component?.design ?? { w: 800, h: 500, bg: "none", items: [] });
   const [tool, setTool] = useState<Tool>(component ? "select" : "path");
   const [picked, setPicked] = useState("");
   const [live, setLive] = useState<Shape | null>(null);
@@ -69,19 +71,12 @@ export function Designer({ component, theme, onClose, onSaved }: { component: Cu
   const [leaving, setLeaving] = useState(false);
   const svg = useRef<SVGSVGElement>(null);
   const file = useRef<HTMLInputElement>(null);
-  const lastTag = useRef("");
   const { send, isLoading: uploading } = useImageUpload();
   const [create, creating] = useCreateComponentMutation();
   const [update, updating] = useUpdateComponentMutation();
-  const design = steps.now;
   const current = design.items.find((item) => item.id === picked);
   const busy = creating.isLoading || updating.isLoading;
 
-  const commit = (next: Design, tag = "") => {
-    const merge = tag !== "" && tag === lastTag.current;
-    lastTag.current = tag;
-    setSteps((old) => ({ past: merge ? old.past : [...old.past, old.now].slice(-60), now: next, future: [] }));
-  };
   const setItems = (items: Shape[], tag?: string) => commit({ ...design, items }, tag);
   const patch = (change: Partial<Shape>, tag?: string) => setItems(design.items.map((item) => item.id === picked ? { ...item, ...change } : item), tag && `${picked}-${tag}`);
   const add = (shape: Shape) => {
@@ -89,8 +84,6 @@ export function Designer({ component, theme, onClose, onSaved }: { component: Cu
     setItems([...design.items, shape]);
     setPicked(shape.id);
   };
-  const undo = () => { lastTag.current = ""; setSteps((old) => old.past.length ? { past: old.past.slice(0, -1), now: old.past.at(-1)!, future: [old.now, ...old.future] } : old); };
-  const redo = () => { lastTag.current = ""; setSteps((old) => old.future.length ? { past: [...old.past, old.now], now: old.future[0], future: old.future.slice(1) } : old); };
   const drop = () => { setItems(design.items.filter((item) => item.id !== picked)); setPicked(""); };
   const reorder = (step: -1 | 1) => {
     const from = design.items.findIndex((item) => item.id === picked);
@@ -123,17 +116,6 @@ export function Designer({ component, theme, onClose, onSaved }: { component: Cu
   const point = (event: { clientX: number; clientY: number }): Point => {
     const box = svg.current!.getBoundingClientRect();
     return [round(((event.clientX - box.left) / box.width) * design.w), round(((event.clientY - box.top) / box.height) * design.h)];
-  };
-  const follow = (onMove: (event: PointerEvent) => void, onEnd: () => void) => {
-    const end = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", end);
-      window.removeEventListener("pointercancel", end);
-      onEnd();
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", end);
-    window.addEventListener("pointercancel", end);
   };
 
   const startDraw = (event: React.PointerEvent) => {
@@ -228,7 +210,7 @@ export function Designer({ component, theme, onClose, onSaved }: { component: Cu
       toast.error(errorMessage(error));
     }
   };
-  const close = () => steps.past.length && !leaving ? setLeaving(true) : onClose();
+  const close = () => canUndo && !leaving ? setLeaving(true) : onClose();
 
   const items = design.items.map((item) => live?.id === item.id ? live : item);
   const box = live ?? current;
@@ -243,8 +225,8 @@ export function Designer({ component, theme, onClose, onSaved }: { component: Cu
           {TOOLS.map(([id, label, Icon]) => <button key={id} type="button" className="ed-icon" title={t(label)} aria-label={t(label)} aria-pressed={tool === id} onClick={() => setTool(id)}><Icon size={19} /></button>)}
           <button type="button" className="ed-icon" title={t("Ảnh")} aria-label={t("Thêm ảnh")} disabled={uploading} onClick={() => file.current?.click()}>{uploading ? <Loader2 size={19} className="ed-spin" /> : <ImagePlus size={19} />}</button>
           <input ref={file} type="file" hidden accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(event) => { const chosen = event.target.files?.[0]; event.target.value = ""; if (chosen) placeImage(chosen); }} />
-          <button type="button" className="ed-icon" aria-label={t("Hoàn tác nét vẽ")} title={t("Hoàn tác")} disabled={!steps.past.length} onClick={undo}><Undo2 size={19} /></button>
-          <button type="button" className="ed-icon" aria-label={t("Làm lại nét vẽ")} title={t("Làm lại")} disabled={!steps.future.length} onClick={redo}><Redo2 size={19} /></button>
+          <button type="button" className="ed-icon" aria-label={t("Hoàn tác nét vẽ")} title={t("Hoàn tác")} disabled={!canUndo} onClick={undo}><Undo2 size={19} /></button>
+          <button type="button" className="ed-icon" aria-label={t("Làm lại nét vẽ")} title={t("Làm lại")} disabled={!canRedo} onClick={redo}><Redo2 size={19} /></button>
         </div>
         <div className="ed-draw-stage">
           <PageFrame theme={theme} data={SAMPLE_DATA} blocks={[]} mode="edit" className="ed-draw-page">
