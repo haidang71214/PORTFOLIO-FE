@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+const ADMIN_PAGES = ["/", "/users", "/portfolios", "/templates", "/tech"];
+
 export function middleware(request: NextRequest) {
   const url = request.nextUrl.clone();
   const host = request.headers.get("host") || "";
@@ -45,8 +47,8 @@ export function middleware(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    // 4. Rewrite remaining paths to /admin/
-    if (!url.pathname.startsWith("/admin")) {
+    // 4. Chỉ các trang quản trị mới đổi sang /admin. Tranh, trình ghép và link /p/ giữ nguyên
+    if (ADMIN_PAGES.includes(url.pathname)) {
       url.pathname = `/admin${url.pathname}`;
       return NextResponse.rewrite(url);
     }
