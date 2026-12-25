@@ -160,6 +160,9 @@ export interface EditorPage {
   slug: string;
   isPublic: boolean;
   countVisits: boolean;
+  pro: boolean;
+  /** Tên miền riêng đang mở portfolio này */
+  domain: string | null;
   version: number;
   draft: PageDoc;
   publishedAt: string | null;
@@ -170,6 +173,8 @@ export interface PublicPage {
   slug: string;
   publishedAt: string;
   countVisits: boolean;
+  pro: boolean;
+  domain: string | null;
   doc: PageDoc;
   data: PortfolioData;
 }

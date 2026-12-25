@@ -33,7 +33,7 @@ const securityHeaders = [
       // Ảnh: cho phép từ các CDN bạn đang dùng
       "img-src 'self' data: blob: https://res.cloudinary.com https://firebasestorage.googleapis.com https://lh3.googleusercontent.com https://assets.leetcode.com https://fpt.edu.vn https://images.unsplash.com",
       // API & WebSocket (cho phép cả localhost khi phát triển)
-      `connect-src 'self' https://api.lawoh.click wss://api.lawoh.click http://localhost:* ws://localhost:* http://127.0.0.1:* ws://127.0.0.1:*`,
+      `connect-src 'self' ${process.env.NEXT_PUBLIC_BASE_URL ? new URL(process.env.NEXT_PUBLIC_BASE_URL).origin : ""} https://api.lawoh.click wss://api.lawoh.click http://localhost:* ws://localhost:* http://127.0.0.1:* ws://127.0.0.1:*`,
       // Không cho phép nhúng plugin (Flash, PDF embed...)
       "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
       "object-src 'none'",

@@ -9,10 +9,17 @@ import { LocalPicture, okImage } from "@/components/site/LocalPicture";
 import { Modal } from "@/components/site/Modal";
 import { MAJORS, majorName } from "@/constants/majors";
 import { useAdminCreateUserMutation, useAdminUpdateUserMutation, useGetAllUsersQuery } from "@/store/queries/auth";
+import { useSetPlanMutation } from "@/store/queries/pro";
 import type { AuthUser } from "@/types";
 import { Choice, day, Face, ListState, matches, SearchBox, Submit, useShown } from "../_components/parts";
 import { errorMessage } from "@/utils/errorMessage";
 import { useT } from "@/i18n";
+
+const DAY = 24 * 3600 * 1000;
+const FOREVER = "2999-12-31T00:00:00.000Z";
+const PLANS = [["keep", "Giữ nguyên"], ["30", "Bật Pro 1 tháng"], ["365", "Bật Pro 1 năm"], ["forever", "Bật Pro không giới hạn"], ["off", "Về gói thường"]] as const;
+const untilOf = (plan: string) => plan === "off" ? null : plan === "forever" ? FOREVER : new Date(Date.now() + Number(plan) * DAY).toISOString();
+const onPro = (user: AuthUser) => !!user.pro_until && Date.parse(user.pro_until) > Date.now();
 
 const ROLES = [["user", "Người dùng"], ["admin", "Quản trị viên"]] as const;
 
@@ -20,6 +27,8 @@ function UserForm({ user, onClose }: { user?: AuthUser; onClose: () => void }) {
   const t = useT();
   const [form, setForm] = useState({ username: user?.username ?? "", email: user?.email ?? "", password: "", role: "user", major: user?.major ?? "it" });
   const [avatar, setAvatar] = useState<File>();
+  const [plan, setPlan] = useState("keep");
+  const [savePlan, planning] = useSetPlanMutation();
   const [problem, setProblem] = useState("");
   const [create, creating] = useAdminCreateUserMutation();
   const [update, updating] = useAdminUpdateUserMutation();
@@ -34,8 +43,10 @@ function UserForm({ user, onClose }: { user?: AuthUser; onClose: () => void }) {
     if ((!user || form.password) && form.password.length < 6) return setProblem(t("Mật khẩu cần ít nhất 6 ký tự"));
     setProblem("");
     try {
-      if (user) await update({ id: user.id, body: { username, major: form.major, password: form.password || undefined, images: avatar } }).unwrap();
-      else await create({ ...form, username, email, images: avatar }).unwrap();
+      if (user) {
+        await update({ id: user.id, body: { username, major: form.major, password: form.password || undefined, images: avatar } }).unwrap();
+        if (plan !== "keep") await savePlan({ userId: user.id, until: untilOf(plan) }).unwrap();
+      } else await create({ ...form, username, email, images: avatar }).unwrap();
       toast.success(user ? t("Đã lưu tài khoản") : t("Đã tạo tài khoản, người dùng đăng nhập được ngay"));
       onClose();
     } catch (error) {
@@ -57,9 +68,10 @@ function UserForm({ user, onClose }: { user?: AuthUser; onClose: () => void }) {
           : <label className="st-field"><span>{t("Email đăng nhập")}</span><input className="st-input" type="email" name="email" maxLength={100} autoComplete="off" value={form.email} onChange={set("email")} /></label>}
         <PasswordField label={user ? t("Mật khẩu mới, để trống nếu không đổi") : t("Mật khẩu, từ 6 ký tự")} name="password" autoComplete="new-password" value={form.password} onChange={set("password")} />
         <div className="st-field"><span>{t("Ngành")}</span><Choice label={t("Ngành")} value={form.major} onChange={(major) => setForm((old) => ({ ...old, major: major as AuthUser["major"] }))} options={MAJORS} /></div>
+        {user && <div className="st-field"><span>{onPro(user) ? t("Gói Pro, tới {}", user.pro_until === FOREVER ? t("mãi mãi") : day(user.pro_until)) : t("Gói thường")}</span><Choice label={t("Đổi gói")} value={plan} onChange={setPlan} options={PLANS} /></div>}
         {!user && <div className="st-field"><span>{t("Vai trò")}</span><Choice label={t("Vai trò")} value={form.role} onChange={(role) => setForm((old) => ({ ...old, role }))} options={ROLES} /></div>}
         {problem && <p className="st-error" role="alert">{problem}</p>}
-        <Submit busy={creating.isLoading || updating.isLoading}>{user ? t("Lưu tài khoản") : t("Tạo tài khoản")}</Submit>
+        <Submit busy={creating.isLoading || updating.isLoading || planning.isLoading}>{user ? t("Lưu tài khoản") : t("Tạo tài khoản")}</Submit>
       </form>
     </Modal>
   );
@@ -95,7 +107,7 @@ function Users() {
         <thead><tr><th>{t("Tài khoản")}</th><th>{t("Ngành")}</th><th>{t("Vai trò")}</th><th>{t("Ngày tạo")}</th><th><span className="sr-only">{t("Sửa")}</span></th></tr></thead>
         <tbody>{shown.map((one) => (
           <tr key={one.id}>
-            <td><span className="ad-who"><Face user={one} /><span><strong>{one.username}</strong><span className="st-muted">{one.email}</span></span></span></td>
+            <td><span className="ad-who"><Face user={one} /><span><strong>{one.username}{onPro(one) && <span className="ad-pro">Pro</span>}</strong><span className="st-muted">{one.email}</span></span></span></td>
             <td>{t(majorName(one.major))}</td>
             <td>{one.role === "admin" ? <strong>{t("Quản trị viên")}</strong> : t("Người dùng")}</td>
             <td>{day(one.created_at)}</td>

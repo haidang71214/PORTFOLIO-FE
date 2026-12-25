@@ -3,6 +3,8 @@ import { baseApi } from "../base";
 
 export interface Tally { key: string; count: number }
 export interface VisitReport {
+  /** Gói thường chỉ xem được 7 ngày gần nhất */
+  pro: boolean;
   counting: boolean;
   published: boolean;
   days: { day: string; visits: number; visitors: number }[];

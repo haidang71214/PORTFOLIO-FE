@@ -11,6 +11,8 @@ export interface AuthUser {
   role: "user" | "admin";
   major: "it" | "journalist" | "designer" | "economics" | "other";
   created_at: string;
+  /** Chỉ có trong danh sách của quản trị viên */
+  pro_until?: string | null;
 }
 
 // Alias ngắn để tương thích với code cũ (webStorageClient dùng Users)

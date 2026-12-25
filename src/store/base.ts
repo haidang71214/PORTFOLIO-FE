@@ -6,6 +6,6 @@ import { createApi } from "@reduxjs/toolkit/query/react";
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["User", "Profile", "Templates", "Skills", "Certificates", "Experiences", "Articles", "Page", "PageData", "Components", "Orders", "Projects", "Achievements", "Research", "TechStacks", "Festivals", "Address", "Stats"],
+  tagTypes: ["User", "Profile", "Templates", "Skills", "Certificates", "Experiences", "Articles", "Page", "PageData", "Components", "Orders", "Projects", "Achievements", "Research", "TechStacks", "Festivals", "Address", "Plan", "Stats"],
   endpoints: () => ({}),
 });

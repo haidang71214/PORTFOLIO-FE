@@ -37,8 +37,8 @@ export function PublishDialog({ page, empty, onPublish, onClose, onCopied }: { p
   const [problem, setProblem] = useState("");
   const [saveSettings] = useSavePageSettingsMutation();
   const address = useSiteAddress();
-  const link = `${address}/p/${page.slug}`;
-  const local = isLocal(address);
+  const link = page.domain ? `https://${page.domain}` : `${address}/p/${page.slug}`;
+  const local = isLocal(link);
   const live = !!page.publishedAt;
 
   const run = async (work: () => Promise<unknown>, done: string) => {

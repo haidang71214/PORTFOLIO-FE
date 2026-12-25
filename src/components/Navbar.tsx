@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartColumn, Database, FolderKanban, LogOut, Menu, Shield, SquarePen, User, X } from "lucide-react";
+import { ChartColumn, Database, Globe, FolderKanban, LogOut, Menu, Shield, SquarePen, User, X } from "lucide-react";
 import { useAuthModal } from "@/context/AuthModalContext";
 import { useT } from "@/i18n";
 import { useGetMeQuery, useLogoutMutation } from "@/store/queries/auth";
@@ -92,6 +92,7 @@ function NavbarContent() {
             <Link href="/manager/portfolio"><Database size={17} />{t("Dữ liệu hồ sơ")}</Link>
             <Link href="/manager/projects"><FolderKanban size={17} />{t("Dự án của tôi")}</Link>
             <Link href="/manager/stats"><ChartColumn size={17} />{t("Người xem")}</Link>
+            <Link href="/manager/pro"><Globe size={17} />{t("Gói Pro")}</Link>
             <Link href="/profile"><User size={17} />{t("Tài khoản")}</Link>
             <button type="button" onClick={handleLogout}><LogOut size={17} />{t("Đăng xuất")}</button>
           </> : <button type="button" className="md:hidden" onClick={() => { setOpen(false); openLogin(); }}>{t("Đăng nhập")}</button>}

@@ -28,7 +28,7 @@ export function PrintSheet({ page, address, lang }: { page: PublicPage; address:
     const blocks = page.doc.blocks.filter((block) => block.type !== "menu" && !block.hidden);
     return { ...page.doc, blocks: page.doc.mode === "free" ? avoidPageBreaks(blocks, SHEET * (CANVAS / PAPER)) : blocks };
   }, [page]);
-  const link = address && !isLocal(address) ? `${address}/p/${page.slug}` : "";
+  const link = page.domain ? `https://${page.domain}` : address && !isLocal(address) ? `${address}/p/${page.slug}` : "";
   const qr = useMemo(() => link ? makeQr(link) : null, [link]);
 
   useEffect(() => {

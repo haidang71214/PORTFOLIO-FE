@@ -76,5 +76,5 @@ export function VisitCounter({ slug, lang }: { slug: string; lang: Locale }) {
       document.removeEventListener("visibilitychange", onHide);
     };
   }, [slug]);
-  return <p className="pf-counted">{pageTranslate(lang)("Trang này đếm số lượt xem, không lưu bạn là ai.")}</p>;
+  return <p className="pf-foot">{pageTranslate(lang)("Trang này đếm số lượt xem, không lưu bạn là ai.")}</p>;
 }

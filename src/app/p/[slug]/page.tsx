@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { MadeWith } from "@/builder/MadeWith";
 import { PageView } from "@/builder/PageView";
 import { loadPage } from "@/builder/load";
 import { pageLang } from "@/builder/theme";
@@ -23,6 +24,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: { absolute: title },
     description,
+    // Tên miền riêng là địa chỉ chính, để máy tìm kiếm không coi là hai trang trùng nhau
+    ...(page.domain && { alternates: { canonical: `https://${page.domain}` } }),
     openGraph: { title, description, type: "profile", ...(image?.startsWith("https://") && { images: [image] }) },
   };
 }
@@ -33,6 +36,7 @@ export default async function PublicPortfolio({ params }: Props) {
   const { theme } = page.doc;
   return <>
     <PageView doc={page.doc} data={page.data} />
+    {!page.pro && <MadeWith lang={pageLang(theme)} />}
     {page.countVisits && <VisitCounter slug={page.slug} lang={pageLang(theme)} />}
     {theme.festival === "on" && <PortfolioFestival choices={await loadFestivals()} lang={pageLang(theme)} />}
   </>;
