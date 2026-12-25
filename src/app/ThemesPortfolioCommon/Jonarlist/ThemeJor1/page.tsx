@@ -9,6 +9,7 @@ import {
 } from "@/store/queries/profile";
 import SkillWheel from "./_components/SkillWheel";
 import { Loader2 } from "lucide-react";
+import { initialAvatar, socialLinks } from "@/utils/portfolio";
 
 const DECKLED_LARGE =
   "polygon(0% 0%, 5% 1%, 10% 0%, 15% 2%, 20% 0%, 25% 1%, 30% 0%, 35% 2%, 40% 0%, 45% 1%, 50% 0%, 55% 2%, 60% 0%, 65% 1%, 70% 0%, 75% 2%, 80% 0%, 85% 1%, 90% 0%, 95% 2%, 100% 0%, 99% 5%, 100% 10%, 98% 15%, 100% 20%, 99% 25%, 100% 30%, 98% 35%, 100% 40%, 99% 45%, 100% 50%, 98% 55%, 100% 60%, 99% 65%, 100% 70%, 98% 75%, 100% 80%, 99% 85%, 100% 90%, 98% 95%, 100% 100%, 95% 99%, 90% 100%, 85% 98%, 80% 100%, 75% 99%, 70% 100%, 65% 98%, 60% 100%, 55% 99%, 50% 100%, 45% 98%, 40% 100%, 35% 99%, 30% 100%, 25% 98%, 20% 100%, 15% 99%, 10% 100%, 5% 98%, 0% 100%, 1% 95%, 0% 90%, 2% 85%, 0% 80%, 1% 75%, 0% 70%, 2% 65%, 0% 60%, 1% 55%, 0% 50%, 2% 45%, 0% 40%, 1% 35%, 0% 30%, 2% 25%, 0% 20%, 1% 15%, 0% 10%, 2% 5%)";
@@ -79,16 +80,18 @@ export default function ThemeJor1ProfilePage({ userId }: ThemeJor1ProfilePagePro
   const pf = profileData as any;
   const portfolio = pf?.data ?? pf;
 
-  const displayName = portfolio?.username || portfolio?.user?.username || "Hai Dang";
-  const specialty = portfolio?.title || "Journalist";
-  const quote = portfolio?.bio || "Finding the narrative threads in the chaos of the modern world. An investigative storyteller specializing in urban culture and socio-political shifts.";
-  const location = portfolio?.location || "Saigon, Vietnam";
-  const email = portfolio?.email || portfolio?.user?.email || "haidang71214@gmail.com";
-  const userAvatar = portfolio?.images_url || portfolio?.user?.images_url || "https://lh3.googleusercontent.com/aida-public/AB6AXuArVH90KvP8yeNk1KGtiAR2vb4h1Uo-K2mcOAyCNC6XFPPui_ZX4XRBbVGm1kgZ82tS0xCHebsurCJRsvDstYDa3pC8KWk3nFxron08IBIGC-Or6jldEtrABF3csS5tQ7k02JRrQsdfwNjkwzoA2L2de3ZXEIsLOvhy8RMi8Jk9M9TnbfEQbnoZaWxS0CI6NNlR9lNEAz_EkcfK-dGh2qqHos49T1w2iX6HQo6lD7gTMFRK4eRRb6IWb2TALOQjz8oABceeYwcDvQ";
+  // Dữ liệu mẫu chỉ dùng khi xem thử theme, không hiện trên trang của user thật
+  const isDemo = !finalUserId;
+  const displayName = portfolio?.username || portfolio?.user?.username || (isDemo ? "Hai Dang" : "");
+  const specialty = portfolio?.title || (isDemo ? "Journalist" : "");
+  const quote = portfolio?.bio || (isDemo ? "Finding the narrative threads in the chaos of the modern world. An investigative storyteller specializing in urban culture and socio-political shifts." : "");
+  const location = portfolio?.location || (isDemo ? "Saigon, Vietnam" : "");
+  const email = portfolio?.email || portfolio?.user?.email || (isDemo ? "haidang71214@gmail.com" : "");
+  const userAvatar = portfolio?.images_url || portfolio?.user?.images_url || (isDemo ? "https://lh3.googleusercontent.com/aida-public/AB6AXuArVH90KvP8yeNk1KGtiAR2vb4h1Uo-K2mcOAyCNC6XFPPui_ZX4XRBbVGm1kgZ82tS0xCHebsurCJRsvDstYDa3pC8KWk3nFxron08IBIGC-Or6jldEtrABF3csS5tQ7k02JRrQsdfwNjkwzoA2L2de3ZXEIsLOvhy8RMi8Jk9M9TnbfEQbnoZaWxS0CI6NNlR9lNEAz_EkcfK-dGh2qqHos49T1w2iX6HQo6lD7gTMFRK4eRRb6IWb2TALOQjz8oABceeYwcDvQ" : initialAvatar(displayName));
 
   const joinedDate = portfolio?.created_at || portfolio?.user?.created_at 
     ? new Date(portfolio?.created_at || portfolio?.user?.created_at).toLocaleDateString("vi-VN") 
-    : "26/05/2026";
+    : "";
 
   const mappedSkills = skills && skills.length > 0
     ? skills.map((s, index) => ({
@@ -96,7 +99,7 @@ export default function ThemeJor1ProfilePage({ userId }: ThemeJor1ProfilePagePro
         percent: s.level ?? 80,
         colSpan: index === skills.length - 1 && skills.length % 2 !== 0 ? ("2" as const) : ("1" as const)
       }))
-    : DEFAULT_SKILLS;
+    : isDemo ? DEFAULT_SKILLS : [];
 
   const mappedExperiences = experiences && experiences.length > 0
     ? experiences.map((e, idx) => ({
@@ -107,7 +110,7 @@ export default function ThemeJor1ProfilePage({ userId }: ThemeJor1ProfilePagePro
         rotate: idx % 2 === 0 ? "-rotate-1" : "rotate-1",
         washibottom: idx % 2 !== 0,
       }))
-    : DEFAULT_EXPERIENCES;
+    : isDemo ? DEFAULT_EXPERIENCES : [];
 
   return (
     <div className="max-w-5xl mx-auto space-y-24">
@@ -137,19 +140,23 @@ export default function ThemeJor1ProfilePage({ userId }: ThemeJor1ProfilePagePro
               <h2 className="font-['Playfair_Display'] text-[42px] md:text-[54px] font-black text-[#030813] leading-none mb-2">
                 {displayName}
               </h2>
-              <p className="font-['Bricolage_Grotesque'] text-[#b52426] mb-6 text-lg tracking-wide">
-                Chuyên ngành: {specialty}
-              </p>
-              <p className="font-['Source_Serif_4'] text-[18px] text-[#0d1c2e] mb-8 italic leading-relaxed">
-                "{quote}"
-              </p>
+              {specialty && (
+                <p className="font-['Bricolage_Grotesque'] text-[#b52426] mb-6 text-lg tracking-wide">
+                  Chuyên ngành: {specialty}
+                </p>
+              )}
+              {quote && (
+                <p className="font-['Source_Serif_4'] text-[18px] text-[#0d1c2e] mb-8 italic leading-relaxed">
+                  "{quote}"
+                </p>
+              )}
 
               <div className="space-y-4 border-t border-[#030813]/10 pt-6">
                 {[
-                  { icon: "calendar_today", text: `Ngày tham gia: ${joinedDate}` },
+                  { icon: "calendar_today", text: joinedDate && `Ngày tham gia: ${joinedDate}` },
                   { icon: "alternate_email", text: email },
                   { icon: "location_on", text: location },
-                ].map((item) => (
+                ].filter((item) => item.text).map((item) => (
                   <div key={item.icon} className="flex items-center gap-3">
                     <span className="material-symbols-outlined text-[#b52426] text-xl">
                       {item.icon}
@@ -157,6 +164,19 @@ export default function ThemeJor1ProfilePage({ userId }: ThemeJor1ProfilePagePro
                     <span className="font-['Source_Serif_4'] text-[16px] text-[#0d1c2e]">
                       {item.text}
                     </span>
+                  </div>
+                ))}
+                {socialLinks(portfolio).map((link) => (
+                  <div key={link.label} className="flex items-center gap-3">
+                    <span className="material-symbols-outlined text-[#b52426] text-xl">link</span>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-['Source_Serif_4'] text-[16px] text-[#0d1c2e] hover:text-[#b52426] hover:underline"
+                    >
+                      {link.label}
+                    </a>
                   </div>
                 ))}
               </div>
@@ -199,6 +219,9 @@ export default function ThemeJor1ProfilePage({ userId }: ThemeJor1ProfilePagePro
         </h3>
 
         <div className="space-y-10">
+          {mappedExperiences.length === 0 && (
+            <p className="font-['Source_Serif_4'] text-[#45474c] italic">Chưa có kinh nghiệm nào.</p>
+          )}
           {mappedExperiences.map((exp, idx) => (
             <div key={exp.org + idx} className="relative group">
               {/* Washi tape */}

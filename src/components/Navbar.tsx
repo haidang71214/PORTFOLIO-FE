@@ -20,7 +20,7 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { useAppSelector, useAppDispatch } from "@/utils/redux";
 import { clearLoginToken } from "@/store/slices/auth";
-import { useGetMeQuery } from "@/store/queries/auth";
+import { useGetMeQuery, useLogoutMutation } from "@/store/queries/auth";
 import webStorageClient from "@/utils/webStorageClient";
 import ThemeToggle from "@/Provider/ThemeToggle";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -59,7 +59,11 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleLogout = () => {
+  const [logout] = useLogoutMutation();
+
+  const handleLogout = async () => {
+    // Server cần xoá cookie refreshToken; dù gọi lỗi thì vẫn đăng xuất ở máy này
+    await logout();
     dispatch(clearLoginToken());
   };
 

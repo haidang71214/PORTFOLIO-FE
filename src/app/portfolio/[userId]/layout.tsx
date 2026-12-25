@@ -3,7 +3,6 @@
 import React from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useGetProfileQuery } from "@/store/queries/profile";
-import { useGetOwnedTemplatesQuery } from "@/store/queries/templates";
 import ThemeJor1Layout from "@/app/ThemesPortfolioCommon/Jonarlist/ThemeJor1/layout";
 import ThemeIT1Layout from "@/app/ThemesPortfolioCommon/IT/ThemeIT1/layout";
 import { Loader2, ShieldAlert } from "lucide-react";
@@ -20,9 +19,8 @@ export default function PortfolioDynamicLayout({
   const queryThemeId = searchParams.get("themeId");
 
   const { data: profileData, isLoading: profileLoading } = useGetProfileQuery(userId, { skip: !userId });
-  const { data: ownedTemplates, isLoading: ownedLoading } = useGetOwnedTemplatesQuery(undefined, { skip: !userId });
 
-  if (profileLoading || ownedLoading) {
+  if (profileLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#faf7ff] dark:bg-[#0b0912]">
         <Loader2 className="animate-spin text-[#630ed4] dark:text-[#c084fc] w-10 h-10" />

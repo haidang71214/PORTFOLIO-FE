@@ -89,7 +89,7 @@ export interface UpdateArticleRequest {
   summary?: string;
   contentUrl?: string;
   publisherName?: string;
-  category?: JournalistCategory;
+  category?: JournalistCategory | "";   // "" = xoá chuyên mục
   publishedAt?: string;
   image?: File;
   tags?: JournalistTag[];

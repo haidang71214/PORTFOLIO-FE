@@ -8,6 +8,7 @@ import {
   useGetExperiencesQuery
 } from "@/store/queries/profile";
 import { Loader2 } from "lucide-react";
+import { initialAvatar, socialLinks } from "@/utils/portfolio";
 
 export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
   const params = useParams();
@@ -68,17 +69,19 @@ export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
   const pf = profileData as any;
   const portfolio = pf?.data ?? pf;
 
-  const displayName = portfolio?.username || portfolio?.user?.username || "Dev Architect";
-  const bio = portfolio?.bio || "System administrator for the CYBER-ARCHIVE decentralized database. Specialized in low-latency packet processing and cryptographic security layers.";
-  const location = portfolio?.location || "Orbit-Station / NE-1";
-  const email = portfolio?.email || portfolio?.user?.email || "architect@cyber-archive.net";
-  const userAvatar = portfolio?.images_url || portfolio?.user?.images_url || "https://lh3.googleusercontent.com/aida-public/AB6AXuCJuRkRrTFH2gTUC9M2F_xJ-e9nCCWzxmzmA5y9aBEaHmQalGDv3BtJsHzm67FsR84wWnvqQ-XfnKTE9fXHLFkRuZEBeUkSkNyZstgvoG5j1d_1vtiYklsgvLbg4yguQmTnVdL02W5T23NniHsJrC693uZiPdRuvFP7M2evnd8RYLPQNh5_Onvr6OnbO5mRV59JuZtzMjWGv3x0Y17cuPJKgdMlAsFmPr5glmj22GxhNHFazFlrdDafvKaM9CtFc-Sz1rFcZGNnoA";
+  // Dữ liệu mẫu chỉ dùng khi xem thử theme, không hiện trên trang của user thật
+  const isDemo = !finalUserId;
+  const displayName = portfolio?.username || portfolio?.user?.username || (isDemo ? "Dev Architect" : "");
+  const bio = portfolio?.bio || (isDemo ? "System administrator for the CYBER-ARCHIVE decentralized database. Specialized in low-latency packet processing and cryptographic security layers." : "");
+  const location = portfolio?.location || (isDemo ? "Orbit-Station / NE-1" : "");
+  const email = portfolio?.email || portfolio?.user?.email || (isDemo ? "architect@cyber-archive.net" : "");
+  const userAvatar = portfolio?.images_url || portfolio?.user?.images_url || (isDemo ? "https://lh3.googleusercontent.com/aida-public/AB6AXuCJuRkRrTFH2gTUC9M2F_xJ-e9nCCWzxmzmA5y9aBEaHmQalGDv3BtJsHzm67FsR84wWnvqQ-XfnKTE9fXHLFkRuZEBeUkSkNyZstgvoG5j1d_1vtiYklsgvLbg4yguQmTnVdL02W5T23NniHsJrC693uZiPdRuvFP7M2evnd8RYLPQNh5_Onvr6OnbO5mRV59JuZtzMjWGv3x0Y17cuPJKgdMlAsFmPr5glmj22GxhNHFazFlrdDafvKaM9CtFc-Sz1rFcZGNnoA" : initialAvatar(displayName));
 
   const uptime = "144:12:05"; // fallback
 
   const skillsList = skills && skills.length > 0 
     ? skills.map(s => s.name)
-    : ["React", "Next.js", "Rust", "Go", "Kubernetes", "Tailwind", "Docker"];
+    : !isDemo ? [] : ["React", "Next.js", "Rust", "Go", "Kubernetes", "Tailwind", "Docker"];
 
   // CPU & Memory Calculation (mock but tied dynamically to skills amount)
   const cpuLoad = Math.min(45 + (skills?.length || 5) * 4, 98);
@@ -97,7 +100,7 @@ export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
           dotColor: idx % 2 === 0 ? "bg-[#00e639]" : "bg-[#00dbe7]"
         };
       })
-    : [
+    : !isDemo ? [] : [
         { title: "feat: update kernel monitoring module", meta: "09:12:44 // root/system-core", status: "SUCCESS", statusColor: "text-tertiary-fixed-dim", glow: "glow-green", dotColor: "bg-tertiary-fixed-dim" },
         { title: "fix: memory leak in socket connection pool", meta: "08:55:01 // root/network-bridge", status: "FAILED", statusColor: "text-error", glow: "glow-red", dotColor: "bg-error" },
         { title: "docs: update api_v2 documentation", meta: "07:30:12 // root/api-main", status: "SUCCESS", statusColor: "text-tertiary-fixed-dim", glow: "glow-green", dotColor: "bg-tertiary-fixed-dim" }
@@ -208,11 +211,22 @@ export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
                 <p className="font-['JetBrains_Mono'] text-[10px] text-[#00dbe7] font-semibold tracking-wider mt-0.5 uppercase">{location}</p>
               </div>
             </div>
-            <p className="font-['Inter'] text-sm leading-relaxed text-[#b9cacb] italic">
-              "{bio}"
-            </p>
+            {portfolio?.title && (
+              <p className="font-['JetBrains_Mono'] text-xs text-[#00e639] font-semibold mb-3">{portfolio.title}</p>
+            )}
+            {bio && (
+              <p className="font-['Inter'] text-sm leading-relaxed text-[#b9cacb] italic">
+                "{bio}"
+              </p>
+            )}
             <div className="mt-4 pt-4 border-t border-[#e1fdff]/10 font-['JetBrains_Mono'] text-xs text-[#b9cacb] space-y-2">
-              <div className="flex items-center gap-2"><span className="material-symbols-outlined text-sm text-[#00dbe7]">mail</span> {email}</div>
+              {email && <div className="flex items-center gap-2"><span className="material-symbols-outlined text-sm text-[#00dbe7]">mail</span> {email}</div>}
+              {socialLinks(portfolio).map((link) => (
+                <div key={link.label} className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-sm text-[#00dbe7]">link</span>
+                  <a href={link.href} target="_blank" rel="noopener noreferrer" className="hover:text-[#00dbe7] hover:underline">{link.label}</a>
+                </div>
+              ))}
             </div>
           </section>
 
@@ -236,6 +250,9 @@ export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
                   </span>
                 );
               })}
+              {skillsList.length === 0 && (
+                <p className="font-['JetBrains_Mono'] text-xs text-[#b9cacb]">Chưa có kỹ năng nào.</p>
+              )}
             </div>
           </section>
 

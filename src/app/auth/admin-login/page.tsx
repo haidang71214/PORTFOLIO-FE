@@ -25,7 +25,7 @@ export default function AdminLoginPage() {
     e.preventDefault();
     try {
       const res = await loginMutation(form).unwrap();
-      const user = res.response.user;
+      const user = res.user;
       
       if (user.role !== "admin") {
         dispatch(clearLoginToken());

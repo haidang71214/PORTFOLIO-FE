@@ -22,20 +22,20 @@ export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
 
     // ─── POST /auth/login ───────────────────────────────
-    // Request: { email, password }
-    // Response: { response: { token, refreshToken, user } }
+    // Request: { username, password } — username trên hệ thống chính là email
+    // Response: { accessToken, refreshToken, user }
     login: builder.mutation<LoginResponse, LoginRequest>({
-      query: (params) => ({
+      query: ({ email, password }) => ({
         url: authEndpoint.LOGIN,
         method: "POST",
-        body: params,
+        body: { username: email, password },
       }),
       invalidatesTags: ["User"],
     }),
 
     // ─── POST /auth/register ────────────────────────────
     // Request: multipart/form-data (có thể upload ảnh)
-    // Response: { result: { data: AuthUser } }
+    // Response: AuthUser
     register: builder.mutation<RegisterResponse, RegisterRequest>({
       query: (params) => {
         const formData = new FormData();
@@ -133,7 +133,7 @@ export const authApi = baseApi.injectEndpoints({
           formData: true,
         };
       },
-      invalidatesTags: ["User"],
+      invalidatesTags: ["User", "Profile"],
     }),
 
     // ─── GET /users ────────────────────────────────────────

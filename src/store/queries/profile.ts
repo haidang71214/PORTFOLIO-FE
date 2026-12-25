@@ -125,11 +125,11 @@ export const profileApi = baseApi.injectEndpoints({
         const fd = new FormData();
         if (params.id)              fd.append("id", params.id);
         fd.append("name", params.name);
-        if (params.organization)    fd.append("organization", params.organization);
-        if (params.issue_date)      fd.append("issue_date", params.issue_date);
-        if (params.expiration_date) fd.append("expiration_date", params.expiration_date);
-        if (params.credential_id)   fd.append("credential_id", params.credential_id);
-        if (params.credential_url)  fd.append("credential_url", params.credential_url);
+        if (params.organization !== undefined)    fd.append("organization", params.organization);
+        if (params.issue_date !== undefined)      fd.append("issue_date", params.issue_date);
+        if (params.expiration_date !== undefined) fd.append("expiration_date", params.expiration_date);
+        if (params.credential_id !== undefined)   fd.append("credential_id", params.credential_id);
+        if (params.credential_url !== undefined)  fd.append("credential_url", params.credential_url);
         if (params.image)           fd.append("image", params.image);
         return { url: profileEndpoint.UPDATE_CERT, method: "PATCH", body: fd, formData: true };
       },

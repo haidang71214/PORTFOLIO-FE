@@ -57,8 +57,8 @@ export default function ManagePortfolioPage() {
 
   // Populate form từ profile data có sẵn
   useEffect(() => {
-    if (profileData?.data) {
-      const p = profileData.data;
+    if (profileData) {
+      const p = profileData;
       setTitle(p.title ?? "");
       setBio(p.bio ?? "");
       setGithub(p.github ?? "");
@@ -88,12 +88,12 @@ export default function ManagePortfolioPage() {
 
     try {
       await updatePortfolio({
-        title: title.trim() || undefined,
-        bio: bio.trim() || undefined,
-        github: github.trim() || undefined,
-        linkedin: linkedin.trim() || undefined,
-        website: website.trim() || undefined,
-        location: location.trim() || undefined,
+        title: title.trim(),
+        bio: bio.trim(),
+        github: github.trim(),
+        linkedin: linkedin.trim(),
+        website: website.trim(),
+        location: location.trim(),
       }).unwrap();
       toast.success("Cập nhật portfolio thành công!");
     } catch (err: any) {

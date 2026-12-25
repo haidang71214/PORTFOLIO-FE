@@ -34,17 +34,15 @@ export const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     // ─── Login ────────────────────────────────────────────
-    // Response shape: { response: { token, refreshToken, user } }
+    // Response shape: { accessToken, refreshToken, user }
     builder.addMatcher(
       authApi.endpoints.login.matchFulfilled,
       (state, action) => {
-        const { token, refreshToken, user } = action.payload.response;
+        const { accessToken, user } = action.payload;
 
-        if (token) {
-          webStorageClient.setToken(token);
+        if (accessToken) {
+          webStorageClient.setToken(accessToken);
           // refreshToken được server set vào HttpOnly cookie tự động.
-          // Nếu server cũng trả về trong body (fallback) thì lưu thêm vào storage:
-          if (refreshToken) webStorageClient.setRefreshToken(refreshToken);
           webStorageClient.setUser(user);
           state.user = user;
           state.isAuthenticatedAccount = true;
@@ -85,10 +83,12 @@ export const authSlice = createSlice({
       },
     );
 
-    // Nếu /auth/me trả về lỗi (token hết hạn / không hợp lệ) → clear state
+    // /auth/me trả về 401 (token hết hạn / không hợp lệ) → clear state.
+    // Các lỗi khác (mất mạng, server lỗi, request trùng bị RTK bỏ qua) thì giữ phiên đăng nhập.
     builder.addMatcher(
       authApi.endpoints.getMe.matchRejected,
-      (state) => {
+      (state, action) => {
+        if ((action.payload as { status?: unknown } | undefined)?.status !== 401) return;
         state.user = undefined;
         state.isAuthenticatedAccount = false;
         webStorageClient.logout();
