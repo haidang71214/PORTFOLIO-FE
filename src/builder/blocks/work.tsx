@@ -220,8 +220,10 @@ export const CaseStudy: BlockView = ({ p, v }) => {
 // ── Video ─────────────────────────────────────────────────────────────
 export function Video({ url, name }: { url: string; name: string }) {
   const t = useT();
-  const { mode } = useRender();
+  const { mode, still } = useRender();
   const embed = embedUrl(url);
+  // Video không vào được giấy, để lại đường link
+  if (embed && still) return <a className="pf-pic pf-ph pf-r169 pf-video-ph" href={url}><span>{name || "Video"}<br />{url}</span></a>;
   if (!embed || mode === "thumb") return <span className="pf-pic pf-ph pf-r169 pf-video-ph">{mode === "edit" && <span>{t("Dán link YouTube hoặc Vimeo")}</span>}</span>;
   return <iframe className="pf-pic pf-r169" src={embed} title={name || "Video"} loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowFullScreen />;
 }

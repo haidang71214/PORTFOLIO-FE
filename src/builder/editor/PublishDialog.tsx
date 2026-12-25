@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, ExternalLink, Loader2, X } from "@/components/site/icons";
 import { toast } from "sonner";
+import { isLocal, useSiteAddress } from "@/utils/siteAddress";
+import { Takeaway } from "./Takeaway";
 import { useSavePageSettingsMutation } from "@/store/queries/builder";
 import type { EditorPage } from "../types";
 import { errorMessage } from "@/utils/errorMessage";
@@ -34,8 +36,9 @@ export function PublishDialog({ page, empty, onPublish, onClose, onCopied }: { p
   const [copied, setCopied] = useState(false);
   const [problem, setProblem] = useState("");
   const [saveSettings] = useSavePageSettingsMutation();
-  const link = `${window.location.origin}/p/${page.slug}`;
-  const local = /^(localhost|127\.)/.test(window.location.hostname);
+  const address = useSiteAddress();
+  const link = `${address}/p/${page.slug}`;
+  const local = isLocal(address);
   const live = !!page.publishedAt;
 
   const run = async (work: () => Promise<unknown>, done: string) => {
@@ -78,6 +81,7 @@ export function PublishDialog({ page, empty, onPublish, onClose, onCopied }: { p
           <button type="button" className="ed-btn" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? t("Đã chép") : t("Chép link")}</button>
           <a className="ed-btn" href={link} target="_blank" rel="noopener"><ExternalLink size={16} />{t("Mở thử")}</a></div>
         <label className="ed-check"><input type="checkbox" checked={page.isPublic} disabled={busy} onChange={(event) => { const isPublic = event.target.checked; run(() => saveSettings({ isPublic }).unwrap(), isPublic ? t("Link đã bật") : t("Link đã tắt, người ngoài không mở được")); }} />{t("Ai có link cũng xem được")}</label>
+        {page.isPublic && <Takeaway slug={page.slug} link={link} local={local} />}
       </>}
       {empty.length > 0 && <p className="ed-note">{t("Người xem chưa thấy {} {} vì hồ sơ của bạn chưa có dữ liệu cho phần đó.", empty.length > 1 ? t("các khối") : t("khối"), empty.join(", "))}</p>}
       {local && <p className="ed-hint">{t("Web đang chạy trên máy này, nên link chỉ mở được ở máy này cho tới khi đưa web lên mạng.")}</p>}

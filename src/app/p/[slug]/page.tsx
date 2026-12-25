@@ -1,26 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache } from "react";
 import { PageView } from "@/builder/PageView";
+import { loadPage } from "@/builder/load";
 import { pageLang } from "@/builder/theme";
-import type { PublicPage } from "@/builder/types";
 import { VisitCounter } from "@/builder/VisitCounter";
 import { str } from "@/builder/utils";
-import { BASE_URL } from "@/constants";
-import { builderEndpoint } from "@/constants/endpoints";
 import { loadFestivals } from "@/festival/load";
 import { PortfolioFestival } from "@/festival/PortfolioFestival";
 import { pageTranslate } from "@/i18n/page-words";
 
 type Props = { params: Promise<{ slug: string }> };
-
-const loadPage = cache(async (slug: string): Promise<PublicPage | null> => {
-  // Trang phải đổi ngay sau khi chủ trang xuất bản hoặc tắt link
-  const response = await fetch(`${BASE_URL}${builderEndpoint.PUBLIC_PAGE(slug)}`, { cache: "no-store" });
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error("Chưa tải được portfolio");
-  return (await response.json()).data;
-});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await loadPage((await params).slug);

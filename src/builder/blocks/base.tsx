@@ -17,6 +17,8 @@ export interface RenderContext {
   data: PortfolioData;
   components: Record<string, CustomComponent>;
   nav: { id: string; label: string }[];
+  /** Bản in: mọi thứ đứng yên và hiện đủ */
+  still?: boolean;
 }
 
 export const RenderCtx = createContext<RenderContext | null>(null);
@@ -56,14 +58,14 @@ export function Empty({ title, what }: { title?: string; what: string }) {
 
 export function Pic({ src, alt = "", className = "", label }: { src?: string | null; alt?: string; className?: string; label?: string }) {
   const t = useT();
-  const { mode } = useRender();
+  const { mode, still } = useRender();
   const { art, frame } = useContext(ArtCtx);
   const moving = useMotion();
   if (isImageSrc(src)) {
     const layered = moving && !art ? LAYERED_ART[src] : undefined;
     const scene = moving && !layered ? sceneFor(src, art) : undefined;
     // eslint-disable-next-line @next/next/no-img-element
-    const picture = <img className={scene || layered || frame ? "" : `pf-pic ${className}`} {...(mode === "thumb" ? { src: pictureAt(src, 480) } : layered ? { src: pictureAt(src, 960) } : { ...pictureSet(src), src })} alt={alt} loading={mode === "public" ? "lazy" : undefined} draggable={false} />;
+    const picture = <img className={scene || layered || frame ? "" : `pf-pic ${className}`} {...(mode === "thumb" ? { src: pictureAt(src, 480) } : layered ? { src: pictureAt(src, 960) } : { ...pictureSet(src), src })} alt={alt} loading={mode === "public" && !still ? "lazy" : undefined} draggable={false} />;
     if (!scene && !layered && !frame) return picture;
     return (
       <span className={`pf-pic pf-art ${frame ? `pf-frame-${frame}` : ""} ${className}`}>
@@ -116,32 +118,33 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
 
 /** Có nên cho chuyển động không: tắt với ảnh xem thử và người chọn giảm chuyển động */
 export function useMotion(): boolean {
-  const { mode } = useRender();
+  const { mode, still } = useRender();
   const [allowed, setAllowed] = useState(false);
   useEffect(() => {
-    if (mode === "thumb") return;
+    if (mode === "thumb" || still) return;
     const query = window.matchMedia(REDUCED);
     const update = () => setAllowed(!query.matches);
     update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
-  }, [mode]);
+  }, [mode, still]);
   return allowed;
 }
 
 /** true từ lúc phần tử cuộn vào màn hình */
 export function useSeen<T extends Element>(ref: RefObject<T | null>, once = true): boolean {
-  const [seen, setSeen] = useState(false);
+  const { still = false } = useRender();
+  const [seen, setSeen] = useState(still);
   useEffect(() => {
     const element = ref.current;
-    if (!element) return;
+    if (!element || still) return;
     const observer = new IntersectionObserver(([entry]) => {
       setSeen(entry.isIntersecting);
       if (entry.isIntersecting && once) observer.disconnect();
     }, { threshold: 0.2 });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [ref, once]);
+  }, [ref, once, still]);
   return seen;
 }
 

@@ -55,12 +55,13 @@ export const anchorOf = (blocks: Block[], index: number) => {
   return nth ? `${type}-${nth + 1}` : type;
 };
 
-export function PageFrame({ theme, data, components = {}, blocks = [], mode, className = "", children }: {
+export function PageFrame({ theme, data, components = {}, blocks = [], mode, still, className = "", children }: {
   theme: PageTheme;
   data: PortfolioData;
   components?: Record<string, CustomComponent>;
   blocks?: Block[];
   mode: RenderContext["mode"];
+  still?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -71,20 +72,20 @@ export function PageFrame({ theme, data, components = {}, blocks = [], mode, cla
     };
     const nav = blocks.flatMap((block, index) =>
       block.hidden || SKIP_IN_MENU.has(block.type) || !str(block.props, "title") || !hasData(block) ? [] : [{ id: anchorOf(blocks, index), label: str(block.props, "title") }]);
-    return { mode, data, components, nav: nav.slice(0, 7) };
-  }, [mode, data, components, blocks]);
+    return { mode, data, components, nav: nav.slice(0, 7), still };
+  }, [mode, data, components, blocks, still]);
   const lang = pageLang(theme);
   const root = useRef<HTMLDivElement>(null);
   // Khối ngoài màn hình thì mọi chuyển động CSS trong nó dừng lại
   useEffect(() => {
-    if (mode === "thumb" || !root.current) return;
+    if (mode === "thumb" || still || !root.current) return;
     const observer = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => target.toggleAttribute("data-away", !isIntersecting)), { rootMargin: "100px" });
     root.current.querySelectorAll(".pf-block").forEach((element) => observer.observe(element));
     return () => observer.disconnect();
-  }, [mode, blocks]);
+  }, [mode, blocks, still]);
   return (
     <PageLang.Provider value={lang}><RenderCtx.Provider value={context}>
-      <div ref={root} lang={lang === "zh" ? "zh-Hans" : lang} className={`pf ${portfolioFonts} pf-mode-${mode} ${className}`} data-style={styleId(theme.style)} style={themeVars(theme)}>{children}</div>
+      <div ref={root} lang={lang === "zh" ? "zh-Hans" : lang} className={`pf ${portfolioFonts} ${still ? "pf-still" : `pf-mode-${mode}`} ${className}`} data-style={styleId(theme.style)} style={themeVars(theme)}>{children}</div>
     </RenderCtx.Provider></PageLang.Provider>
   );
 }
@@ -122,7 +123,7 @@ export const placed = ({ pos }: Block): CSSProperties | undefined =>
   pos && { position: "absolute", left: pos.x, top: pos.y, width: pos.w, zIndex: pos.z, container: "pf / inline-size" };
 
 /** Trang người ngoài xem */
-export function PageView({ doc, data, mode = "public" }: { doc: PageDoc; data: PortfolioData; mode?: RenderContext["mode"] }) {
+export function PageView({ doc, data, mode = "public", still }: { doc: PageDoc; data: PortfolioData; mode?: RenderContext["mode"]; still?: boolean }) {
   const blocks = doc.blocks.filter((block) => !block.hidden);
   const view = (block: Block, style?: CSSProperties) => (
     <div key={block.id} id={mode === "public" ? anchorOf(blocks, blocks.indexOf(block)) : undefined} data-id={mode === "public" ? block.id : undefined} className={`pf-block pf-t-${block.type}`} style={style}>
@@ -130,7 +131,7 @@ export function PageView({ doc, data, mode = "public" }: { doc: PageDoc; data: P
     </div>
   );
   return (
-    <PageFrame theme={doc.theme} data={data} components={doc.components} blocks={blocks} mode={mode}>
+    <PageFrame theme={doc.theme} data={data} components={doc.components} blocks={blocks} mode={mode} still={still}>
       {doc.mode === "free" && mode !== "thumb"
         ? <FreeLayout blocks={blocks}>{view}</FreeLayout>
         : blocks.map((block) => view(block))}

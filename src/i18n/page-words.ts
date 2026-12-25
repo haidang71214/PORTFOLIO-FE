@@ -4,6 +4,7 @@ import { lookup, type Dict, type Locale, type Translate } from "./core";
 const en: Dict = {
   "Portfolio của {}": "Portfolio of {}",
   "Trang này đếm số lượt xem, không lưu bạn là ai.": "This page counts visits. It does not store who you are.",
+  "Quét mã hoặc mở link để xem bản đầy đủ, có chuyển động.": "Scan the code or open the link for the full version with motion.",
   "Chúc mừng năm mới {}": "Happy New Year {}",
   "{} đến {}": "{} to {}",
   "{} đến nay": "{} to now",
@@ -71,6 +72,7 @@ const en: Dict = {
 
 const zh: Dict = {
   "Trang này đếm số lượt xem, không lưu bạn là ai.": "本页面只统计访问次数，不会记录你是谁。",
+  "Quét mã hoặc mở link để xem bản đầy đủ, có chuyển động.": "扫码或打开链接，查看带动态效果的完整版。",
   "Chúc mừng năm mới {}": "{} 新年快乐",
   "Portfolio của {}": "{}的作品集",
   "{} đến {}": "{} 至 {}",

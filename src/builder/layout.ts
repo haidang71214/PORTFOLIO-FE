@@ -27,3 +27,24 @@ export function toFree(doc: PageDoc, heights: Record<string, number>): PageDoc {
 
 /** Về lại chế độ có hướng dẫn: xếp theo thứ tự nhìn từ trên xuống, vị trí tự do vẫn giữ */
 export const toGuided = (doc: PageDoc): PageDoc => ({ ...doc, mode: "guided", blocks: readingOrder(doc.blocks) });
+
+/** Bản in của trang tự do: nhóm khối chồng nhau nào nằm vắt qua hai trang giấy thì dời cả nhóm xuống trang sau */
+export function avoidPageBreaks(blocks: Block[], pageHeight: number): Block[] {
+  const groups: { top: number; bottom: number; blocks: Block[] }[] = [];
+  for (const block of readingOrder(blocks)) {
+    if (!block.pos) return blocks;
+    const { y, h } = block.pos;
+    const last = groups.at(-1);
+    if (last && y < last.bottom) {
+      last.blocks.push(block);
+      last.bottom = Math.max(last.bottom, y + h);
+    } else groups.push({ top: y, bottom: y + h, blocks: [block] });
+  }
+  let shift = 0;
+  return groups.flatMap(({ top, bottom, blocks: group }) => {
+    const height = bottom - top;
+    const inPage = (top + shift) % pageHeight;
+    if (height <= pageHeight && inPage + height > pageHeight) shift += pageHeight - inPage;
+    return group.map((block) => ({ ...block, pos: { ...block.pos!, y: block.pos!.y + shift } }));
+  });
+}

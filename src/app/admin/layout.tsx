@@ -15,6 +15,7 @@ const TABS: [string, string][] = [
   ["/admin/templates", "Mẫu"],
   ["/admin/tech", "Công nghệ"],
   ["/admin/festivals", "Dịp lễ"],
+  ["/admin/address", "Địa chỉ web"],
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
