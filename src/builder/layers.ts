@@ -37,7 +37,7 @@ export const LAYERED_ART: Record<string, LayeredScene> = {
       { src: "/art/pho-hoi-an/may.webp", box: [138, 125, 1398, 293], depth: 0.08, idle: "drift" },
       { src: "/art/pho-hoi-an/dieu.webp", box: [973, 161, 62, 231], depth: 0.16, idle: "float" },
       { src: "/art/pho-hoi-an/pho-xa.webp", box: [0, 432, 1536, 592], depth: 0.22 },
-      { src: "/art/pho-hoi-an/duong.webp", box: [0, 676, 1536, 196], depth: 0.5 },
+      { src: "/art/pho-hoi-an/duong.webp", box: [0, 676, 1536, 196], depth: 0.45 },
       { src: "/art/pho-hoi-an/nha.webp", box: [0, 160, 1536, 573], depth: 0.46 },
       { src: "/art/pho-hoi-an/nuoc.webp", box: [0, 870, 1536, 154], depth: 0.52 },
       { src: "/art/pho-hoi-an/nguoi.webp", box: [139, 510, 1092, 312], depth: 0.62 },

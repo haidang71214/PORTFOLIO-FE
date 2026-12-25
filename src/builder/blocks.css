@@ -78,6 +78,7 @@
 .pf-diorama-full .pf-diorama { border-radius: 0; max-height: 90svh; width: 100%; border-inline: 0; }
 .pf-block .pf-diorama-full figure, .pf-block .pf-diorama-full .pf-diorama { transform: none; rotate: none; }
 .pf-diorama-full figcaption { padding-inline: var(--pf-pad); }
+.pf-block[data-away] :is(*, *::before, *::after) { animation-play-state: paused !important; }
 .pf-layers img { position: absolute; max-width: none; will-change: transform; }
 @media (prefers-reduced-motion: no-preference) {
   .pf:not(.pf-mode-thumb) .pf-frame-float { animation: pf-frame-float 7s ease-in-out infinite; }
@@ -356,11 +357,11 @@
 .pf-logos-boxed { gap: 12px; } .pf-logos-boxed .pf-logo { background: var(--pf-soft); border-radius: var(--pf-radius); min-height: 116px; padding: 16px; }
 
 /* ── Theo ngành ────────────────────────────────────────── */
-.pf-layers { display: grid; gap: 10px; }
-.pf-layers li { list-style: none; }
-.pf-layers > li { display: grid; gap: 12px; padding: 22px clamp(18px, 3cqi, 32px); border-radius: var(--pf-radius); background: color-mix(in srgb, var(--pf-accent) 14%, var(--pf-bg)); }
-.pf-layers > li:nth-child(even) { background: var(--pf-soft); }
-.pf-layers .pf-chips li { background: var(--pf-bg); }
+.pf-skill-layers { display: grid; gap: 10px; }
+.pf-skill-layers li { list-style: none; }
+.pf-skill-layers > li { display: grid; gap: 12px; padding: 22px clamp(18px, 3cqi, 32px); border-radius: var(--pf-radius); background: color-mix(in srgb, var(--pf-accent) 14%, var(--pf-bg)); }
+.pf-skill-layers > li:nth-child(even) { background: var(--pf-soft); }
+.pf-skill-layers .pf-chips li { background: var(--pf-bg); }
 .pf-code { background: #1d2530; color: #e6ebf2; border-radius: var(--pf-radius); overflow: clip; min-width: 0; }
 .pf-prose + .pf-code { margin-top: 24px; } .pf .pf-prose + .pf-code { margin-top: 24px; }
 .pf .pf-code figcaption { margin: 0; padding: 12px 20px; color: #b7c2d0; border-bottom: 1px solid #37424f; }
@@ -497,7 +498,7 @@
   .pf-char { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pf-credits li { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) auto; }
   .pf-years > li, .pf-bigrows li { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
   .pf-lead { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 56px; }
-  .pf-layers > li { grid-template-columns: 200px minmax(0, 1fr); align-items: center; }
+  .pf-skill-layers > li { grid-template-columns: 200px minmax(0, 1fr); align-items: center; }
   .pf-collage { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .pf-footer-cols { display: grid; grid-template-columns: 2fr 1fr 1fr; }
 }

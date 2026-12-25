@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { runEffect, tooSlow, watchPace, weakDevice } from "../effects";
+import { pictureAt } from "../picture";
 import { ACTIONS, MAX_REGIONS, type Scene, type Weather } from "../scenes";
 
 const WEATHER: Record<Weather, number> = { none: 0, fireflies: 1, rain: 2, dust: 3, snow: 4 };
 const FRAME_MS = 1000 / 30;
-const MAX_WIDTH = 1536;
+const MAX_WIDTH = 1280;
+const MAX_WIDTH_WEAK = 720;
 
 const VERTEX = `
 attribute vec2 position;
@@ -161,41 +164,60 @@ export function LivingLayer({ src, scene }: { src: string; scene: Scene }) {
   // Chỉ giữ bộ vẽ khi tranh đang ở trên màn hình, vì trình duyệt giới hạn số bộ vẽ
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || !near) return;
-    let frame = 0;
-    let last = 0;
-    let stopped = false;
-    let gl: WebGLRenderingContext | null = null;
-    const picture = new Image();
-    picture.crossOrigin = "anonymous";
-    picture.onload = () => {
-      if (stopped) return;
-      const surface = document.createElement("canvas");
-      const shown = canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 1.5);
-      const scale = Math.min(1, Math.max(shown, canvas.clientHeight * picture.naturalWidth / picture.naturalHeight, 320) / picture.naturalWidth, MAX_WIDTH / picture.naturalWidth);
-      surface.width = canvas.width = Math.round(picture.naturalWidth * scale);
-      surface.height = canvas.height = Math.round(picture.naturalHeight * scale);
-      gl = surface.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-      const paint = canvas.getContext("2d");
-      const draw = gl && compile(gl, scene, picture);
-      if (!gl || !draw || !paint) return;
-      gl.viewport(0, 0, surface.width, surface.height);
-      const step = (now: number) => {
-        frame = requestAnimationFrame(step);
-        if (now - last < FRAME_MS - 2) return;
-        last = now;
-        draw(now / 1000);
-        paint.drawImage(surface, 0, 0);
+    if (!canvas || !near || tooSlow()) return;
+    return runEffect(() => {
+      let frame = 0;
+      let last = 0;
+      let stopped = false;
+      let gl: WebGLRenderingContext | null = null;
+      const picture = new Image();
+      picture.crossOrigin = "anonymous";
+      picture.onload = () => {
+        if (stopped) return;
+        const surface = document.createElement("canvas");
+        const resize = (width: number) => {
+          surface.width = canvas.width = Math.round(width);
+          surface.height = canvas.height = Math.round(width * picture.naturalHeight / picture.naturalWidth);
+          gl?.viewport(0, 0, surface.width, surface.height);
+        };
+        resize(Math.min(wanted, picture.naturalWidth));
+        gl = surface.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+        const paint = canvas.getContext("2d");
+        const draw = gl && compile(gl, scene, picture);
+        if (!gl || !draw || !paint) return;
+        gl.viewport(0, 0, surface.width, surface.height);
+        let reduced = false;
+        const pace = watchPace(() => {
+          // Máy không theo kịp: lần đầu vẽ nhỏ lại, lần sau trả về tranh tĩnh nằm bên dưới
+          if (!reduced) { reduced = true; resize(surface.width / 2); return; }
+          cancelAnimationFrame(frame);
+          setReady(false);
+        });
+        const step = (now: number) => {
+          frame = requestAnimationFrame(step);
+          pace(now);
+          if (now - last < FRAME_MS - 2) return;
+          last = now;
+          draw(now / 1000);
+          paint.drawImage(surface, 0, 0);
+        };
+        frame = requestAnimationFrame((now) => { step(now); setReady(true); });
       };
-      frame = requestAnimationFrame((now) => { step(now); setReady(true); });
-    };
-    picture.src = src;
-    return () => {
-      stopped = true;
-      picture.onload = null;
-      cancelAnimationFrame(frame);
-      gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    };
+      const shown = canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 1.5);
+      const cover = Math.max(shown, canvas.clientHeight * 1.5, 320);
+      const wanted = Math.min(cover, weakDevice() ? MAX_WIDTH_WEAK : MAX_WIDTH);
+      // Tranh pixel phải giữ bản gốc, thu nhỏ là vỡ ô
+      picture.src = scene.pixel ? src : pictureAt(src, wanted);
+      return () => {
+        stopped = true;
+        picture.onload = null;
+        cancelAnimationFrame(frame);
+        gl?.getExtension("WEBGL_lose_context")?.loseContext();
+        // Trả lại vùng nhớ của khung vẽ
+        canvas.width = canvas.height = 0;
+        setReady(false);
+      };
+    });
   }, [near, src, scene]);
 
   return <canvas ref={ref} className={`pf-living ${ready ? "is-ready" : ""}`} aria-hidden="true" />;

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Item } from "../types";
 import { isImageSrc, list, monthYear, str } from "../utils";
-import { Empty, Go, Marquee, Pic, Section, useMotion, useRender, type BlockView } from "./base";
+import { Empty, Go, Marquee, Pic, Section, useMotion, useSeen, useRender, type BlockView } from "./base";
 import { DragRow } from "./work";
 import { useT } from "@/i18n/page";
 
@@ -15,7 +15,9 @@ function AutoVoices({ items }: { items: Item[] }) {
   const t = useT();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const moving = useMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useSeen(ref, false);
+  const moving = useMotion() && seen;
   useEffect(() => {
     if (!moving || paused || items.length < 2) return;
     const timer = setInterval(() => setIndex((value) => (value + 1) % items.length), 5500);
@@ -23,7 +25,7 @@ function AutoVoices({ items }: { items: Item[] }) {
   }, [moving, paused, items.length]);
   const current = index % items.length;
   return (
-    <div className="pf-auto" onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+    <div ref={ref} className="pf-auto" onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <div className="pf-auto-stage">{items.map((item, position) => <div key={position} className={position === current ? "on" : ""} aria-hidden={position !== current}><Voice item={item} className="pf-voice-big" /></div>)}</div>
       <div className="pf-tabs">{items.map((item, position) => <button key={position} type="button" aria-pressed={position === current} onClick={() => setIndex(position)}>{item.name || t("Lời {}", position + 1)}</button>)}</div>
     </div>

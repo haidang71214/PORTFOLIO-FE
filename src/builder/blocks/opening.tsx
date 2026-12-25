@@ -7,7 +7,9 @@ import { useT } from "@/i18n/page";
 
 // ── Ảnh bìa ───────────────────────────────────────────────────────────
 function Roles({ roles }: { roles: string[] }) {
-  const moving = useMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  const seen = useSeen(ref, false);
+  const moving = useMotion() && seen;
   const [index, setIndex] = useState(0);
   useEffect(() => {
     if (!moving || roles.length < 2) return;
@@ -15,7 +17,7 @@ function Roles({ roles }: { roles: string[] }) {
     return () => clearInterval(timer);
   }, [moving, roles.length]);
   return (
-    <span className="pf-roles">
+    <span ref={ref} className="pf-roles">
       <span className="pf-sr">{roles.join(", ")}</span>
       <span key={index} className={index ? "pf-role-in" : ""} aria-hidden="true">{roles[index % roles.length]}</span>
     </span>
