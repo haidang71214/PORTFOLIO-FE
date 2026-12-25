@@ -156,6 +156,50 @@ export const ART_SCENES: Record<string, Scene> = {
       { do: "swing", x: 0.417, y: 0.4, rx: 0.02, ry: 0.05, amount: 0.05, speed: 1 },
     ],
   },
+  "/art/sinh-vien.webp": {
+    regions: [
+      { do: "bob", x: 0.26, y: 0.33, rx: 0.08, ry: 0.09, amount: 0.012, speed: 1.6 },
+      { do: "bob", x: 0.46, y: 0.27, rx: 0.09, ry: 0.11, amount: 0.012, speed: 1.3 },
+      { do: "bob", x: 0.645, y: 0.35, rx: 0.07, ry: 0.09, amount: 0.012, speed: 1.8 },
+      { do: "bob", x: 0.8, y: 0.34, rx: 0.07, ry: 0.07, amount: 0.012, speed: 1 },
+      { do: "breathe", x: 0.31, y: 0.7, rx: 0.08, ry: 0.22, amount: 0.012, speed: 1.9 },
+      { do: "breathe", x: 0.45, y: 0.68, rx: 0.08, ry: 0.24, amount: 0.012, speed: 1.6 },
+      { do: "breathe", x: 0.59, y: 0.71, rx: 0.08, ry: 0.2, amount: 0.012, speed: 1.7 },
+      { do: "grow", x: 0.18, y: 0.77, rx: 0.05, ry: 0.07, amount: 0.008, speed: 1.2 },
+    ],
+  },
+  "/art/marketing.webp": {
+    regions: [
+      { do: "breathe", x: 0.47, y: 0.55, rx: 0.3, ry: 0.42, amount: 0.012, speed: 3 },
+      { do: "bob", x: 0.8, y: 0.25, rx: 0.1, ry: 0.15, amount: 0.012, speed: 1.4 },
+      { do: "bob", x: 0.67, y: 0.13, rx: 0.06, ry: 0.09, amount: 0.012, speed: 2 },
+      { do: "bob", x: 0.885, y: 0.46, rx: 0.09, ry: 0.11, amount: 0.012, speed: 1.7 },
+      { do: "bob", x: 0.925, y: 0.15, rx: 0.06, ry: 0.09, amount: 0.012, speed: 1.2 },
+      { do: "bob", x: 0.94, y: 0.8, rx: 0.07, ry: 0.11, amount: 0.012, speed: 1.5 },
+    ],
+  },
+  "/art/nhiep-anh.webp": {
+    regions: [
+      { do: "water", x: 0.62, y: 0.78, rx: 0.42, ry: 0.13, amount: 0.004, speed: 1.6 },
+      { do: "glow", x: 0.64, y: 0.55, rx: 0.2, ry: 0.24, amount: 0.12, speed: 0.5 },
+      { do: "breathe", x: 0.245, y: 0.72, rx: 0.06, ry: 0.13, amount: 0.005, speed: 1.4 },
+      { do: "grow", x: 0.88, y: 0.9, rx: 0.16, ry: 0.1, amount: 0.006, speed: 1.2 },
+      { do: "bob", x: 0.48, y: 0.245, rx: 0.08, ry: 0.06, amount: 0.01, speed: 0.9 },
+    ],
+  },
+  "/art/luat.webp": {
+    weather: "dust",
+    regions: [
+      { do: "glow", x: 0.655, y: 0.54, rx: 0.16, ry: 0.22, amount: 0.12, speed: 0.4 },
+      { do: "glow", x: 0.35, y: 0.86, rx: 0.4, ry: 0.16, amount: 0.07, speed: 0.6 },
+    ],
+  },
+  "/art/kinh-te.webp": {
+    regions: [
+      { do: "glow", x: 0.365, y: 0.18, rx: 0.12, ry: 0.17, amount: 0.12, speed: 0.5 },
+      { do: "water", x: 0.5, y: 0.75, rx: 0.7, ry: 0.35, amount: 0.004, speed: 0.7 },
+    ],
+  },
 };
 
 /** Kiểu chuyển động cho ảnh người dùng tự tải lên */

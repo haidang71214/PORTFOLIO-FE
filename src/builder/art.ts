@@ -1,0 +1,20 @@
+/** Tranh có sẵn để người dùng đặt tạm vào trang, hoặc giữ luôn */
+export const ART_LIBRARY = [
+  { src: "/art/rung-dem.webp", name: "Rừng đêm" },
+  { src: "/art/pho-hoi-an.webp", name: "Chiều phố Hội" },
+  { src: "/art/nguoi-gac-rung.webp", name: "Người gác rừng" },
+  { src: "/art/xuong-doc.webp", name: "Xuống dốc" },
+  { src: "/art/pixel-giao-hang.webp", name: "Người giao hàng" },
+  { src: "/art/son-mai.webp", name: "Đôi hạc" },
+  { src: "/art/so-phac-thao.webp", name: "Gánh hàng rong" },
+  { src: "/art/nha-may-code.webp", name: "Nhà máy code" },
+  { src: "/art/ap-phich-but-chi.webp", name: "Bút chì" },
+  { src: "/art/nha-bao-cho-noi.webp", name: "Chợ nổi" },
+  { src: "/art/san-benh-vien.webp", name: "Sân bệnh viện" },
+  { src: "/art/nha-ong.webp", name: "Nhà ống" },
+  { src: "/art/sinh-vien.webp", name: "Ngày tốt nghiệp" },
+  { src: "/art/marketing.webp", name: "Chiếc loa" },
+  { src: "/art/nhiep-anh.webp", name: "Hoàng hôn trên hồ" },
+  { src: "/art/luat.webp", name: "Hành lang nắng" },
+  { src: "/art/kinh-te.webp", name: "Dãy núi số liệu" },
+];
