@@ -13,15 +13,15 @@ const LAYERS: (Pick<PictureLayer, "depth" | "idle"> & { name: string; src: strin
 ];
 
 /** Mọi người cùng ghép một toà tháp bằng khung tranh, đúng việc trang web này làm */
-export function HomeHero({ children }: { children: ReactNode }) {
+export function FrameTower({ children }: { children: ReactNode }) {
   const art = useRef<HTMLDivElement>(null);
   useLayerDrift(art, LAYERS, !useReducedMotion());
   return (
-    <section className="hm-hero">
+    <section className="hm-tower">
       <div ref={art} className="hm-art" aria-hidden="true"><div>
         {LAYERS.map(({ name, src }) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={name} src={src} alt="" draggable={false} className={`hm-${name}`} fetchPriority={name === "thap" ? "high" : undefined} />
+          <img key={name} src={src} alt="" draggable={false} className={`hm-${name}`} fetchPriority="low" />
         ))}
       </div></div>
       <div className="st-wrap hm-copy">{children}</div>
