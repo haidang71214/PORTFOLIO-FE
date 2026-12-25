@@ -40,7 +40,7 @@ export default function TemplatesPage() {
         <p className="st-muted" role="status">{shown.length} mẫu</p>
         {shown.length
           ? <ul className="st-tpls">{shown.map((item) => <li key={item.id}><TemplateCard item={item} /></li>)}</ul>
-          : <div className="st-empty"><h2>Chưa có mẫu nào khớp</h2><p className="st-lead">Thử bỏ bớt điều kiện, hoặc mở một mẫu gần giống rồi đổi phong cách trong trình ghép.</p><button type="button" className="st-btn" onClick={clear}>Xem tất cả mẫu</button></div>}
+          : <div className="st-empty is-search"><h2>Chưa có mẫu nào khớp</h2><p className="st-lead">Thử bỏ bớt điều kiện, hoặc mở một mẫu gần giống rồi đổi phong cách trong trình ghép.</p><button type="button" className="st-btn" onClick={clear}>Xem tất cả mẫu</button></div>}
       </div>
     </div>
   );

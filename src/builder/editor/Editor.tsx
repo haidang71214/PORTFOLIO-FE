@@ -8,7 +8,7 @@ import { useGetMyComponentsQuery } from "@/store/queries/builder";
 import { blockType } from "../catalog";
 import { CANVAS, canvasHeight, toFree, toGuided } from "../layout";
 import { PageView } from "../PageView";
-import { PROFESSIONS, newBlock, starterBlocks } from "../professions";
+import { PROFESSIONS, firstProps, newBlock, starterBlocks } from "../professions";
 import { docFrom, type PageTemplate } from "../templates";
 import type { Block, EditorPage, PageDoc, PageTheme, PortfolioData } from "../types";
 import { uid } from "../utils";
@@ -105,7 +105,7 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
   const add = (picked: Picked) => {
     if (wasDragged.current) return;
     if (doc.blocks.length >= 80) return void toast.error("Trang có tối đa 80 khối");
-    insert(newBlock(picked.type, picked.variant));
+    insert(newBlock(picked.type, picked.variant, firstProps(picked.type, doc.theme.profession)));
     if (window.innerWidth < 900) setPanel(null);
   };
   const remove = useCallback((id: string) => {
@@ -175,7 +175,7 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
     return target ? blocks.indexOf(target) : blocks.length;
   };
   const grabNew = (event: React.PointerEvent, picked: Picked, label: string) => startDrag(event, label, (at, point) => {
-    const block = newBlock(picked.type, picked.variant);
+    const block = newBlock(picked.type, picked.variant, firstProps(picked.type, doc.theme.profession));
     if (!free) return insert(block, realIndex(doc.blocks, at));
     const box = frame.current!.getBoundingClientRect();
     const zoom = box.width / CANVAS;
@@ -311,7 +311,7 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
         {panel && (
           <div className="ed-panel ed-side">
             <header><h2>{PANELS.find(([id]) => id === panel)![1]}</h2><button type="button" className="ed-icon" aria-label="Đóng bảng" onClick={() => setPanel(null)}><X size={18} /></button></header>
-            {panel === "add" && <CatalogPanel theme={doc.theme} hasMenu={doc.blocks.some((block) => block.type === "menu")} hasFooter={doc.blocks.some((block) => block.type === "footer")} onAdd={add} onGrab={grabNew} onProfession={(id) => setTheme({ profession: id })} />}
+            {panel === "add" && <CatalogPanel theme={doc.theme} used={doc.blocks.map((block) => `${block.type}/${block.variant}`).join(" ")} onAdd={add} onGrab={grabNew} onProfession={(id) => setTheme({ profession: id })} />}
             {panel === "layers" && <LayersPanel blocks={doc.blocks} selected={selected} onSelect={(id) => { setSelected(id); frame.current?.querySelector(`[data-block="${id}"]`)?.scrollIntoView({ block: "center" }); }} onOrder={order} onHide={hide} onRemove={remove} />}
             {panel === "theme" && <ThemePanel theme={doc.theme} onChange={setTheme} />}
             {panel === "mine" && <MinePanel components={mine} theme={doc.theme} used={new Set(doc.blocks.map((block) => String(block.props.componentId ?? "")))} onAdd={(id) => insert(newBlock("custom", "medium", { componentId: id }))} />}

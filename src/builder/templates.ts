@@ -35,16 +35,48 @@ const BIOS: Record<string, string> = {
   "bep": "Tôi nấu món Việt theo mùa, từ nguyên liệu của các vườn gần thành phố.",
   "sinh-vien": "Tôi vừa ra trường, thích học nhanh và làm việc cùng đội nhỏ.",
 };
-const sampleFor = (title: string, job = ""): PortfolioData => ({ ...SAMPLE_DATA, owner: { ...SAMPLE_DATA.owner, title, bio: BIOS[job] ?? SAMPLE_DATA.owner.bio } });
+/** Dự án ví dụ theo nghề: [tên, mô tả, tranh] */
+const WORKS: Record<string, [title: string, description: string, picture: string][]> = {
+  "thiet-ke": [["Tiệm sách Mở", "Bộ nhận diện ba màu cho một tiệm sách trong ngõ.", "ap-phich-but-chi"], ["Lịch Tết sơn mài", "Mười hai tháng, mười hai cảnh quê.", "son-mai"], ["Chợ hoa cuối năm", "Áp phích cho phiên chợ của khu phố.", "marketing"]],
+  "lam-game": [["Người gác rừng", "Game phiêu lưu, vẽ bối cảnh và nhân vật chính.", "rung-dem"], ["Giao hàng mái nhà", "Pixel art và thiết kế màn chơi.", "pixel-giao-hang"], ["Hành tinh san hô", "Thiết kế thế giới và phương tiện.", "hanh-tinh"]],
+  "hoat-hinh": [["Xuống dốc", "Phim ngắn, diễn hoạt và vẽ nền.", "xuong-doc"], ["Chiều phố Hội", "Cảnh nền ghép từ nhiều lớp.", "pho-hoi-an"], ["Đôi hạc", "Hoạt cảnh theo lối tranh sơn mài.", "son-mai"]],
+  "bao-chi": [["Người ở lại trên sông", "Loạt phóng sự ảnh về chợ nổi.", "nha-bao-cho-noi"], ["Hàng rong", "Ký hoạ và lời kể của người bán.", "so-phac-thao"], ["Phố cũ", "Chuyện những căn nhà trăm tuổi.", "pho-hoi-an"]],
+  "kinh-te": [["Bảng theo dõi dòng tiền", "Gộp số liệu ba cửa hàng về một chỗ.", "kinh-te"], ["Khảo sát giá thuê", "So giá mặt bằng theo từng tuyến phố.", "pho-hoi-an"], ["Sổ tay cho chủ tiệm", "Hướng dẫn đọc báo cáo trong mười phút.", "sinh-vien"]],
+  "marketing": [["Mùa hoa tháng Chạp", "Chiến dịch mở bán cho một vườn hoa.", "marketing"], ["Tuần lễ sách", "Áp phích và nội dung mạng xã hội.", "ap-phich-but-chi"], ["Phố đi bộ", "Sự kiện cuối tuần cho các hàng quán.", "pho-hoi-an"]],
+  "nhiep-anh": [["Đầu nguồn", "Bộ ảnh phong cảnh vùng cao.", "nhiep-anh"], ["Sau cơn mưa", "Phim ngắn về một thị trấn dốc.", "xuong-doc"], ["Trên sông", "Chân dung người đi chợ sớm.", "nha-bao-cho-noi"]],
+  "kien-truc": [["Nhà ống có vườn", "Giếng trời và cây xanh suốt ba tầng.", "nha-ong"], ["Sân bệnh viện", "Khoảng xanh cho người chờ khám.", "san-benh-vien"], ["Nhà phố cổ", "Sửa lại mặt tiền, giữ mái ngói cũ.", "pho-hoi-an"]],
+  "giao-vien": [["Sách dựng hình", "Cả lớp cùng làm một cuốn sách biết đứng lên.", "lop-hoc"], ["Vẽ để nhớ", "Học từ vựng qua ký hoạ.", "so-phac-thao"], ["Câu lạc bộ đọc sách", "Mỗi tuần một cuốn, đọc cùng nhau.", "sinh-vien"]],
+  "y-te": [["Góc vườn trị liệu", "Giờ đi dạo cho người bệnh lớn tuổi.", "san-benh-vien"], ["Sổ tay chăm sóc tại nhà", "Viết cho người thân, dễ hiểu và có hình.", "so-phac-thao"], ["Khám lưu động", "Những chuyến đi về vùng sông nước.", "nha-bao-cho-noi"]],
+  "luat": [["Sổ tay thuê nhà", "Giải thích hợp đồng bằng lời thường.", "luat"], ["Tư vấn cho hộ kinh doanh", "Buổi hỏi đáp mỗi tháng.", "pho-hoi-an"], ["Quyền của người giao hàng", "Tài liệu ngắn cho lao động tự do.", "pixel-giao-hang"]],
+  "bep": [["Thực đơn mùa mưa", "Tám món ấm bụng cho quán nhỏ.", "dau-bep"], ["Xe hàng đầu ngõ", "Món ăn sáng bán từ chiếc xe cũ.", "pho-hoi-an"], ["Trái cây miền Tây", "Món tráng miệng theo mùa.", "nha-bao-cho-noi"]],
+  "sinh-vien": [["Đồ án tốt nghiệp", "Làm cùng ba bạn trong một học kỳ.", "sinh-vien"], ["Áp phích câu lạc bộ", "Bộ áp phích cho ngày hội trường.", "ap-phich-but-chi"], ["Mùa hè tình nguyện", "Ghi lại một tháng ở vùng cao.", "nhiep-anh"]],
+};
+/** Hồ sơ ví dụ gốc là của lập trình viên, nghề khác thì đổi sang nội dung dùng chung */
+const GENERAL: Partial<PortfolioData> = {
+  skills: ["Lên kế hoạch", "Làm việc nhóm", "Trình bày ý tưởng", "Viết rõ ràng", "Tiếng Anh", "Quản lý thời gian"].map((name, index) => ({ ...SAMPLE_DATA.skills[index], name, category: index < 3 ? "Công việc" : "Kỹ năng chung" })),
+  experiences: SAMPLE_DATA.experiences.map((item, index) => ({ ...item, ...[
+    { position: "Phụ trách chính", description: "Nhận việc từ khâu ý tưởng tới lúc bàn giao." },
+    { position: "Thành viên nhóm", description: "Làm cùng khách hàng nhỏ và các cửa hàng trong phố." },
+    { position: "Thực tập sinh", description: "Học nghề, hỗ trợ các anh chị đi trước." },
+  ][index] })),
+  certificates: SAMPLE_DATA.certificates.map((item, index) => index ? item : { ...item, name: "Chứng chỉ nghề nghiệp" }),
+};
+const sampleFor = (title: string, job = ""): PortfolioData => ({
+  ...SAMPLE_DATA,
+  ...(job && job !== "lap-trinh" ? GENERAL : {}),
+  owner: { ...SAMPLE_DATA.owner, title, bio: BIOS[job] ?? SAMPLE_DATA.owner.bio },
+  projects: WORKS[job]?.map(([name, description, picture], index) => ({ ...SAMPLE_DATA.projects[index], title: name, description, thumbnail: `/art/${picture}.webp`, tech: [], github_url_fe: null })) ?? SAMPLE_DATA.projects,
+});
 
 const art = (name: string) => `/art/${name}.webp`;
 const pic = (name: string, label: string, body = "") => ({ image: art(name), name: label, body });
-const DRAWN = ["rung-dem", "xuong-doc", "pixel-giao-hang", "son-mai", "so-phac-thao", "ap-phich-but-chi"].map(art);
+const DRAWN = ["rua-dam-lay", "xuong-doc", "pixel-giao-hang", "son-mai", "hanh-tinh", "ap-phich-but-chi"].map(art);
 const SHOWN: Record<string, BlockProps> = {
   games: { items: [
     { name: "Người gác rừng", image: art("rung-dem"), role: "Vẽ bối cảnh và nhân vật chính", platform: "PC", year: "2026", url: "" },
     { name: "Giao hàng mái nhà", image: art("pixel-giao-hang"), role: "Pixel art, thiết kế màn chơi", platform: "Điện thoại", year: "2025", url: "" },
-    { name: "Xuống dốc", image: art("xuong-doc"), role: "Hoạt cảnh mở đầu", platform: "Web", year: "2024", url: "" },
+    { name: "Hành tinh san hô", image: art("hanh-tinh"), role: "Thiết kế thế giới", platform: "PC", year: "2024", url: "" },
+    { name: "Rùa đầm lầy", image: art("rua-dam-lay"), role: "Vẽ trùm và bối cảnh", platform: "PC", year: "2024", url: "" },
   ] },
   character: { title: "Người gác rừng", role: "Nhân vật chính", body: "Giữ đèn cho khu rừng khỏi tắt. Áo lá che gần hết người, chỉ chiếc đèn là luôn sáng.", items: [pic("nguoi-gac-rung", "Bản thiết kế"), pic("rung-dem", "Trong cảnh"), pic("so-phac-thao", "Ký hoạ")] },
   process: { items: [pic("so-phac-thao", "Phác thảo", "Đi chợ ký hoạ để lấy dáng người."), pic("nguoi-gac-rung", "Thiết kế", "Chốt trang phục và bảng màu."), pic("rung-dem", "Hoàn thiện", "Đặt nhân vật vào ánh sáng thật của cảnh.")] },
@@ -61,10 +93,27 @@ const SHOWN: Record<string, BlockProps> = {
   education: { items: [{ name: "Đại học Sông Xanh", degree: "Tốt nghiệp loại giỏi", time: "2020 đến 2024", body: "Đồ án cuối khoá làm cùng ba bạn." }, { name: "Khoá học buổi tối", degree: "Chứng nhận hoàn thành", time: "2023", body: "" }] },
   quote: { quote: "Làm chậm một chút để người đọc hiểu nhanh hơn.", name: "" },
 };
+/** Nội dung ví dụ để xem thử một khối */
+export const demoProps = (type: string): BlockProps | undefined => SHOWN[type];
+
+/** Vài nghề cần tranh ví dụ riêng cho đúng việc */
+const SHOWN_FOR: Record<string, Record<string, BlockProps>> = {
+  bep: { gallery: { images: ["dau-bep", "pho-hoi-an", "nha-bao-cho-noi", "so-phac-thao"].map(art) } },
+  "nhiep-anh": { gallery: { images: ["nhiep-anh", "dem-long-den", "pho-hoi-an", "nha-bao-cho-noi", "xuong-doc", "kinh-te"].map(art) } },
+  "kien-truc": {
+    gallery: { images: ["nha-ong", "pho-hoi-an", "san-benh-vien", "luat"].map(art) },
+    beforeafter: { before: art("so-phac-thao"), after: art("pho-hoi-an") },
+    casestudy: { title: "Nhà ống có vườn", image: art("nha-ong"), problem: "Nhà dài và hẹp, phòng giữa tối cả ngày.", solution: "Mở giếng trời ở giữa, trồng cây suốt ba tầng.", result: "Ban ngày không phải bật đèn, mùa hè mát hơn." },
+  },
+  "giao-vien": { gallery: { images: ["lop-hoc", "so-phac-thao", "sinh-vien", "pho-hoi-an"].map(art) } },
+  "sinh-vien": { gallery: { images: ["sinh-vien", "ap-phich-but-chi", "pho-hoi-an"].map(art) } },
+  "bao-chi": { gallery: { images: ["nha-bao-cho-noi", "so-phac-thao", "pho-hoi-an", "dem-long-den"].map(art) } },
+};
+
 const NO_ART_COVER: Record<string, string> = { "nhiep-anh": "xuong-doc", "kinh-te": "nha-ong", "giao-vien": "pho-hoi-an", luat: "nha-bao-cho-noi", "sinh-vien": "so-phac-thao" };
 const demoOf = (doc: PageDoc): PageDoc => ({ ...doc, blocks: doc.blocks.map((block) => {
   const cover = NO_ART_COVER[doc.theme.profession ?? ""];
-  const props = { ...block.props, ...SHOWN[block.type] };
+  const props = { ...block.props, ...SHOWN[block.type], ...SHOWN_FOR[doc.theme.profession ?? ""]?.[block.type] };
   if (block.type === "hero" && !props.image && cover) props.image = art(cover);
   return { ...block, props };
 }) });

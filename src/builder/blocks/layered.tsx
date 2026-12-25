@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { LayeredScene, PictureLayer } from "../layers";
 
 /** Lớp gần nhất trôi tối đa bấy nhiêu phần bề ngang tranh */
@@ -15,12 +15,12 @@ const idleOf = (kind: PictureLayer["idle"], time: number): [x: number, y: number
   return [0, 0, 0];
 };
 
-/** Các lớp trôi lệch nhau theo chuột, theo cuộn trang, và tự trôi rất chậm */
-export function LayeredPicture({ scene }: { scene: LayeredScene }) {
-  const ref = useRef<HTMLSpanElement>(null);
+/**
+ * Các lớp trôi lệch nhau theo chuột, theo cuộn trang, và tự trôi rất chậm.
+ * Phần tử con đầu tiên của `ref` là sân khấu, mỗi con của nó là một lớp.
+ */
+export function useLayerDrift(ref: RefObject<HTMLElement | null>, layers: Pick<PictureLayer, "depth" | "idle">[], on = true) {
   const [near, setNear] = useState(false);
-  const [loaded, setLoaded] = useState(0);
-  const { width, height, layers } = scene;
 
   useEffect(() => {
     const root = ref.current;
@@ -28,11 +28,11 @@ export function LayeredPicture({ scene }: { scene: LayeredScene }) {
     const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: "120px" });
     observer.observe(root);
     return () => observer.disconnect();
-  }, []);
+  }, [ref]);
 
   useEffect(() => {
     const root = ref.current;
-    if (!root || !near) return;
+    if (!root || !near || !on) return;
     const stage = root.firstElementChild as HTMLElement;
     const pictures = Array.from(stage.children) as HTMLElement[];
     const mouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -68,7 +68,15 @@ export function LayeredPicture({ scene }: { scene: LayeredScene }) {
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", follow);
     };
-  }, [near, layers]);
+  }, [ref, near, on, layers]);
+  return near;
+}
+
+export function LayeredPicture({ scene }: { scene: LayeredScene }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [loaded, setLoaded] = useState(0);
+  const { width, height, layers } = scene;
+  const near = useLayerDrift(ref, layers);
 
   return (
     <span ref={ref} className={`pf-layers ${loaded >= layers.length ? "is-ready" : ""}`} aria-hidden="true">

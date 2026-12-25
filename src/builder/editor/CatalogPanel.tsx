@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { Search, Sparkles } from "lucide-react";
 import { BLOCK_TYPES, GROUPS, blockType, type BlockType, type Variant } from "../catalog";
-import { PROFESSIONS, suggestedFor } from "../professions";
+import { PROFESSIONS, firstProps, suggestedFor } from "../professions";
+import { demoProps } from "../templates";
 import type { PageTheme } from "../types";
 import { Thumb } from "./Thumb";
 
@@ -11,10 +12,10 @@ export interface Picked { type: string; variant: string }
 
 const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 
-export function CatalogPanel({ hasMenu, hasFooter, theme, onAdd, onGrab, onProfession }: {
+export function CatalogPanel({ used, theme, onAdd, onGrab, onProfession }: {
   theme: PageTheme;
-  hasMenu: boolean;
-  hasFooter: boolean;
+  /** Các mẫu đang có trên trang, dạng "loại/mẫu" */
+  used: string;
   onAdd: (picked: Picked) => void;
   onGrab: (event: React.PointerEvent, picked: Picked, label: string) => void;
   onProfession: (id: string) => void;
@@ -23,12 +24,13 @@ export function CatalogPanel({ hasMenu, hasFooter, theme, onAdd, onGrab, onProfe
   const [group, setGroup] = useState<string>(profession ? "goi-y" : GROUPS[0].id);
   const [query, setQuery] = useState("");
   const [movingOnly, setMovingOnly] = useState(false);
+  const heroProps = useMemo(() => firstProps("hero", theme.profession), [theme.profession]);
   // Đổi màu trong bảng giao diện không cần vẽ lại cả danh mục từng nấc một
   const card = (type: BlockType, variant: Variant) => (
     <li key={`${type.id}-${variant.id}`}>
       <button type="button" className="ed-card" onClick={() => onAdd({ type: type.id, variant: variant.id })}
         onPointerDown={(event) => onGrab(event, { type: type.id, variant: variant.id }, `${type.name}: ${variant.name}`)}>
-        <Thumb type={type.id} variant={variant.id} theme={theme} />
+        <Thumb type={type.id} variant={variant.id} theme={theme} props={type.id === "hero" ? heroProps : demoProps(type.id)} />
         <span>{variant.name}{variant.animated && <em>động</em>}</span>
       </button>
     </li>
@@ -38,10 +40,11 @@ export function CatalogPanel({ hasMenu, hasFooter, theme, onAdd, onGrab, onProfe
   const sections = useMemo(() => {
     const fits = (type: BlockType, variant: Variant) => (!movingOnly || variant.animated) && (!words || plain(`${type.name} ${variant.name}`).includes(words));
     if (group === "goi-y" && !words && profession) {
-      const seen = new Set<string>();
+      const seen = new Set(used.split(" "));
+      const types = new Set([...seen].map((key) => key.split("/")[0]));
       const picks = suggestedFor(profession).filter(({ type, variant }) => {
-        // Một trang chỉ cần một menu và một chân trang
-        if ((type === "menu" && hasMenu) || (type === "footer" && hasFooter)) return false;
+        // Một trang chỉ cần một menu, một ảnh bìa và một chân trang
+        if (["menu", "hero", "footer"].includes(type) && types.has(type)) return false;
         const key = `${type}/${variant}`;
         return !seen.has(key) && !!seen.add(key);
       });
@@ -54,7 +57,7 @@ export function CatalogPanel({ hasMenu, hasFooter, theme, onAdd, onGrab, onProfe
     return BLOCK_TYPES.filter((type) => words || type.group === group)
       .map((type) => ({ id: type.id, title: type.name, items: type.variants.filter((variant) => fits(type, variant)).map((variant) => ({ type, variant })) }))
       .filter((section) => section.items.length);
-  }, [group, hasFooter, hasMenu, movingOnly, profession, words]);
+  }, [group, movingOnly, profession, used, words]);
 
   return (
     <div className="ed-panel-body">

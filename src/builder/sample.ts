@@ -33,15 +33,15 @@ export const SAMPLE_DATA: PortfolioData = {
     { id: "3", name: "Quản lý dự án", organization: "Trung tâm C", issue_date: "2023-02-01", credential_url: null, image_url: null },
   ],
   projects: [
-    { id: "1", title: "Sổ chi tiêu", description: "Ứng dụng ghi chi tiêu cho gia đình, dùng được khi mất mạng.", thumbnail: null, demo_url: "https://example.com", github_url_fe: "https://github.com/example", github_url_be: null, images: [], tech: ["React", "NestJS"] },
-    { id: "2", title: "Bản đồ quán quen", description: "Lưu và chia sẻ quán ăn yêu thích với bạn bè.", thumbnail: null, demo_url: "https://example.com", github_url_fe: null, github_url_be: null, images: [], tech: ["Next.js"] },
-    { id: "3", title: "Lịch lớp học", description: "Xếp lịch dạy và báo cho học viên qua email.", thumbnail: null, demo_url: null, github_url_fe: null, github_url_be: null, images: [], tech: ["TypeScript", "MySQL"] },
-    { id: "4", title: "Kho ảnh cưới", description: "Trang giao ảnh cho khách của studio.", thumbnail: null, demo_url: null, github_url_fe: null, github_url_be: null, images: [], tech: ["React"] },
+    { id: "1", title: "Sổ chi tiêu", description: "Ứng dụng ghi chi tiêu cho gia đình, dùng được khi mất mạng.", thumbnail: "/art/kinh-te.webp", demo_url: "https://example.com", github_url_fe: "https://github.com/example", github_url_be: null, images: [], tech: ["React", "NestJS"] },
+    { id: "2", title: "Bản đồ quán quen", description: "Lưu và chia sẻ quán ăn yêu thích với bạn bè.", thumbnail: "/art/pho-hoi-an.webp", demo_url: "https://example.com", github_url_fe: null, github_url_be: null, images: [], tech: ["Next.js"] },
+    { id: "3", title: "Lịch lớp học", description: "Xếp lịch dạy và báo cho học viên qua email.", thumbnail: "/art/sinh-vien.webp", demo_url: null, github_url_fe: null, github_url_be: null, images: [], tech: ["TypeScript", "MySQL"] },
+    { id: "4", title: "Kho ảnh cưới", description: "Trang giao ảnh cho khách của studio.", thumbnail: "/art/nhiep-anh.webp", demo_url: null, github_url_fe: null, github_url_be: null, images: [], tech: ["React"] },
   ],
   articles: [
-    { id: "1", title: "Chợ nổi và những người ở lại", summary: "Phóng sự về các gia đình vẫn sống trên sông.", content_url: "https://example.com", publisher_name: "Báo Địa phương", category: "Phóng sự", published_at: "2025-10-12", thumbnail_url: null },
-    { id: "2", title: "Một ngày ở xưởng gốm", summary: "Người thợ già kể chuyện giữ nghề.", content_url: "https://example.com", publisher_name: "Tạp chí Làng nghề", category: "Văn hoá", published_at: "2025-07-02", thumbnail_url: null },
-    { id: "3", title: "Lớp học buổi tối", summary: "Lớp xoá mù chữ bên cảng cá.", content_url: "https://example.com", publisher_name: "Báo Địa phương", category: "Giáo dục", published_at: "2025-03-20", thumbnail_url: null },
+    { id: "1", title: "Chợ nổi và những người ở lại", summary: "Phóng sự về các gia đình vẫn sống trên sông.", content_url: "https://example.com", publisher_name: "Báo Địa phương", category: "Phóng sự", published_at: "2025-10-12", thumbnail_url: "/art/nha-bao-cho-noi.webp" },
+    { id: "2", title: "Một ngày ở xưởng gốm", summary: "Người thợ già kể chuyện giữ nghề.", content_url: "https://example.com", publisher_name: "Tạp chí Làng nghề", category: "Văn hoá", published_at: "2025-07-02", thumbnail_url: "/art/so-phac-thao.webp" },
+    { id: "3", title: "Lớp học buổi tối", summary: "Lớp xoá mù chữ bên cảng cá.", content_url: "https://example.com", publisher_name: "Báo Địa phương", category: "Giáo dục", published_at: "2025-03-20", thumbnail_url: "/art/pixel-giao-hang.webp" },
   ],
   achievements: [
     { id: "1", title: "Tăng doanh thu kênh online", description: "Sắp xếp lại danh mục và giá.", metric_value: "32", metric_unit: "%", achieved_at: "2025-06-01", organization: "Công ty Sông Hàn" },

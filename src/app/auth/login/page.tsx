@@ -7,7 +7,7 @@ import ForgotPasswordModal from "../_components/ForgotPasswordModal";
 import { LoginForm } from "../_components/LoginForm";
 import RegisterModal from "../_components/RegisterModal";
 
-const ART = "/art/xuong-doc.webp";
+const ART = "/art/web/cua-so.webp";
 type Open = "register" | "forgot-password" | null;
 
 export default function LoginPage() {
