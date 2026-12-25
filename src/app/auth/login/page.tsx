@@ -26,7 +26,7 @@ export default function LoginPage() {
       <div className="st-auth-art"><LivingPicture src={ART} /></div>
       <section className="st-auth-form">
         <h1>Đăng nhập</h1>
-        <LoginForm onDone={() => router.push("/manager/portfolio")} onForgot={() => show("forgot-password")} onRegister={() => show("register")} />
+        <LoginForm onDone={() => router.push("/manager/builder")} onForgot={() => show("forgot-password")} onRegister={() => show("register")} />
       </section>
       {open === "register" && <RegisterModal onClose={() => show(null)} onSwitchToLogin={() => show(null)} />}
       {open === "forgot-password" && <ForgotPasswordModal onClose={() => show(null)} />}

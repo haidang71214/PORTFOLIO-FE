@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Database, FolderKanban, LogOut, Menu, Shield, User, X } from "lucide-react";
+import { Database, FolderKanban, LogOut, Menu, Shield, SquarePen, User, X } from "lucide-react";
 import { useAuthModal } from "@/context/AuthModalContext";
 import { useI18n } from "@/context/I18nContext";
 import { useGetMeQuery, useLogoutMutation } from "@/store/queries/auth";
@@ -59,7 +59,7 @@ function NavbarContent() {
   };
 
   const signedIn = isAuthenticatedAccount && !!user;
-  const links = [["/", t("nav.home")], ["/manager/portfolio", t("nav.manageProfile")]] as const;
+  const links = [["/", t("nav.home")], ["/manager/builder", t("nav.builder")]] as const;
   const current = (href: string) => (href === "/" ? pathname === "/" : pathname?.startsWith(href)) ? "page" as const : undefined;
 
   return (
@@ -88,6 +88,7 @@ function NavbarContent() {
           <span className="md:hidden">{links.map(([href, label]) => <Link key={href} href={href} aria-current={current(href)}>{label}</Link>)}</span>
           {signedIn ? <>
             {user.role === "admin" && <Link href="/admin"><Shield size={17} />{t("nav.admin")}</Link>}
+            <Link href="/manager/builder"><SquarePen size={17} />{t("nav.builder")}</Link>
             <Link href="/manager/portfolio"><Database size={17} />{t("nav.manageProfile")}</Link>
             <Link href="/manager/projects"><FolderKanban size={17} />{t("nav.projects")}</Link>
             <Link href="/profile"><User size={17} />{t("nav.profile")}</Link>
