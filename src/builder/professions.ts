@@ -60,13 +60,13 @@ export const PROFESSIONS: Profession[] = [
   },
   {
     id: "marketing", name: "Marketing", hint: "Chiến dịch và kết quả",
-    theme: styled("ap-phich", { bg: "#fffbe8", text: "#2b1a05", accent: "#c2255c" }),
+    theme: styled("ap-phich", { bg: "#f6f0e4", text: "#33134f", accent: "#d11f7a" }),
     page: [["menu", "pill"], ["hero", "split", { image: art("marketing") }], ["stats", "roll"], ["casestudy", "results"], ["logos", "marquee"], ["testimonials", "auto"], ["cta", "banner"], ["contact", "center"]],
     more: [["hero", "roles"], ["metrics", "grow"], ["projects", "drag"], ["services", "grid"], ["divider", "ticker"], ["video", "cards"], ["social", "roll"]],
   },
   {
     id: "nhiep-anh", name: "Nhiếp ảnh và quay phim", hint: "Ảnh lớn, video",
-    theme: styled("phong-tranh", { bg: "#26211f", text: "#f5eeea", accent: "#ffb38a", radius: "vuong" }),
+    theme: styled("phong-tranh", { bg: "#221d2e", text: "#f6eef0", accent: "#ffb37a", radius: "vuong" }),
     page: [["menu", "center"], ["hero", "cover", { image: art("nhiep-anh") }], ["gallery", "masonry"], ["video", "wide", { title: "Thước phim" }], ["gallery", "drift", { title: "Hậu trường" }], ["services", "list", { title: "Gói chụp" }], ["contact", "center"], ["footer", "simple"]],
     more: [["gallery", "swipe"], ["gallery", "coverflow"], ["gallery", "mosaic"], ["beforeafter", "slider"], ["video", "cards"], ["testimonials", "single"]],
   },
@@ -79,7 +79,7 @@ export const PROFESSIONS: Profession[] = [
   {
     id: "giao-vien", name: "Giáo viên", hint: "Môn dạy, phương pháp",
     theme: styled("phac-thao"),
-    page: [["menu", "center"], ["hero", "card", { image: art("so-phac-thao") }], ["intro", "facts", { title: "Cách tôi dạy", items: [{ label: "Môn dạy", value: "Toán" }, { label: "Lớp", value: "6 đến 9" }] }], ["education", "timeline"], ["services", "columns", { title: "Lớp đang mở" }], ["testimonials", "bubbles", { title: "Phụ huynh và học sinh nói gì" }], ["faq", "accordion"], ["contact", "card"]],
+    page: [["menu", "center"], ["hero", "card", { image: art("lop-hoc") }], ["intro", "facts", { title: "Cách tôi dạy", items: [{ label: "Môn dạy", value: "Toán" }, { label: "Lớp", value: "6 đến 9" }] }], ["education", "timeline"], ["services", "columns", { title: "Lớp đang mở" }], ["testimonials", "bubbles", { title: "Phụ huynh và học sinh nói gì" }], ["faq", "accordion"], ["contact", "card"]],
     more: [["experience", "timeline"], ["certificates", "framed"], ["video", "split"], ["table", "striped"], ["gallery", "swipe"], ["awards", "medals"]],
   },
   {
@@ -97,12 +97,12 @@ export const PROFESSIONS: Profession[] = [
   {
     id: "bep", name: "Bếp và nhà hàng", hint: "Món ăn, thực đơn",
     theme: styled("son-mai"),
-    page: [["menu", "center"], ["hero", "split", { image: art("son-mai") }], ["gallery", "swipe", { title: "Món tôi nấu" }], ["table", "simple", { title: "Thực đơn mẫu", head: "Món | Nguyên liệu chính", rows: ["Khai vị | Rau theo mùa", "Món chính | Cá biển", "Tráng miệng | Trái cây"] }], ["experience", "cards"], ["awards", "medals"], ["quote", "card"], ["contact", "center"]],
+    page: [["menu", "center"], ["hero", "split", { image: art("dau-bep") }], ["gallery", "swipe", { title: "Món tôi nấu" }], ["table", "simple", { title: "Thực đơn mẫu", head: "Món | Nguyên liệu chính", rows: ["Khai vị | Rau theo mùa", "Món chính | Cá biển", "Tráng miệng | Trái cây"] }], ["experience", "cards"], ["awards", "medals"], ["quote", "card"], ["contact", "center"]],
     more: [["gallery", "drift"], ["gallery", "framed"], ["services", "flip"], ["video", "wide"], ["testimonials", "wall"], ["intro", "photo"]],
   },
   {
     id: "sinh-vien", name: "Sinh viên mới ra trường", hint: "Học vấn, đồ án, kỹ năng",
-    theme: styled("hoat-hinh", { bg: "#d9d0ff", text: "#231c3d", accent: "#5b3fc4" }),
+    theme: styled("hoat-hinh", { bg: "#cfe6fb", text: "#14264a", accent: "#d0342a" }),
     page: [["menu", "pill"], ["hero", "cover", { image: art("sinh-vien") }], ["intro", "photo"], ["education", "highlight"], ["skills", "chips"], ["projects", "grid", { title: "Đồ án và dự án" }], ["certificates", "grid"], ["cv", "button"], ["contact", "magnet"]],
     more: [["skills", "marquee"], ["experience", "cards"], ["awards", "medals"], ["services", "grid"], ["projects", "spotlight"], ["social", "buttons"]],
   },
@@ -124,6 +124,13 @@ export function newBlock(type: string, variant?: string, props: BlockProps = {})
     props: { ...structuredClone(definition.defaults), ...structuredClone(props) },
   };
 }
+
+/** Ảnh bìa mới thêm có sẵn tranh của nghề, để không hiện ra một mảng trống */
+export const firstProps = (type: string, professionId?: string): BlockProps => {
+  if (type !== "hero") return {};
+  const image = profession(professionId)?.page.find(([name]) => name === "hero")?.[2]?.image;
+  return { image: image || art("xuong-doc") };
+};
 
 export const starterBlocks = (item: Profession): Block[] =>
   item.page.map(([type, variant, props]) => newBlock(type, variant, props));
