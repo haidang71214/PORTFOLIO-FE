@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties } from "react";
-import { Check, Loader2, X } from "@/components/site/icons";
+import { Check, ImagePlus, Loader2, X } from "@/components/site/icons";
 import { toast } from "sonner";
 import { useUpdateMeMutation } from "@/store/queries/auth";
 import { useUpdateMyPortfolioMutation } from "@/store/queries/profile";
@@ -72,7 +72,7 @@ function OwnerForm({ owner, onType, onDone }: { owner: Owner; onType: (draft: Pa
       <label className="ed-field"><span className="ed-label">Tên</span><input className="ed-input" required value={form.username} onChange={(event) => set({ username: event.target.value })} /></label>
       <label className="ed-field"><span className="ed-label">Nghề nghiệp</span><input className="ed-input" required placeholder="Ví dụ: Nhà thiết kế nhân vật" value={form.title} onChange={(event) => set({ title: event.target.value })} /></label>
       <label className="ed-field"><span className="ed-label">Giới thiệu ngắn</span><textarea className="ed-input" required rows={3} placeholder="Bạn giỏi việc gì, muốn làm việc với ai" value={form.bio} onChange={(event) => set({ bio: event.target.value })} /></label>
-      <label className="ed-field"><span className="ed-label">Ảnh của bạn, chưa có thì bỏ qua</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => {
+      <label className="ed-field"><span className="ed-label">Ảnh của bạn, chưa có thì bỏ qua</span><span className="ed-file"><ImagePlus size={18} />{photo ? photo.name : "Chọn ảnh"}</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => {
         const file = event.target.files?.[0] ?? null;
         URL.revokeObjectURL(preview.current);
         preview.current = file ? URL.createObjectURL(file) : "";

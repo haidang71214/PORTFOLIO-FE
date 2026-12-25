@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./auth.css";
 
 export const metadata: Metadata = {
-  title: "Xác thực | Portfolio",
+  title: "Đăng nhập",
   description: "Đăng nhập hoặc tạo tài khoản mới",
 };
 

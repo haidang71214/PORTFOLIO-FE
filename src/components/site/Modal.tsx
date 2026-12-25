@@ -9,6 +9,8 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    // Mở ra là gõ được ngay, thay vì đứng ở nút đóng. Máy cảm ứng thì không, để bàn phím không che khung
+    if (window.matchMedia("(pointer: fine)").matches) dialog?.querySelector<HTMLElement>("input:not([type=file], [type=checkbox]), textarea")?.focus();
     return () => dialog?.close();
   }, []);
   return (
