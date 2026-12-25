@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { BASE_URL } from "@/constants";
-import { builderEndpoint } from "@/constants/endpoints";
+import { builderEndpoint, siteEndpoint } from "@/constants/endpoints";
 import type { PublicPage } from "./types";
 
 export const loadPage = cache(async (slug: string): Promise<PublicPage | null> => {
@@ -10,3 +10,13 @@ export const loadPage = cache(async (slug: string): Promise<PublicPage | null> =
   if (!response.ok) throw new Error("Chưa tải được portfolio");
   return (await response.json()).data;
 });
+
+/** Địa chỉ chính của web, trống khi quản trị viên chưa điền */
+export async function loadAddress(): Promise<string> {
+  try {
+    const response = await fetch(`${BASE_URL}${siteEndpoint.ADDRESS}`, { cache: "no-store", signal: AbortSignal.timeout(3000) });
+    return response.ok ? (await response.json()).data.address : "";
+  } catch {
+    return "";
+  }
+}

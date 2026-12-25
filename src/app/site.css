@@ -222,3 +222,4 @@ textarea.st-input { resize: vertical; }
   .ad-row { grid-template-columns: 38px minmax(0, 1fr); }
 }
 .ad-festival { display: grid; gap: 18px; padding: clamp(18px, 2.4vw, 28px); border: 1px solid var(--st-line); border-radius: 14px; background: var(--st-paper); max-width: 760px; } .ad-festival h2 { font-size: 26px; } .ad-festival > .st-main { justify-self: start; }
+.ad-pro { margin-left: 8px; padding: 1px 8px; border-radius: 6px; background: #ffd43b; color: #1d1a3d; font-size: 13px; }

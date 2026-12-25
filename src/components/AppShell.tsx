@@ -1,14 +1,15 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useSelectedLayoutSegments } from "next/navigation";
 import CustomCursor from "./CustomCursor";
 import Navbar from "./Navbar";
 
 /** Trang portfolio công khai và trình ghép dùng cả màn hình, không có thanh menu của app */
-export const isBarePath = (path: string | null) => !!path && /^\/(p\/|manager\/builder)/.test(path);
+const isBare = ([area, page]: string[]) => area === "p" || (area === "manager" && page === "builder");
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
-  if (isBarePath(usePathname())) return <div className="app-bare">{children}</div>;
+  // Trên tên miền riêng địa chỉ là "/", nên phải nhìn trang đang dựng chứ không nhìn đường dẫn
+  if (isBare(useSelectedLayoutSegments())) return <div className="app-bare">{children}</div>;
   return (
     <>
       <CustomCursor />

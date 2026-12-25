@@ -508,4 +508,5 @@
   .pf *, .pf *::before { animation: none !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
 }
 @media print { .pf *, .pf *::before { animation: none !important; } }
-.pf-counted { margin: 0; padding: 14px 20px; text-align: center; font: 13px/1.5 var(--font-sans), sans-serif; color: #5a5a78; background: #f3f4f7; }
+.pf-foot { margin: 0; padding: 12px 20px; text-align: center; font: 13px/1.5 var(--font-sans), sans-serif; color: #5a5a78; background: #f3f4f7; } .pf-foot + .pf-foot { padding-top: 0; }
+.pf-foot a { color: #1d1a3d; font-weight: 700; text-underline-offset: 3px; }

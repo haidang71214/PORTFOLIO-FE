@@ -65,6 +65,14 @@ export const statsEndpoint = {
   MINE: "/stats/me",
 };
 
+export const proEndpoint = {
+  MINE: "/pro/me",
+  DOMAIN: "/pro/domain",
+  CHECK_DOMAIN: "/pro/domain/check",
+  ADMIN_PLAN: (userId: string) => `/pro/admin/users/${userId}`,
+  FIND_DOMAIN: (host: string) => `/domains/page/${encodeURIComponent(host)}`,
+};
+
 export const siteEndpoint = {
   FESTIVALS: "/site/festivals",
   ADDRESS: "/site/address",

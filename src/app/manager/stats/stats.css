@@ -16,3 +16,4 @@
 .vs-settings { border-top: 1px solid var(--st-line); padding-top: 28px; justify-items: start; } .vs-settings .ad-check { max-width: 640px; } .vs-settings .ad-check .st-muted { display: block; margin-top: 4px; }
 @media (max-width: 560px) { .vs-figures > div + div { padding-left: 12px; } .vs-figures dd { font-size: 24px; } .vs-figures dt { font-size: 13px; } .vs-bars { height: 190px; } .vs-bars i { height: 160px; } .vs-bars b { margin-bottom: calc(var(--h) * 160px + 4px); } }
 @media (prefers-reduced-motion: reduce) { .vs-bars i { animation: none; } }
+.vs-more { padding: 16px 20px; border-radius: 12px; background: var(--st-soft); } .vs-more a { color: var(--st-accent-ink); font-weight: 600; }

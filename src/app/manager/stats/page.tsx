@@ -143,7 +143,7 @@ export default function StatsPage() {
   const t = useT();
   const { data: me, isLoading: signingIn } = useGetMeQuery();
   const { openLogin } = useAuthModal();
-  const [range, setRange] = useState(30);
+  const [range, setRange] = useState(7);
   const { data, error, isLoading, refetch } = useGetMyStatsQuery(range, { skip: !me, refetchOnMountOrArgChange: true });
   const none = (error as { status?: number } | undefined)?.status === 404;
   return (
@@ -151,12 +151,12 @@ export default function StatsPage() {
       {!me && !signingIn ? <div className="st-empty"><h1>{t("Đăng nhập để xem ai đã ghé portfolio")}</h1><button type="button" className="st-btn st-main" onClick={openLogin}>{t("Đăng nhập")}</button></div> : <>
         <header className="st-between">
           <div><h1>{t("Người xem")}</h1><p className="st-lead">{t("Bao nhiêu người đã mở portfolio, lúc nào, và họ dừng lại ở đâu.")}</p></div>
-          <div className="st-seg" role="group" aria-label={t("Khoảng thời gian")}>{RANGES.map((days) => <button key={days} type="button" aria-pressed={range === days} onClick={() => setRange(days)}>{t("{} ngày", days)}</button>)}</div>
+          <div className="st-seg" role="group" aria-label={t("Khoảng thời gian")}>{RANGES.filter((days) => days === 7 || data?.pro).map((days) => <button key={days} type="button" aria-pressed={range === days} onClick={() => setRange(days)}>{t("{} ngày", days)}</button>)}</div>
         </header>
         {none ? <div className="st-empty"><h2>{t("Bạn chưa có portfolio")}</h2><p className="st-muted">{t("Ghép trang đầu tiên rồi xuất bản, số liệu sẽ hiện ở đây.")}</p><Link href="/manager/builder" className="st-btn st-main">{t("Ghép portfolio")}</Link></div>
           : error ? <div className="st-empty"><p>{errorMessage(error)}</p><button type="button" className="st-btn" onClick={() => refetch()}>{t("Thử lại")}</button></div>
             : isLoading || !data ? <p role="status">{t("Đang tải")}</p>
-              : <><Report report={data} /><Settings counting={data.counting} onChanged={refetch} /></>}
+              : <><Report report={data} />{!data.pro && <p className="vs-more">{t("Gói thường xem được 7 ngày gần nhất. Gói Pro xem lại được 90 ngày.")} <Link href="/manager/pro">{t("Xem gói Pro")}</Link></p>}<Settings counting={data.counting} onChanged={refetch} /></>}
       </>}
     </div></div>
   );
