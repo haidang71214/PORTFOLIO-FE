@@ -59,6 +59,12 @@ export const profileEndpoint = {
 // ============================================
 // TEMPLATES (themes) ENDPOINTS
 // ============================================
+export const statsEndpoint = {
+  VISIT: (slug: string) => `/stats/p/${encodeURIComponent(slug)}/visit`,
+  READ: (slug: string) => `/stats/p/${encodeURIComponent(slug)}/read`,
+  MINE: "/stats/me",
+};
+
 export const siteEndpoint = {
   FESTIVALS: "/site/festivals",
   ADMIN_FESTIVAL: (id: string) => `/site/admin/festivals/${id}`,

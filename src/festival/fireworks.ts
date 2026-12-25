@@ -135,6 +135,7 @@ export class Fireworks {
       pen.globalAlpha = Math.min(1, left * 1.7) * blink;
       pen.strokeStyle = spark.color;
       pen.lineWidth = spark.size * (0.45 + left * 0.75);
+      pen.lineCap = "butt";
       pen.beginPath(); pen.moveTo(fromX, fromY); pen.lineTo(spark.x + 0.01, spark.y); pen.stroke();
       return true;
     });
