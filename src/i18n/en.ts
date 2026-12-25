@@ -1610,6 +1610,9 @@ const dict: Dict = {
   "Lưu cảnh": "Save scene",
   "Dùng cảnh {}": "Use scene {}",
   "Tự vẽ, ghép một cảnh từ mảnh tranh, hoặc tải file SVG, PNG, JPG, WebP lên, rồi đặt vào trang như mọi khối khác. Cảnh đã ghép còn dùng được làm ảnh bìa ở các khối có ảnh.": "Draw your own, build a scene from art pieces, or upload an SVG, PNG, JPG or WebP file, then place it like any other block. Scenes also work as cover pictures in blocks that take a picture.",
+  "Dạo phố": "Town walk",
+  "Thêm một cách xem như trò chơi: người xem dắt nhân vật đi qua con phố, mỗi căn nhà mở ra một phần của trang. Trang thường vẫn như cũ.": "Adds a playful way to view the page: visitors walk a character down a street, and each house opens a section. The regular page stays the same.",
+  "Xuất bản xong, trang có nút Dạo phố ở góc dưới.": "After you publish, the page shows a \"Take a stroll\" button in the bottom corner.",
 };
 
 export default dict;

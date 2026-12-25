@@ -36,9 +36,9 @@ function ownDomain(request: NextRequest, page: OwnPage, host: string) {
   }
   // Tranh, phông và các tệp khác của trang
   if (/^\/(_next|art)\/|\.[a-z0-9]{2,5}$/i.test(url.pathname)) return NextResponse.next();
-  const inside = { "/": "", "/pdf": "/pdf" }[url.pathname.replace(/(.)\/$/, "$1")];
+  const inside = { "/": "", "/pdf": "/pdf", "/game": "/game" }[url.pathname.replace(/(.)\/$/, "$1")];
   if (inside === undefined) {
-    url.pathname = url.pathname === `/p/${page.slug}/pdf` ? "/pdf" : "/";
+    url.pathname = url.pathname.match(`^/p/${page.slug}(/pdf|/game)$`)?.[1] ?? "/";
     url.search = "";
     return NextResponse.redirect(url);
   }

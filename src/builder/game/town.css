@@ -1,0 +1,46 @@
+.tw { --tw-ink: #2a1c47; --tw-paper: #fffaf0; --tw-hot: #d9331a; --tw-ease: cubic-bezier(0.23, 1, 0.32, 1); position: fixed; inset: 0; overflow: hidden; color: var(--tw-ink); font-family: var(--f-bevietnam), system-ui, sans-serif; background: #f9d987; }
+.tw :is(h1, p, ol) { margin: 0; padding: 0; }
+.tw :is(button, a):focus-visible { outline: 3px solid var(--tw-hot); outline-offset: 3px; }
+/* clip chứ không phải hidden: tab tới nhà ở xa thì trình duyệt không tự cuộn khung */
+.tw-stage { position: absolute; inset: 0; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; }
+.tw-sky { position: absolute; inset: 0; background: url("/art/pho-hoi-an/troi.webp") 50% 0 / cover; }
+.tw-land { position: absolute; left: 0; bottom: 0; transform-origin: 0 100%; scale: var(--zoom, 1); }
+.tw-strip { position: absolute; left: 0; display: flex; will-change: transform; }
+/* Các tấm gối lên nhau 1px để không hở đường chỉ */
+.tw-strip img { display: block; width: 1537px; max-width: none; margin-right: -1px; flex: none; }
+.tw-world { position: absolute; left: 0; top: 0; will-change: transform; }
+.tw-world > img { position: absolute; max-width: none; }
+.is-swaying { transform-origin: 50% 100%; animation: tw-sway 7s ease-in-out var(--at, 0s) infinite alternate; }
+@keyframes tw-sway { from { transform: rotate(-0.7deg); } to { transform: rotate(0.8deg); } }
+.tw-place { position: absolute; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.tw-place > img { width: 100%; height: 100%; max-width: none; display: block; }
+.tw-sign { position: absolute; left: 50%; bottom: calc(100% + 14px); translate: -50% 0; width: max-content; max-width: 420px; display: flex; align-items: center; gap: 8px; background: var(--tw-paper); border-radius: 14px; padding: 10px 20px; font-size: 27px; font-weight: 700; line-height: 1.2; text-align: center; box-shadow: 0 6px 0 rgb(42 28 71 / 0.18); transition: opacity 400ms, transform 260ms var(--tw-ease), background-color 200ms, color 200ms; }
+.tw-place[data-near] .tw-sign { background: var(--tw-ink); color: #fff; transform: translateY(-8px) scale(1.06); }
+.tw-hero { position: absolute; left: 0; top: 0; width: 0; will-change: transform; }
+.tw-hero img { position: absolute; left: 0; bottom: 100%; translate: -50% 0; height: 100%; width: auto; max-width: none; transform-origin: 50% 100%; }
+.tw-hero::before { content: ""; position: absolute; left: -46px; top: -12px; width: 92px; height: 22px; border-radius: 50%; background: rgb(42 28 71 / 0.24); }
+.tw-hero[data-walking] img { animation: tw-walk 420ms ease-in-out infinite; }
+@keyframes tw-walk { 0%, 100% { transform: rotate(-2.4deg); } 25%, 75% { transform: translateY(-9px) rotate(0); } 50% { transform: rotate(2.4deg); } }
+.tw-top { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; gap: 10px; padding: max(14px, env(safe-area-inset-top)) 16px 0; pointer-events: none; } .tw-top > * { pointer-events: auto; }
+.tw-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--tw-paper); color: var(--tw-ink); font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; box-shadow: 0 3px 0 rgb(42 28 71 / 0.16); transition: transform 160ms var(--tw-ease); }
+.tw-btn:active { transform: scale(0.97); }
+.tw-list { position: absolute; right: 16px; top: 72px; width: min(320px, calc(100vw - 32px)); max-height: calc(100dvh - 180px); overflow-y: auto; background: var(--tw-paper); border-radius: 16px; padding: 8px; box-shadow: 0 12px 40px rgb(42 28 71 / 0.25); }
+.tw-list ol { list-style: none; } .tw-list button { width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; background: none; border-radius: 10px; padding: 6px 12px; font: inherit; color: inherit; text-align: start; cursor: pointer; } .tw-list button:hover { background: rgb(42 28 71 / 0.08); }
+.tw-hello { position: absolute; left: 50%; top: clamp(76px, 13dvh, 130px); translate: -50% 0; width: min(620px, calc(100vw - 32px)); text-align: center; pointer-events: none; }
+.tw-hello h1 { font-size: clamp(30px, 5vw, 54px); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; } .tw-hello p { margin-top: 12px; font-size: 17px; font-weight: 500; }
+.tw-pad { position: absolute; inset: auto 16px max(18px, env(safe-area-inset-bottom)); display: none; justify-content: space-between; pointer-events: none; }
+.tw-pad button { pointer-events: auto; width: 64px; height: 64px; border: 0; border-radius: 50%; background: var(--tw-paper); color: var(--tw-ink); display: grid; place-items: center; touch-action: none; box-shadow: 0 4px 0 rgb(42 28 71 / 0.2); } .tw-pad button:active { transform: translateY(3px); box-shadow: none; }
+.tw:has(.tw-hello) .tw-sign { opacity: 0; }
+.tw-taps { display: none; }
+.tw-enter { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); translate: -50% 0; background: var(--tw-hot); color: #fff; max-width: calc(100vw - 190px); }
+@media (pointer: coarse) { .tw-pad { display: flex; } .tw-taps { display: block; } .tw-keys { display: none; } }
+.tw-room { margin: auto; width: min(1120px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 20px; overflow: hidden; background: var(--tw-paper); color: var(--tw-ink); }
+.tw-room[open] { display: flex; flex-direction: column; animation: tw-in 260ms var(--tw-ease); } .tw-room::backdrop { background: rgb(42 28 71 / 0.55); }
+@keyframes tw-in { from { opacity: 0; transform: translateY(18px) scale(0.97); } }
+.tw-room-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px 10px 20px; } .tw-room-top .tw-btn, .tw-next { box-shadow: none; background: rgb(42 28 71 / 0.08); }
+.tw-room-in { overflow: auto; min-height: 0; overscroll-behavior: contain; } .tw-room-in .pf { min-height: 0; }
+.tw-next { margin: 10px 12px; align-self: flex-end; background: var(--tw-ink); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .is-swaying, .tw-room[open], .tw-hero[data-walking] img { animation: none; } .tw-sign, .tw-btn { transition: none; } }
+.tw + .pf-foot { position: fixed; inset: auto 0 0; padding: 4px 12px; font-size: 12px; background: rgb(255 250 240 / 0.82); color: #2a1c47; z-index: 1; }
+.tw:has(+ .pf-foot) .tw-pad { bottom: 44px; } .tw:has(+ .pf-foot) .tw-enter { bottom: 46px; }
+@media (max-width: 480px) { .tw-top { padding-inline: 10px; } .tw-top .tw-btn { padding: 0 12px; font-size: 14px; } .tw :is(.tw-enter, .tw-next) { white-space: normal; padding-block: 8px; } }

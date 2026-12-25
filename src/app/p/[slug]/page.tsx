@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { TownLink } from "@/builder/game/TownLink";
 import { MadeWith } from "@/builder/MadeWith";
 import { PageView } from "@/builder/PageView";
 import { loadPage } from "@/builder/load";
@@ -36,6 +37,7 @@ export default async function PublicPortfolio({ params }: Props) {
   const { theme } = page.doc;
   return <>
     <PageView doc={page.doc} data={page.data} />
+    {theme.game === "on" && <TownLink slug={page.slug} domain={page.domain} lang={pageLang(theme)} />}
     {!page.pro && <MadeWith lang={pageLang(theme)} />}
     {page.countVisits && <VisitCounter slug={page.slug} lang={pageLang(theme)} />}
     {theme.festival === "on" && <PortfolioFestival choices={await loadFestivals()} lang={pageLang(theme)} />}

@@ -1610,6 +1610,9 @@ const dict: Dict = {
   "Lưu cảnh": "保存场景",
   "Dùng cảnh {}": "使用场景 {}",
   "Tự vẽ, ghép một cảnh từ mảnh tranh, hoặc tải file SVG, PNG, JPG, WebP lên, rồi đặt vào trang như mọi khối khác. Cảnh đã ghép còn dùng được làm ảnh bìa ở các khối có ảnh.": "自己绘制、用图块拼场景，或上传 SVG、PNG、JPG、WebP 文件，然后像其他模块一样放入页面。拼好的场景也能在带图片的模块里当封面。",
+  "Dạo phố": "逛街模式",
+  "Thêm một cách xem như trò chơi: người xem dắt nhân vật đi qua con phố, mỗi căn nhà mở ra một phần của trang. Trang thường vẫn như cũ.": "增加一种像游戏的浏览方式：访客带着角色走过街道，每间房子打开页面的一个部分。普通页面保持不变。",
+  "Xuất bản xong, trang có nút Dạo phố ở góc dưới.": "发布后，页面右下角会出现“逛一逛”按钮。",
 };
 
 export default dict;
