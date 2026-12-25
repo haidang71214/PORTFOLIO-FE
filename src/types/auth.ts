@@ -140,6 +140,7 @@ export interface UpdateMeRequest {
   username?: string;
   email?: string;
   password?: string;
+  current_password?: string;
   major?: "it" | "journalist" | "designer" | "economics" | "other";
   role?: "admin" | "user";
   images?: File;

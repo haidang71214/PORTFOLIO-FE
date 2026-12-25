@@ -46,7 +46,7 @@ export default function ForgotPasswordModal({ onClose }: { onClose: () => void }
   if (sent) return (
     <Modal title={t("Nhập mã trong email")} onClose={onClose}>
       <form className="st-form" onSubmit={save}>
-        <p className="st-muted">{t("Mã đã gửi tới {} và dùng được trong 15 phút. Nếu chưa thấy, bạn xem cả mục thư rác.", email.trim())}</p>
+        <p className="st-muted">{t("Nếu {} có tài khoản, mã đã được gửi tới đó và dùng được trong 15 phút. Chưa thấy thì bạn xem cả mục thư rác.", email.trim())}</p>
         <label className="st-field"><span>{t("Mã trong email")}</span><input className="st-input" name="code" required maxLength={12} autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} value={code} onChange={(event) => setCode(event.target.value)} /></label>
         <PasswordField label={t("Mật khẩu mới")} name="password" required minLength={6} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
         {problem && <p className="st-error" role="alert">{problem}</p>}

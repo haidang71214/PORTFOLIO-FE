@@ -32,7 +32,8 @@ class BlockGuard extends Component<{ mode: string; children: ReactNode }, { fail
 }
 
 export const BlockContent = memo(function BlockContent({ block, mode }: { block: Block; mode: RenderContext["mode"] }) {
-  const View = BLOCK_VIEWS[block.type];
+  // Tên có sẵn trong mọi object, như constructor, không phải là khối
+  const View = Object.hasOwn(BLOCK_VIEWS, block.type) ? BLOCK_VIEWS[block.type] : undefined;
   const artMotion = str(block.props, "artMotion");
   const frameMotion = str(block.props, "frameMotion");
   const art = useMemo(() => ({ art: artMotion, frame: FRAME_MOTIONS.some((item) => item.value === frameMotion) ? frameMotion : "" }), [artMotion, frameMotion]);
