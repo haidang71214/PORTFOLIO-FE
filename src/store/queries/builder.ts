@@ -41,7 +41,7 @@ export const builderApi = baseApi.injectEndpoints({
       query: (body) => ({ url: builderEndpoint.PUBLISH, method: "POST", body }),
       onQueryStarted: keepPage,
     }),
-    savePageSettings: builder.mutation<EditorPage, { slug?: string; isPublic?: boolean }>({
+    savePageSettings: builder.mutation<EditorPage, { slug?: string; isPublic?: boolean; countVisits?: boolean }>({
       query: (body) => ({ url: builderEndpoint.SETTINGS, method: "PATCH", body }),
       onQueryStarted: keepPage,
     }),

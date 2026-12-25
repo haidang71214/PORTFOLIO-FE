@@ -125,7 +125,7 @@ export const placed = ({ pos }: Block): CSSProperties | undefined =>
 export function PageView({ doc, data, mode = "public" }: { doc: PageDoc; data: PortfolioData; mode?: RenderContext["mode"] }) {
   const blocks = doc.blocks.filter((block) => !block.hidden);
   const view = (block: Block, style?: CSSProperties) => (
-    <div key={block.id} id={mode === "public" ? anchorOf(blocks, blocks.indexOf(block)) : undefined} className={`pf-block pf-t-${block.type}`} style={style}>
+    <div key={block.id} id={mode === "public" ? anchorOf(blocks, blocks.indexOf(block)) : undefined} data-id={mode === "public" ? block.id : undefined} className={`pf-block pf-t-${block.type}`} style={style}>
       <BlockContent block={block} mode={mode} />
     </div>
   );

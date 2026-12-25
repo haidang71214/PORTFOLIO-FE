@@ -4,6 +4,7 @@ import { cache } from "react";
 import { PageView } from "@/builder/PageView";
 import { pageLang } from "@/builder/theme";
 import type { PublicPage } from "@/builder/types";
+import { VisitCounter } from "@/builder/VisitCounter";
 import { str } from "@/builder/utils";
 import { BASE_URL } from "@/constants";
 import { builderEndpoint } from "@/constants/endpoints";
@@ -43,6 +44,7 @@ export default async function PublicPortfolio({ params }: Props) {
   const { theme } = page.doc;
   return <>
     <PageView doc={page.doc} data={page.data} />
+    {page.countVisits && <VisitCounter slug={page.slug} lang={pageLang(theme)} />}
     {theme.festival === "on" && <PortfolioFestival choices={await loadFestivals()} lang={pageLang(theme)} />}
   </>;
 }

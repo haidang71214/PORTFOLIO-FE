@@ -159,6 +159,7 @@ export interface ProjectData {
 export interface EditorPage {
   slug: string;
   isPublic: boolean;
+  countVisits: boolean;
   version: number;
   draft: PageDoc;
   publishedAt: string | null;
@@ -168,6 +169,7 @@ export interface EditorPage {
 export interface PublicPage {
   slug: string;
   publishedAt: string;
+  countVisits: boolean;
   doc: PageDoc;
   data: PortfolioData;
 }

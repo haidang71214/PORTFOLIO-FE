@@ -1,0 +1,18 @@
+.vs-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(32px, 4vw, 56px); }
+.vs-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); } .vs-figures dt { color: var(--st-muted); font-weight: 600; font-size: 15px; } .vs-figures dd { margin: 0; }
+.vs-bars { position: relative; display: flex; align-items: stretch; height: 240px; border-bottom: 1px solid var(--st-line); touch-action: pan-y; }
+.vs-bars > span { flex: 1; min-width: 0; padding-inline: clamp(0.5px, 0.18vw, 4px); display: grid; align-content: end; justify-items: center; }
+.vs-bars i { grid-area: 1 / 1; width: 100%; max-width: 40px; height: 210px; align-self: end; clip-path: inset(calc((1 - var(--h)) * 100%) 0 0 0 round 4px 4px 0 0); background: var(--st-accent); animation: vs-grow 520ms var(--st-ease) backwards; animation-delay: calc(var(--i) * 260ms); transform-origin: bottom; }
+.vs-bars b { grid-area: 1 / 1; align-self: end; margin-bottom: calc(var(--h) * 210px + 4px); font-size: 14px; }
+.vs-bars:is(:hover, :focus) > span:not(.is-on) i { opacity: 0.45; }
+.vs-bars:focus-visible { outline: 2px solid var(--st-accent); outline-offset: 6px; border-radius: 4px; }
+@keyframes vs-grow { from { transform: scaleY(0); } }
+.vs-tip { position: absolute; top: -6px; left: clamp(84px, calc(var(--x) * 100%), calc(100% - 84px)); translate: -50% 0; pointer-events: none; display: grid; width: max-content; padding: 8px 13px; border-radius: 9px; background: var(--st-ink); color: var(--st-bg); font-size: 13px; line-height: 1.4; } .vs-tip strong { font-size: 16px; }
+.vs-axis { display: flex; justify-content: space-between; margin-top: 8px !important; color: var(--st-muted); font-size: 13px; }
+.vs-hours { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; }
+.vs-hours li { height: 56px; border-radius: 4px; background: color-mix(in oklab, var(--st-accent) calc(var(--p) * 100%), var(--st-soft)); }
+.vs-table { max-height: 340px; overflow: auto; } .vs-table .ad-table :is(th, td):last-child { width: auto; } .vs-table td { font-variant-numeric: tabular-nums; }
+.vs-page .ad-bars small { color: var(--st-muted); font-size: 14px; margin-left: 8px; }
+.vs-settings { border-top: 1px solid var(--st-line); padding-top: 28px; justify-items: start; } .vs-settings .ad-check { max-width: 640px; } .vs-settings .ad-check .st-muted { display: block; margin-top: 4px; }
+@media (max-width: 560px) { .vs-figures > div + div { padding-left: 12px; } .vs-figures dd { font-size: 24px; } .vs-figures dt { font-size: 13px; } .vs-bars { height: 190px; } .vs-bars i { height: 160px; } .vs-bars b { margin-bottom: calc(var(--h) * 160px + 4px); } }
+@media (prefers-reduced-motion: reduce) { .vs-bars i { animation: none; } }
