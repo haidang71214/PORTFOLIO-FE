@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ImagePlus, Pencil, Plus } from "lucide-react";
+import { ImagePlus, Pencil, Plus } from "@/components/site/icons";
 import { toast } from "sonner";
 import { PasswordField } from "@/app/auth/_components/fields";
 import { LocalPicture, okImage } from "@/components/site/LocalPicture";

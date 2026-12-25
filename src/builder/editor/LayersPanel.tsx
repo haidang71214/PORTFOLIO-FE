@@ -1,7 +1,7 @@
 "use client";
 
 import { Reorder, useDragControls } from "framer-motion";
-import { Eye, EyeOff, GripVertical, Trash2 } from "lucide-react";
+import { Eye, EyeOff, GripVertical, Trash2 } from "@/components/site/icons";
 import { blockType } from "../catalog";
 import type { Block } from "../types";
 import { str } from "../utils";

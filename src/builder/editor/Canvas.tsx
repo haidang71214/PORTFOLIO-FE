@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { ArrowDown, ArrowUp, BringToFront, Copy, EyeOff, GripVertical, SendToBack, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, BringToFront, Copy, EyeOff, GripVertical, SendToBack, Trash2 } from "@/components/site/icons";
 import { blockType } from "../catalog";
 import { CANVAS, canvasHeight, readingOrder } from "../layout";
 import { BlockContent, PageFrame, placed } from "../PageView";

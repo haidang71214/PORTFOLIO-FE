@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Database, FolderKanban, LogOut, Menu, Shield, SquarePen, User, X } from "lucide-react";
+import { Database, FolderKanban, LogOut, Menu, Shield, SquarePen, User, X } from "@/components/site/icons";
 import { useAuthModal } from "@/context/AuthModalContext";
 import { useI18n } from "@/context/I18nContext";
 import { useGetMeQuery, useLogoutMutation } from "@/store/queries/auth";

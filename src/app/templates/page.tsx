@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Search } from "@/components/site/icons";
 import { PROFESSIONS } from "@/builder/professions";
 import { ART_STYLES, styleId } from "@/builder/styles";
 import { allTemplates } from "@/builder/templates";

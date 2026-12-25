@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { FileUp, Loader2, Pencil, PenTool, Plus, Trash2 } from "lucide-react";
+import { FileUp, Loader2, Pencil, PenTool, Plus, Trash2 } from "@/components/site/icons";
 import { toast } from "sonner";
 import { useDeleteComponentMutation, useUploadComponentMutation } from "@/store/queries/builder";
 import type { CustomComponent, PageTheme } from "../types";

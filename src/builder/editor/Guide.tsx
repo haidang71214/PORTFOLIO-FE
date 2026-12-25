@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Check, Loader2, X } from "lucide-react";
+import { useRef, useState, type CSSProperties } from "react";
+import { Check, Loader2, X } from "@/components/site/icons";
 import { toast } from "sonner";
 import { useUpdateMeMutation } from "@/store/queries/auth";
 import { useUpdateMyPortfolioMutation } from "@/store/queries/profile";
@@ -100,6 +100,7 @@ export function GuideDock({ steps, owner, onType, onOwnerSaved, onClose }: {
         <h2>{current ? `Bước ${steps.indexOf(current) + 1} trên ${steps.length}` : "Xong rồi, bạn đã có portfolio"}</h2>
         <button type="button" className="ed-icon" aria-label="Đóng hướng dẫn" onClick={onClose}><X size={18} /></button>
       </header>
+      <div className="ed-grow" style={{ "--stage": Math.min(4, steps.filter((step) => step.done).length) } as CSSProperties} aria-hidden="true" />
       <ol>
         {steps.map((step) => (
           <li key={step.id} className={step.done ? "is-done" : step === current ? "is-now" : ""} aria-current={step === current ? "step" : undefined}>

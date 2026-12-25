@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Gift, ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
+import { Gift, ImagePlus, Pencil, Plus, Trash2 } from "@/components/site/icons";
 import { toast } from "sonner";
 import { WhenNear } from "@/builder/editor/Thumb";
 import { PageView } from "@/builder/PageView";

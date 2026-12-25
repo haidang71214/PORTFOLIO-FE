@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, X } from "@/components/site/icons";
 import Link from "next/link";
 import { blockType, fieldsOf } from "../catalog";
 import type { Block, CustomComponent, PageTheme, PortfolioData, PropValue } from "../types";

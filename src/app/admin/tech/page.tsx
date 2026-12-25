@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ImagePlus, Pencil, Plus } from "lucide-react";
+import { ImagePlus, Pencil, Plus } from "@/components/site/icons";
 import { toast } from "sonner";
 import { LocalPicture, okImage } from "@/components/site/LocalPicture";
 import { Modal } from "@/components/site/Modal";

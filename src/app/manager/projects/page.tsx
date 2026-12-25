@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Eye, EyeOff, ImagePlus, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, ImagePlus, Loader2, Pencil, Plus, Trash2, X } from "@/components/site/icons";
 import { toast } from "sonner";
 import { LocalPicture, okImage } from "@/components/site/LocalPicture";
 import { Modal } from "@/components/site/Modal";

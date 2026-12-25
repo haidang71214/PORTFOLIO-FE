@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Circle, Copy, ImagePlus, Loader2, Minus, MousePointer2, PenLine, Redo2, Square, Trash2, Type, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Circle, Copy, ImagePlus, Loader2, Minus, MousePointer2, PenLine, Redo2, Square, Trash2, Type, Undo2 } from "@/components/site/icons";
 import { toast } from "sonner";
 import { useCreateComponentMutation, useUpdateComponentMutation } from "@/store/queries/builder";
 import { ShapeView, paint } from "../blocks/custom";
