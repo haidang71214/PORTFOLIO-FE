@@ -8,8 +8,8 @@ import { LayeredPicture } from "./layered";
 import { Empty, Go, Marquee, Paragraphs, Pic, Section, useMotion, usePointer, useRender, type BlockView } from "./base";
 import { useT } from "@/i18n/page";
 
-const cover = (project: ProjectData) => project.thumbnail || project.images[0];
-const mainLink = (project: ProjectData) => project.demo_url || project.github_url_fe || project.github_url_be;
+export const cover = (project: ProjectData) => project.thumbnail || project.images[0];
+export const mainLink = (project: ProjectData) => project.demo_url || project.github_url_fe || project.github_url_be;
 
 function ProjectLinks({ project }: { project: ProjectData }) {
   const t = useT();
@@ -18,7 +18,7 @@ function ProjectLinks({ project }: { project: ProjectData }) {
   return shown.length ? <p className="pf-links">{shown.map(([url, label]) => <Go key={label} href={url}>{label}</Go>)}</p> : null;
 }
 
-const ProjectText = ({ project }: { project: ProjectData }) => (
+export const ProjectText = ({ project }: { project: ProjectData }) => (
   <div>
     <h3 className="pf-h3">{project.title}</h3>
     {project.description && <p>{project.description}</p>}
