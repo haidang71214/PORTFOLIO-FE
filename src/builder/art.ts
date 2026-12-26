@@ -1,5 +1,9 @@
 /** Tranh có sẵn để người dùng đặt tạm vào trang, hoặc giữ luôn */
 export const ART_LIBRARY = [
+  { src: "/art/giao-thua.webp", name: "Đêm giao thừa" },
+  { src: "/art/cho-hoa-tet.webp", name: "Đi chợ hoa Tết" },
+  { src: "/art/ram-thang-tam.webp", name: "Rước đèn rằm tháng Tám" },
+  { src: "/art/dem-noel.webp", name: "Đêm Noel" },
   { src: "/art/ga-mua-he.webp", name: "Ga tàu mùa hè" },
   { src: "/art/phi-hanh-doan.webp", name: "Phi hành đoàn" },
   { src: "/art/lop-tren-cay.webp", name: "Lớp học trên cây" },
