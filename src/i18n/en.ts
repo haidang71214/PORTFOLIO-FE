@@ -1768,6 +1768,14 @@ const dict: Dict = {
   "Đi chợ hoa Tết": "Tết flower market",
   "Rước đèn rằm tháng Tám": "Lantern parade",
   "Đêm Noel": "Christmas night",
+  "Dòng sông màu": "Rivers of colour",
+  "Rạp chiếu trong rừng": "The forest cinema",
+  "Ngọn hải đăng": "The lighthouse",
+  "Tiệm băng game đêm": "The night cartridge shop",
+  "Bếp bên hiên": "The veranda kitchen",
+  "Phòng trọ tầng thượng": "The rooftop room",
+  "Đài quan sát": "The observatory",
+  "Thư viện gốc đa": "The banyan library",
 };
 
 export default dict;

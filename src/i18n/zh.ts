@@ -1768,6 +1768,14 @@ const dict: Dict = {
   "Đi chợ hoa Tết": "逛春节花市",
   "Rước đèn rằm tháng Tám": "中秋提灯",
   "Đêm Noel": "圣诞夜",
+  "Dòng sông màu": "颜色之河",
+  "Rạp chiếu trong rừng": "林中影院",
+  "Ngọn hải đăng": "灯塔",
+  "Tiệm băng game đêm": "深夜卡带店",
+  "Bếp bên hiên": "檐下厨房",
+  "Phòng trọ tầng thượng": "顶楼出租屋",
+  "Đài quan sát": "观测台",
+  "Thư viện gốc đa": "榕树书馆",
 };
 
 export default dict;

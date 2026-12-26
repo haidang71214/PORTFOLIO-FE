@@ -213,11 +213,11 @@
 .pf-dots .on { background: var(--pf-accent); }
 .pf-cloud { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 26px; font-family: var(--pf-heading); font-weight: var(--pf-weight); line-height: 1.35; }
 .pf-big-word { letter-spacing: -0.035em; font: var(--pf-weight) clamp(48px, 11cqi, 150px) / 1.25 var(--pf-heading); white-space: nowrap; }
-.pf-orbit::before, .pf-orbit::after { content: ""; position: absolute; border: 1.5px solid var(--pf-line); border-radius: 50%; inset: 23%; } .pf-orbit::after { inset: 7%; }
+.pf-orbit::before, .pf-orbit::after { content: ""; position: absolute; border: 1.5px solid var(--pf-line); border-radius: 50%; inset: 26%; } .pf-orbit::after { inset: 5%; }
 .pf-orbit { --d: min(100%, 640px); position: relative; width: var(--d); aspect-ratio: 1; margin-inline: auto; display: grid; place-items: center; container-type: inline-size; }
 .pf-orbit > .pf-pic { width: 26%; }
-.pf-ring { position: absolute; inset: 0; animation: pf-turn 40s linear infinite; --r: 27cqi; }
-.pf-ring-out { --r: 43cqi; animation-duration: 64s; animation-direction: reverse; }
+.pf-ring { position: absolute; inset: 0; animation: pf-turn 40s linear infinite; --r: 24cqi; }
+.pf-ring-out { --r: 45cqi; animation-duration: 64s; animation-direction: reverse; }
 .pf-ring li { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(var(--a) * -1)); }
 .pf-ring li > span { position: absolute; transform: translate(-50%, -50%); }
 .pf-ring b { display: block; white-space: nowrap; background: var(--pf-bg); border: 1px solid var(--pf-line); border-radius: 99px; padding: 7px 17px; font-weight: 600; font-size: clamp(13px, 3.2cqi, 20px); animation: pf-turn 40s linear infinite reverse; }

@@ -3,6 +3,7 @@ import { templateDoc } from "@/utils/blockTemplate";
 import { PROFESSIONS, newBlock, profession, starterBlocks } from "./professions";
 import { SAMPLE_DATA } from "./sample";
 import { SHOWCASE, type Showcase } from "./showcase";
+import { MORE_SHOWCASE } from "./showcase-more";
 import { ART_STYLES } from "./styles";
 import type { BlockProps, PageDoc, PortfolioData } from "./types";
 import { uid } from "./utils";
@@ -194,7 +195,7 @@ const second: Omit<PageTemplate, "demo">[] = PROFESSIONS.flatMap((item) => {
 /** Mẫu miễn phí đi kèm app */
 const fixedIds = (doc: PageDoc): PageDoc => ({ ...doc, blocks: doc.blocks.map((block, index) => ({ ...block, id: `mau-${index}` })) });
 // Id cố định để trang dựng trên server và trên trình duyệt khớp nhau, docFrom sẽ đổi id khi có người dùng mẫu
-export const BUILT_IN: PageTemplate[] = [...SHOWCASE.map(showcase), ...[...first, ...second].map((item) => ({ ...item, demo: demoOf(item.doc) }))]
+export const BUILT_IN: PageTemplate[] = [...[...SHOWCASE, ...MORE_SHOWCASE].map(showcase), ...[...first, ...second].map((item) => ({ ...item, demo: demoOf(item.doc) }))]
   .map((item) => ({ ...item, doc: fixedIds(item.doc), demo: fixedIds(item.demo) }));
 export const styleOf = (item: PageTemplate) => lookName(item.doc.theme);
 
