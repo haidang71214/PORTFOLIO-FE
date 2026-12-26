@@ -1996,6 +1996,14 @@ const dict: Dict = {
   "Gửi tới": "To",
   "Viết thư": "Write an email",
   "Lên đầu trang": "Back to top",
+  "Gọn gàng": "Clean",
+  "Tranh ảnh lớn": "Large pictures",
+  "Giấy và đồ thủ công": "Paper and craft",
+  "Như đồ vật thật": "Like real objects",
+  "Kiểu trình bày": "Look",
+  "Mọi kiểu trình bày": "All looks",
+  "Tới loại khối": "Jump to a block type",
+  "Không có khối nào khớp. Thử từ khác hoặc bỏ bớt điều kiện lọc.": "No blocks match. Try another word or remove a filter.",
 };
 
 export default dict;
