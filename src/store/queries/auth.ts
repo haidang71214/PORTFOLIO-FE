@@ -23,14 +23,14 @@ export const authApi = baseApi.injectEndpoints({
 
     // ─── POST /auth/login ───────────────────────────────
     // Request: { username, password } — username trên hệ thống chính là email
-    // Response: { accessToken, refreshToken, user }
+    // Response: { accessToken, user }
     login: builder.mutation<LoginResponse, LoginRequest>({
       query: ({ email, password }) => ({
         url: authEndpoint.LOGIN,
         method: "POST",
         body: { username: email, password },
       }),
-      invalidatesTags: ["User"],
+      invalidatesTags: ["User", "Profile"],
     }),
 
     // ─── POST /auth/register ────────────────────────────
@@ -134,7 +134,8 @@ export const authApi = baseApi.injectEndpoints({
           formData: true,
         };
       },
-      invalidatesTags: ["User", "Profile"],
+      // Đổi mật khẩu làm hết hạn phiên hiện tại, nên chờ đăng nhập lại rồi mới tải lại
+      invalidatesTags: (_result, _error, params) => (params.password ? [] : ["User", "Profile"]),
     }),
 
     // ─── GET /users ────────────────────────────────────────

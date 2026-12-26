@@ -56,6 +56,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   devIndicators: {
     // @ts-ignore
     appIsrStatus: false,

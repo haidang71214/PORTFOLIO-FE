@@ -25,10 +25,9 @@ export interface LoginRequest {
   password: string;
 }
 
-// Response: POST /auth/login => { accessToken, refreshToken, user }
+// Response: POST /auth/login => { accessToken, user }, refresh token chỉ nằm trong HttpOnly cookie
 export interface LoginResponse {
   accessToken: string;     // Access Token — lưu vào cookie
-  refreshToken: string;    // Server tự set vào HttpOnly cookie, FE không cần lưu
   user: AuthUser;
 }
 

@@ -34,7 +34,7 @@ export const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     // ─── Login ────────────────────────────────────────────
-    // Response shape: { accessToken, refreshToken, user }
+    // Response shape: { accessToken, user }
     builder.addMatcher(
       authApi.endpoints.login.matchFulfilled,
       (state, action) => {

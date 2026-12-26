@@ -21,7 +21,7 @@ const webStorageClient = {
       ? rawValue
       : JSON.stringify(rawValue);
 
-    setCookie(key, value, { path: "/", ...option });
+    setCookie(key, value, { path: "/", sameSite: "lax", secure: window.location.protocol === "https:", ...option });
   },
 
   get(key: string) {
