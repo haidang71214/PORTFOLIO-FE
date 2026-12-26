@@ -85,8 +85,8 @@
 @container pf (min-width: 760px) { .pfm-post-back { grid-template-columns: 1.2fr 1fr; } .pfm-post-to { border-left: 1px solid #cfc6b6; padding-left: 32px; } }
 
 .pfm-sunrise { justify-items: center; text-align: center; gap: 24px; overflow: clip; }
-.pfm-sunrise > .pf-pic { grid-area: 1 / 1; width: clamp(240px, 46cqi, 560px); aspect-ratio: 1; border-radius: 50%; }
-.pfm-sunrise > .pf-h1 { grid-area: 1 / 1; align-self: end; z-index: 1; font-size: clamp(50px, 11cqi, 150px); line-height: 1; letter-spacing: -0.045em; padding: 0.1em 0 0.2em; margin-bottom: -0.08em; width: 100%; background: linear-gradient(to top, var(--pf-bg) 46%, transparent); }
+.pfm-sunrise > .pf-pic { grid-area: 1 / 1; width: clamp(240px, 46cqi, 560px); aspect-ratio: 1; border-radius: 50%; mask-image: linear-gradient(to top, transparent 9%, #000 50%); }
+.pfm-sunrise > .pf-h1 { grid-area: 1 / 1; align-self: end; z-index: 1; font-size: clamp(50px, 11cqi, 150px); line-height: 1; letter-spacing: -0.045em; padding: 0.1em 0 0.2em; margin-bottom: -0.08em; width: 100%; }
 .pfm-sunrise > div { display: grid; gap: 14px; justify-items: center; }
 .pfm-sunrise.is-moving > .pf-pic { animation: pfm-rise 1900ms var(--pf-ease) backwards; }
 @keyframes pfm-rise { from { transform: translateY(75%) scale(0.86); } }
@@ -624,7 +624,7 @@
 .pfm-desk.is-moving figure { animation: pfm-deal 760ms cubic-bezier(0.2, 1.1, 0.4, 1) calc(var(--i) * 95ms) backwards; }
 .pfm-desk.is-moving:not(.is-seen) figure { animation-play-state: paused; }
 @keyframes pfm-deal { from { opacity: 0; transform: translate(0, 60cqi) rotate(calc(var(--turn) * 6)); } 30% { opacity: 1; } }
-@container pf (min-width: 760px) { .pfm-desk { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 0; padding: 60px 5cqi 72px; } .pfm-desk figure:nth-child(3n + 2) { margin-top: 44px; margin-inline: -14px; } }
+@container pf (min-width: 760px) { .pfm-desk { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 0; padding: 60px 5cqi 72px; } .pfm-desk figure:nth-child(3n + 2) { margin-top: 44px; margin-inline: -14px; } .pfm-desk:has(figure:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-inline: 3cqi; } .pfm-desk:has(figure:nth-child(4):last-child) figure:last-child { margin-top: 44px; } }
 
 .pfm-posters { display: grid; gap: 22px; }
 .pfm-posters li { display: grid; grid-template-rows: auto auto 1fr auto; gap: 16px; padding: 24px 22px; background: var(--pf-accent); color: var(--pf-on-accent); border-radius: var(--pf-radius); }
