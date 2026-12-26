@@ -12,7 +12,10 @@ import { pageTranslate } from "@/i18n/page-words";
 import "./town.css";
 
 const SPEED = 460;
-const HERO_H = 236;
+const HERO_H = 254;
+/** Mỗi tranh là một hàng 8 dáng đi, dáng thứ tư là lúc đứng */
+const WALKERS = [["be-trai", "Bạn nam"], ["be-gai", "Bạn nữ"]] as const;
+const WALKER_KEY = "dao-pho-nhan-vat";
 /** Đứng cách cửa chừng này thì vào được */
 const REACH = 190;
 const KEYS: Record<string, [number, number]> = { arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0], arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1] };
@@ -28,6 +31,14 @@ export function Town({ page, lang, back }: { page: PublicPage; lang: Locale; bac
   const [visited, setVisited] = useState<string[]>([]);
   const [listed, setListed] = useState(false);
   const [moved, setMoved] = useState(false);
+  const [walker, setWalker] = useState<string>(WALKERS[0][0]);
+  useEffect(() => {
+    try { setWalker((old) => WALKERS.find(([id]) => id === localStorage.getItem(WALKER_KEY))?.[0] ?? old); } catch { /* Không đọc được thì dùng bạn đầu tiên */ }
+  }, []);
+  const pickWalker = (id: string) => {
+    setWalker(id);
+    try { localStorage.setItem(WALKER_KEY, id); } catch { /* Chỉ nhớ trong lần này */ }
+  };
   const stage = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLDivElement>(null);
@@ -168,7 +179,7 @@ export function Town({ page, lang, back }: { page: PublicPage; lang: Locale; bac
                 <span className="tw-sign">{visited.includes(place.id) && <Check size={18} aria-label={t("Đã ghé")} />}{place.name}</span>
               </button>
             ))}
-            <div ref={hero} className="tw-hero" style={{ height: HERO_H }}><img src="/art/manh/pho-hoi-an/cau-be.webp" alt="" draggable={false} /></div>
+            <div ref={hero} className="tw-hero" style={{ height: HERO_H }}><span>{WALKERS.map(([id]) => <img key={id} src={`/art/pho-hoi-an/di-bo/${id}.webp`} alt="" draggable={false} hidden={id !== walker} />)}</span></div>
           </div>
         </div>
         {/* eslint-enable @next/next/no-img-element */}
@@ -177,6 +188,9 @@ export function Town({ page, lang, back }: { page: PublicPage; lang: Locale; bac
       <header className="tw-top">
         {/* Trang thường nằm ở bố cục khác nên tải lại cả trang */}
         <a href={back} className="tw-btn"><ArrowLeft size={18} />{t("Xem trang thường")}</a>
+        <div className="tw-who" role="group" aria-label={t("Đi cùng ai")}>{WALKERS.map(([id, name]) => (
+          <button key={id} type="button" aria-label={t(name)} aria-pressed={id === walker} onClick={() => pickWalker(id)} style={{ backgroundImage: `url(/art/pho-hoi-an/di-bo/${id}.webp)` }} />
+        ))}</div>
         <button type="button" className="tw-btn" aria-expanded={listed} onClick={() => setListed(!listed)}><List size={18} />{t("Đã ghé {} trên {}", visited.length, places.length)}</button>
       </header>
       {listed && (

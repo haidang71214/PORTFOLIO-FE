@@ -94,4 +94,34 @@ export const LAYERED_ART: Record<string, LayeredScene> = {
       { src: "/art/vuon-cay/truoc.webp", box: [0, 232, 1536, 792], depth: 1 },
     ],
   },
+  "/art/giao-thua.webp": {
+    width: 1536, height: 1024,
+    layers: [
+      { src: "/art/le-hoi/tet-duong/nen.webp", depth: 0.08 },
+      { src: "/art/le-hoi/tet-duong/truoc.webp", box: [0, 250, 1536, 774], depth: 1 },
+    ],
+  },
+  "/art/dem-noel.webp": {
+    width: 1536, height: 1024,
+    layers: [
+      { src: "/art/le-hoi/giang-sinh/nen.webp", depth: 0.08 },
+      { src: "/art/le-hoi/giang-sinh/canh.webp", box: [1148, 0, 388, 413], depth: 0.7, idle: "drift" },
+      { src: "/art/le-hoi/giang-sinh/truoc.webp", box: [0, 432, 1536, 592], depth: 1 },
+    ],
+  },
+  "/art/cho-hoa-tet.webp": {
+    width: 1536, height: 1024,
+    layers: [
+      { src: "/art/le-hoi/tet-nguyen-dan/nen.webp", depth: 0.08 },
+      { src: "/art/le-hoi/tet-nguyen-dan/canh.webp", box: [847, 0, 689, 530], depth: 0.6, idle: "drift" },
+      { src: "/art/le-hoi/tet-nguyen-dan/truoc.webp", box: [850, 456, 620, 559], depth: 1 },
+    ],
+  },
+  "/art/ram-thang-tam.webp": {
+    width: 1536, height: 1024,
+    layers: [
+      { src: "/art/le-hoi/trung-thu/nen.webp", depth: 0.08 },
+      { src: "/art/le-hoi/trung-thu/truoc.webp", box: [0, 423, 1536, 601], depth: 1 },
+    ],
+  },
 };

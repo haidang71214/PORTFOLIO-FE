@@ -86,13 +86,88 @@ export const PART_SETS: PartSet[] = [
     ["trang", "Trăng pixel", 114, 120],
     ["may", "Mây pixel", 269, 128],
   ] },
+  { id: "pho-nghe", name: "Phố nghề", parts: [
+    ["phong-tranh", "Phòng tranh", 396, 328],
+    ["xuong", "Xưởng thủ công", 391, 310],
+    ["hieu-sach", "Hiệu sách", 351, 299],
+    ["hom-thu", "Hòm thư", 177, 333],
+    ["sap-hoa", "Sạp hoa", 328, 274],
+    ["quan-tra", "Quán trà", 362, 262],
+    ["truong-hoc", "Trường học", 353, 299],
+    ["nha-den-long", "Nhà đèn lồng", 366, 275],
+    ["cong-go", "Cổng gỗ", 368, 279],
+    ["cau-go", "Cầu gỗ", 428, 186],
+    ["ghe-cay-dai", "Ghế dưới cây đại", 373, 310],
+    ["bang-go", "Bảng gỗ", 259, 271],
+  ] },
+  { id: "san-thuong", name: "Sân thượng", parts: [
+    ["nhom-ban", "Nhóm bạn", 460, 313],
+    ["co-gai-phao-bong", "Cô gái pháo bông", 180, 320],
+    ["meo-cam", "Mèo cam", 132, 232],
+    ["tuong-ngoi", "Tường ngói", 511, 219],
+    ["hoa-giay", "Chậu hoa giấy", 317, 312],
+    ["vuon-chau", "Vườn chậu", 368, 353],
+    ["day-den", "Dây đèn", 466, 178],
+    ["den-long", "Đèn lồng đỏ", 173, 321],
+    ["ghe-may", "Ghế mây", 285, 295],
+    ["ban-tra", "Bàn trà", 334, 282],
+    ["bon-nuoc", "Bồn nước", 311, 343],
+    ["day-phoi", "Cột dây phơi", 340, 356],
+  ] },
+  { id: "noel", name: "Giáng sinh", parts: [
+    ["cay-thong", "Cây thông Noel", 273, 356],
+    ["nguoi-tuyet", "Người tuyết", 255, 336],
+    ["nha-tuyet", "Nhà gỗ phủ tuyết", 380, 349],
+    ["tuan-loc", "Tuần lộc", 222, 351],
+    ["hop-qua", "Hộp quà", 267, 256],
+    ["vong-la", "Vòng lá", 287, 272],
+    ["chuong", "Chuông vàng", 213, 249],
+    ["keo-gay", "Kẹo gậy", 219, 262],
+    ["den-tuyet", "Đèn phố tuyết", 140, 323],
+    ["xe-truot", "Xe trượt", 323, 202],
+    ["meo-khan", "Mèo quàng khăn", 209, 304],
+    ["lo-suoi", "Lò sưởi", 324, 281],
+  ] },
+  { id: "tet", name: "Tết", parts: [
+    ["hoa-dao", "Chậu hoa đào", 305, 314],
+    ["hoa-mai", "Chậu hoa mai", 293, 316],
+    ["cay-quat", "Chậu quất", 256, 317],
+    ["banh-chung", "Bánh chưng", 348, 222],
+    ["li-xi", "Bao lì xì", 306, 227],
+    ["dua-hau", "Dưa hấu", 303, 225],
+    ["mam-qua", "Mâm ngũ quả", 287, 270],
+    ["long-den", "Lồng đèn tròn", 193, 341],
+    ["mua-lan", "Múa lân", 302, 329],
+    ["phao-giay", "Dây pháo giấy", 110, 351],
+    ["be-ao-dai", "Bé áo dài", 171, 333],
+    ["chim-en", "Chim én", 337, 265],
+  ] },
+  { id: "trung-thu", name: "Trung thu", parts: [
+    ["den-ong-sao", "Đèn ông sao", 242, 308],
+    ["den-ca-chep", "Đèn cá chép", 285, 286],
+    ["trang-ram", "Trăng rằm", 266, 270],
+    ["tho-ngoc", "Thỏ trắng", 196, 306],
+    ["banh-nuong", "Bánh nướng", 352, 223],
+    ["dau-lan", "Đầu lân", 269, 305],
+    ["trong", "Trống", 282, 277],
+    ["be-ruoc-den", "Bé rước đèn", 288, 292],
+    ["cay-da-lang", "Cây đa làng", 361, 318],
+    ["mat-na-ho", "Mặt nạ hổ", 270, 274],
+    ["den-keo-quan", "Đèn kéo quân", 192, 312],
+    ["hoa-sen", "Hoa sen", 328, 289],
+  ] },
 ];
 
 export const partSrc = (set: string, file: string) => `/art/manh/${set}/${file}.webp`;
 
 /** Chỗ đứng, cỡ so với ảnh gốc và cách động hợp với từng loại mảnh. Mảnh không có tên ở đây đứng yên ở tầm giữa */
 const HABITS: [name: RegExp, depth: number, size: number, idle?: PictureLayer["idle"]][] = [
-  [/^trang$/, 0.05, 0.6],
+  [/^trang(-ram)?$/, 0.05, 0.6],
+  [/^(den-long|long-den|den-ong|den-ca|den-keo|day-den|phao-giay|vong-la|chuong)/, 0.8, 0.5, "float"],
+  [/^(tuong-ngoi|bon-nuoc|day-phoi|lo-suoi|phong-tranh|xuong|hieu-sach|truong-hoc|sap-hoa|bang-go|cau-go)$/, 0.5, 1],
+  [/^(co-gai|be-|tuan-loc|tho-|mua-lan)/, 0.7, 0.8, "breathe"],
+  [/^chim-en$/, 0.25, 0.5, "float"],
+  [/^(hop-qua|banh|li-xi|dua-hau|mam-qua|ban-tra|trong$|keo-gay|mat-na|dau-lan)/, 0.9, 0.5],
   [/^(may|suong)/, 0.12, 1, "drift"],
   [/^(dieu|hac-bay)$/, 0.25, 0.5, "float"],
   [/^nui/, 0.2, 1.3],
@@ -117,7 +192,7 @@ export function partShape(src: string, width: number, height: number, scene: Des
   return { id: uid(), kind: "image", src, x: Math.round(x - w / 2), y: Math.round(y - h / 2), w, h, depth, ...(idle && { idle }) };
 }
 
-/** Nền phủ kín cả cảnh */
+/** Tranh nhiều lớp có sẵn, và nền phủ kín cả cảnh của nó */
 export const BACKDROPS = Object.entries(LAYERED_ART).map(([art, { layers }]) => ({ art, src: layers[0].src }));
 
 export const backdropShape = (src: string, scene: Design): Shape => ({ id: uid(), kind: "image", src, x: 0, y: 0, w: scene.w, h: scene.h, depth: 0 });
