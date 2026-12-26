@@ -7,8 +7,11 @@ import { Articles, Code, Metrics, Moodboard, Research, TechStack } from "./field
 import { Contact, Cv, Divider, Faq, Footer, Menu, Quote, Social, Table, Text } from "./words";
 import { Character, Games, Process, Showreel, Storyboard } from "./art";
 import { Custom } from "./custom";
+import { OPENING } from "./more/opening";
+import { CAREER } from "./more/career";
+import type { Looks } from "./more/kit";
 
-export const BLOCK_VIEWS: Record<string, BlockView> = {
+const BLOCK_VIEWS: Record<string, BlockView> = {
   hero: Hero, intro: Intro, stats: Stats, cta: Cta,
   skills: Skills, experience: Experience, education: Education, services: Services,
   projects: Projects, gallery: Gallery, casestudy: CaseStudy, video: Videos, beforeafter: BeforeAfter, layers: LayeredArt,
@@ -20,3 +23,10 @@ export const BLOCK_VIEWS: Record<string, BlockView> = {
   divider: Divider, menu: Menu, footer: Footer,
   custom: Custom,
 };
+
+/** Mẫu có cách dựng riêng, các mẫu còn lại dùng khung chung của loại khối */
+const MORE_VIEWS: Record<string, Looks> = { ...OPENING, ...CAREER };
+
+// Tên có sẵn trong mọi object, như constructor, không phải là khối
+const pick = <T,>(from: Record<string, T> | undefined, key: string) => from && Object.hasOwn(from, key) ? from[key] : undefined;
+export const viewOf = (type: string, variant: string): BlockView | undefined => pick(pick(MORE_VIEWS, type), variant) ?? pick(BLOCK_VIEWS, type);

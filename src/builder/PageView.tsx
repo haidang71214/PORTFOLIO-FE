@@ -2,6 +2,7 @@
 
 import { Component, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "./blocks.css";
+import "./more.css";
 import "./styles.css";
 import { blockType } from "./catalog";
 import { portfolioFonts } from "./fonts";
@@ -11,7 +12,7 @@ import { BlockMotion } from "./BlockMotion";
 import { isAnimated } from "./motions";
 import { styleId } from "./styles";
 import { pageLang, themeVars } from "./theme";
-import { BLOCK_VIEWS } from "./blocks";
+import { viewOf } from "./blocks";
 import { ArtCtx, RenderCtx, useRender, type RenderContext } from "./blocks/base";
 import type { Block, CustomComponent, PageDoc, PageTheme, PortfolioData } from "./types";
 import { str } from "./utils";
@@ -34,17 +35,16 @@ class BlockGuard extends Component<{ mode: string; children: ReactNode }, { fail
 }
 
 export const BlockContent = memo(function BlockContent({ block, mode }: { block: Block; mode: RenderContext["mode"] }) {
-  // Tên có sẵn trong mọi object, như constructor, không phải là khối
-  const View = Object.hasOwn(BLOCK_VIEWS, block.type) ? BLOCK_VIEWS[block.type] : undefined;
   const artMotion = str(block.props, "artMotion");
   const frameMotion = str(block.props, "frameMotion");
   const art = useMemo(() => ({ art: artMotion, frame: FRAME_MOTIONS.some((item) => item.value === frameMotion) ? frameMotion : "" }), [artMotion, frameMotion]);
   const context = useRender();
   const { on, born } = isAnimated(block, context.animate);
   const calm = useMemo(() => ({ ...context, calm: true }), [context]);
+  const type = blockType(block.type);
+  const variant = type?.variants.find((item) => item.id === block.variant)?.id ?? type?.variants[0].id ?? "";
+  const View = viewOf(block.type, variant);
   if (!View) return null;
-  const known = blockType(block.type)?.variants.some((variant) => variant.id === block.variant);
-  const variant = known ? block.variant : blockType(block.type)!.variants[0].id;
   return (
     <BlockGuard mode={mode} key={`${block.type}-${variant}`}>
       <ArtCtx.Provider value={art}>

@@ -44,7 +44,7 @@ export default function Home() {
       <FrameTower><h2>{t("Dựng dần từng khung")}</h2><p className="st-lead">{t("Thêm khung, đổi chỗ, sửa lại lúc nào cũng được. Trang cứ cao dần theo bạn.")}</p></FrameTower>
 
       <section className="hm-blocks">
-        <div className="st-wrap hm-head"><h2>{t("Mỗi khối một kiểu trình bày")}</h2><p className="st-lead">{t("Có hơn 160 mẫu, từ dự án, kỹ năng tới bảng nhân vật và showreel. Nhiều mẫu biết chuyển động.")}</p></div>
+        <div className="st-wrap hm-head"><h2>{t("Mỗi khối một kiểu trình bày")}</h2><p className="st-lead">{t("Có hơn 220 mẫu, từ dự án, kỹ năng tới bảng nhân vật và showreel. Nhiều mẫu biết chuyển động.")}</p></div>
         {WALL.map((row, index) => (
           <div key={index} className="hm-band" aria-hidden="true"><ul>
             {[...row, ...row].map(([type, variant, style], at) => <li key={at}><Thumb type={type} variant={variant} theme={themeOf(style)} props={demoProps(type)} /></li>)}
