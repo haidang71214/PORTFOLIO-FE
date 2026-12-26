@@ -4,7 +4,7 @@ import { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
 import { Providers } from "./providers";
 import { siteConfig } from "../config/site";
-import { fontHead, fontSans, fontMono } from "../config/fonts";
+import { fontHead, fontSans } from "../config/fonts";
 import { loadFestivals } from "@/festival/load";
 import AppShell from "@/components/AppShell";
 
@@ -45,8 +45,7 @@ export default async function RootLayout({ children }: Readonly<RootLayoutProps>
         className={clsx(
           "min-h-screen font-sans antialiased bg-background text-foreground",
           fontSans.variable,
-          fontHead.variable,
-          fontMono.variable
+          fontHead.variable
         )}
       >
         <Providers festivals={festivals} rendered={Date.now()}>

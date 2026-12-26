@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { newBlock } from "@/builder/professions";
 import { PageView } from "@/builder/PageView";
-import { portfolioFonts } from "@/builder/fonts";
 import { SAMPLE_DATA } from "@/builder/sample";
 import { ART_STYLES } from "@/builder/styles";
 import { FONTS } from "@/builder/theme";
@@ -39,12 +38,12 @@ export function StyleStage({ label }: { label: string }) {
   }), [now, look, lang, t]);
   const data = useMemo<PortfolioData>(() => translateAll({ ...SAMPLE_DATA, owner: { ...SAMPLE_DATA.owner, title: look.title, bio: t("Đây là trang ví dụ. Nội dung giữ nguyên, chỉ phong cách thay đổi.") } }, t), [look, t]);
   return (
-    <div className={`st-stage ${portfolioFonts}`}>
+    <div className="st-stage">
       <div className="st-stage-page" inert><Scaled width={1100}><PageView key={now} doc={doc} data={data} /></Scaled></div>
       <div className="st-stage-pick" role="group" aria-label={label}>
         {STYLES.map((style) => {
           const font = FONTS.find((item) => item.id === style.theme.font)!;
-          return <button key={style.id} type="button" aria-pressed={now === style.id} onClick={() => setNow(style.id)} style={{ background: style.theme.bg, color: style.theme.text, fontFamily: `var(${font.heading})`, fontWeight: font.weight }}>{t(style.name)}</button>;
+          return <button key={style.id} type="button" aria-pressed={now === style.id} onClick={() => setNow(style.id)} style={{ background: style.theme.bg, color: style.theme.text, fontFamily: font.id === "bevietnam" ? "inherit" : `"ten-${font.id}", var(--font-sans)`, fontWeight: font.id === "bevietnam" ? font.weight : 400, fontSynthesis: "none" }}>{t(style.name)}</button>;
         })}
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { Baloo_2 as FontHead, Be_Vietnam_Pro as FontSans, Fira_Code as FontMono } from "next/font/google";
+import { Baloo_2 as FontHead, Be_Vietnam_Pro as FontSans } from "next/font/google";
 
 // Font phải có bộ chữ tiếng Việt, nếu không dấu sẽ hiện bằng font khác
 export const fontSans = FontSans({
@@ -12,9 +12,4 @@ export const fontHead = FontHead({
   subsets: ["latin", "vietnamese"],
   weight: ["700", "800"],
   variable: "--font-head",
-});
-
-export const fontMono = FontMono({
-  subsets: ["latin"],
-  variable: "--font-mono",
 });

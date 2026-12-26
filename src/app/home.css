@@ -35,6 +35,7 @@
 .hm-link { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(32px, 7vw, 120px); align-items: center; padding-block: clamp(56px, 8vw, 120px); }
 .hm-link > div:last-child { display: grid; gap: 14px; }
 .hm-phone { justify-self: end; width: min(340px, 100%); height: 600px; border: 9px solid var(--st-ink); border-radius: 42px; overflow: clip; }
+.hm-phone-in { display: block; height: 100%; }
 .dark .hm-phone { border-color: #3a3f4a; }
 .hm-end { position: relative; isolation: isolate; background: #14163f; color: #fff; overflow: clip; }
 .hm-end > .st-living { position: absolute; inset: 0; z-index: -1; object-position: 80% 100%; }
@@ -57,3 +58,14 @@
   .hm-band .ed-thumb { width: 288px; height: 180px; } .hm-band .ed-thumb-in { zoom: 0.288; }
 }
 @media (prefers-reduced-motion: reduce) { .hm-band { overflow-x: auto; } .hm-band ul { animation: none; } }
+
+/* Chữ trên nút chọn phong cách. Mỗi file chỉ có vài chục chữ cái, đủ viết tên phong cách, thay cho cả bộ chữ */
+@font-face { font-family: "ten-grenze"; src: url("/fonts/ten-grenze.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "ten-baloo"; src: url("/fonts/ten-baloo.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "ten-vt323"; src: url("/fonts/ten-vt323.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "ten-patrick"; src: url("/fonts/ten-patrick.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "ten-yeseva"; src: url("/fonts/ten-yeseva.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "ten-playfair"; src: url("/fonts/ten-playfair.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "ten-anton"; src: url("/fonts/ten-anton.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "ten-chakra"; src: url("/fonts/ten-chakra.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "ten-newsreader"; src: url("/fonts/ten-newsreader.woff2") format("woff2"); font-display: swap; }
