@@ -8,7 +8,7 @@ import { DragRow, Video } from "./work";
 import { useT } from "@/i18n/page";
 
 /** Ở trang công khai chỉ giữ mục có ảnh, trong trình ghép giữ hết để còn sửa */
-const useShown = (items: Item[]) => {
+export const useShown = (items: Item[]) => {
   const { mode } = useRender();
   return mode === "public" ? items.filter((item) => isPicture(item.image)) : items;
 };
