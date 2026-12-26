@@ -20,8 +20,8 @@ const WALL: [string, string, string][][] = [
   [["games", "shelf", "pixel"], ["moodboard", "swatches", "phong-tranh"], ["experience", "timeline", "son-mai"], ["process", "film", "hoat-hinh"], ["faq", "columns", "tinh-lang"], ["code", "tabs", "ban-ve"]],
 ];
 const themeOf = (id: string) => ART_STYLES.find((item) => item.id === id)!.theme;
-const JOBS = ["lam-game", "hoat-hinh", "bep", "sinh-vien", "bao-chi", "nhiep-anh"].map((id) => BUILT_IN.find((item) => item.id === id)!);
-const PHONE = BUILT_IN.find((item) => item.id === "y-te")!;
+const JOBS = ["phi-hanh-doan", "ga-mua-he", "xuong-gom", "lop-tren-cay", "san-khau", "so-thuc-vat"].map((id) => BUILT_IN.find((item) => item.id === id)!);
+const PHONE = BUILT_IN.find((item) => item.id === "vuon-thuoc")!;
 
 export default function Home() {
   const t = useT();

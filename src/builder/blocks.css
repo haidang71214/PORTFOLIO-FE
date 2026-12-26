@@ -47,6 +47,7 @@
 .pf-muted { color: var(--pf-muted); font-size: 15px; font-variant-numeric: tabular-nums; }
 .pf-strong { font-weight: 600; }
 .pf .pf-gap-top { margin-top: 28px; }
+.pf .pf-gap-small { margin-bottom: 12px; }
 .pf-empty { border: 1.5px dashed var(--pf-line); border-radius: var(--pf-radius); padding: 24px; color: var(--pf-muted); }
 .pf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--pf-gap); }
 .pf-two { display: grid; gap: calc(var(--pf-gap) * 1.5); align-items: start; }
@@ -126,7 +127,7 @@
 .pf-hero-roles .pf-pic { width: 72px; }
 .pf-hero-cover { max-width: none; padding: 0; position: relative; min-height: clamp(520px, 62cqi, 860px); align-items: end; isolation: isolate; color: #fff; }
 .pf-hero-cover > .pf-pic { position: absolute; inset: 0; height: 100%; border-radius: 0; z-index: -2; background: #2b2f33; }
-.pf-hero-cover::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(0 0 0 / 0.86), rgb(0 0 0 / 0.5) 42%, rgb(0 0 0 / 0) 85%); }
+.pf-hero-cover::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.42) 38%, rgb(0 0 0 / 0) 68%); }
 .pf-hero-cover .pf-hero-copy { width: 100%; padding: 48px var(--pf-pad) clamp(32px, 5cqi, 64px); }
 .pf-hero-cover .pf-h1 { font-size: clamp(48px, 11cqi, 160px); line-height: 1; letter-spacing: -0.04em; }
 .pf-hero-card > div { display: grid; overflow: clip; background: var(--pf-soft); border-radius: calc(var(--pf-radius) * 1.6); }
@@ -430,7 +431,7 @@
 /* ── Liên hệ ───────────────────────────────────────────── */
 .pf-bigrows li { display: grid; gap: 2px 32px; padding: 20px 0; border-top: 1px solid var(--pf-line); align-items: baseline; } .pf-bigrows li > :first-child { color: var(--pf-muted); } .pf-bigrows li > :last-child { font: var(--pf-weight) clamp(24px, 5cqi, 64px) / 1.15 var(--pf-heading); letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .pf-namecard { max-width: 620px; aspect-ratio: 1.7; align-content: space-between; margin-inline: auto; background: var(--pf-accent); color: var(--pf-on-accent); --pf-muted: currentColor; --pf-line: color-mix(in srgb, currentColor 35%, transparent); border-radius: var(--pf-radius); padding: clamp(24px, 4cqi, 44px); display: grid; gap: 48px; } .pf-namecard > div { display: grid; } .pf-namecard > div strong { font: var(--pf-weight) 30px / 1.2 var(--pf-heading); }
-.pf-magnet { padding: 36px clamp(12px, 8cqi, 90px); max-width: 100%; } .pf-magnet > span { display: inline-block; max-width: 100%; transition: transform 280ms var(--pf-ease); }
+.pf-magnet { padding: 36px clamp(0px, 14cqi - 60px, 90px); max-width: 100%; } .pf-magnet > span { display: inline-block; max-width: 100%; transition: transform 280ms var(--pf-ease); }
 .pf-icons { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; } .pf-icons a { display: grid; place-content: center; width: 56px; height: 56px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius); }
 .pf-btnrow { display: flex; flex-wrap: wrap; gap: 12px; }
 .pf-rolllinks { display: grid; gap: 6px; } .pf-rolllinks a, .pf-rolllinks li > span { display: inline-block; vertical-align: top; letter-spacing: -0.03em; overflow: clip; height: 1.3em; font: var(--pf-weight) clamp(34px, 7cqi, 84px) / 1.3 var(--pf-heading); }

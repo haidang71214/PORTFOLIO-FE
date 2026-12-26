@@ -2,6 +2,7 @@ import type { ThemeTemplate } from "@/types";
 import { templateDoc } from "@/utils/blockTemplate";
 import { PROFESSIONS, newBlock, profession, starterBlocks } from "./professions";
 import { SAMPLE_DATA } from "./sample";
+import { SHOWCASE, type Showcase } from "./showcase";
 import { ART_STYLES } from "./styles";
 import type { BlockProps, PageDoc, PortfolioData } from "./types";
 import { uid } from "./utils";
@@ -20,6 +21,8 @@ export interface PageTemplate {
   demo: PageDoc;
   /** Dữ liệu ví dụ để xem mẫu */
   data: PortfolioData;
+  /** Bản dịch đi kèm mẫu, không nằm trong từ điển chung */
+  words?: Record<string, { en: string; zh: string }>;
 }
 
 const BIOS: Record<string, string> = {
@@ -129,7 +132,44 @@ const SECOND_LOOK: Record<string, [style: string, hero: string, image?: string]>
 };
 const lookName = (theme: PageDoc["theme"]) => ART_STYLES.find((style) => style.id === theme.style)?.name ?? "";
 
-const first: Omit<PageTemplate, "demo">[] = PROFESSIONS.map((item) => ({
+/** Dựng một mẫu trong showcase.ts: giữ tiếng Việt làm bản gốc, để riêng hai bản dịch */
+function showcase(item: Showcase): PageTemplate {
+  const words: NonNullable<PageTemplate["words"]> = {};
+  const picture = (at: number) => art(at ? `tac-pham/${item.id}-${at}` : item.id);
+  const read: Translate = (line) => {
+    if (/^@\d$/.test(line)) return picture(Number(line[1]));
+    const [vi, en, zh] = line.split("~");
+    if (zh !== undefined) words[vi] = { en, zh };
+    return vi;
+  };
+  const [name, title, bio, location] = item.owner.map((line) => read(line));
+  const email = `${name.normalize("NFD").replace(/[\u0300-\u036f\s]/g, "").replace(/[đĐ]/g, "d").toLowerCase()}@example.com`;
+  const rows = <T, R extends string[]>(from: R[] | undefined, sample: T[], fill: (row: R, index: number) => Partial<T>): T[] =>
+    from?.map((row, index) => ({ ...sample[index % sample.length], id: String(index + 1), ...fill(row.map((line) => read(line)) as R, index) })) ?? sample;
+  const data: PortfolioData = {
+    ...SAMPLE_DATA,
+    owner: { ...SAMPLE_DATA.owner, username: name, title, bio, location, email, images_url: art(`nguoi/${item.face}`) },
+    skills: item.skills.map((line, index) => ({ id: String(index + 1), name: read(line), level: 92 - index * 6, category: null })),
+    projects: rows(item.works, SAMPLE_DATA.projects, ([work, description], index) => ({ title: work, description, thumbnail: picture(index + 1), tech: [], demo_url: null, github_url_fe: null })),
+    experiences: rows(item.path, SAMPLE_DATA.experiences, ([company_name, position, description]) => ({ company_name, position, description })),
+    certificates: rows(item.certificates, SAMPLE_DATA.certificates, ([certificate, organization]) => ({ name: certificate, organization })),
+    articles: rows(item.articles, SAMPLE_DATA.articles, ([article, summary, publisher_name], index) => ({ title: article, summary, publisher_name, category: null, thumbnail_url: picture(index + 1) })),
+    achievements: rows(item.results, SAMPLE_DATA.achievements, ([result, metric_value, metric_unit]) => ({ title: result, metric_value, metric_unit, description: "", organization: null })),
+    research: rows(item.research, SAMPLE_DATA.research, ([paper, summary, organization]) => ({ title: paper, summary, organization })),
+  };
+  const style = ART_STYLES.find((one) => one.id === item.style)!;
+  const pairs = item.blocks.map(([type, variant, keep = {}, demo = {}]) => {
+    const block = newBlock(type, variant, translateAll(keep, read));
+    return { block, shown: { ...block, props: { ...block.props, ...translateAll(demo, read) } } };
+  });
+  const doc: PageDoc = { version: 1, mode: "guided", theme: { ...style.theme, ...item.theme, profession: item.job }, blocks: pairs.map(({ block }) => block) };
+  return { id: item.id, name: read(item.name), hint: read(item.hint), profession: item.job, price: 0, doc, demo: { ...doc, blocks: pairs.map(({ shown }) => shown) }, data, words };
+}
+
+/** Nghề đã có trang dựng riêng làm mẫu chính thì không cần thêm mẫu tự ghép */
+const LED_BY_SHOWCASE = new Set(["am-nhac", "nghien-cuu", "ky-su", "thu-cong", "thoi-trang"]);
+
+const first: Omit<PageTemplate, "demo">[] = PROFESSIONS.filter((item) => !LED_BY_SHOWCASE.has(item.id)).map((item) => ({
   id: item.id,
   name: item.name,
   hint: item.hint,
@@ -152,21 +192,29 @@ const second: Omit<PageTemplate, "demo">[] = PROFESSIONS.flatMap((item) => {
 });
 
 /** Mẫu miễn phí đi kèm app */
-export const BUILT_IN: PageTemplate[] = [...first, ...second].map((item) => ({ ...item, demo: demoOf(item.doc) }));
+const fixedIds = (doc: PageDoc): PageDoc => ({ ...doc, blocks: doc.blocks.map((block, index) => ({ ...block, id: `mau-${index}` })) });
+// Id cố định để trang dựng trên server và trên trình duyệt khớp nhau, docFrom sẽ đổi id khi có người dùng mẫu
+export const BUILT_IN: PageTemplate[] = [...SHOWCASE.map(showcase), ...[...first, ...second].map((item) => ({ ...item, demo: demoOf(item.doc) }))]
+  .map((item) => ({ ...item, doc: fixedIds(item.doc), demo: fixedIds(item.demo) }));
 export const styleOf = (item: PageTemplate) => lookName(item.doc.theme);
 
 /** Mỗi lần dùng mẫu phải có id khối mới, nếu không hai trang sẽ trùng id */
 export const docFrom = (item: PageTemplate): PageDoc => structuredClone({ ...item.doc, blocks: item.doc.blocks.map((block) => ({ ...block, id: uid() })) });
 
-/** Mẫu có sẵn viết bằng tiếng Việt, đổi sang ngôn ngữ người dùng đang chọn. Câu admin tự viết không có bản dịch thì giữ nguyên */
 /** Tên và mô tả của mẫu theo ngôn ngữ của web */
-export const templateWords = (item: PageTemplate, t: Translate) => item.look
+export const templateWords = (item: PageTemplate, lang: Locale, t: Translate) => item.look
   ? { name: `${t(item.look.job)} 2`, hint: t("Phong cách {}", t(item.look.style).toLowerCase()) }
-  : { name: t(item.name), hint: t(item.hint) };
+  : { name: wordsOf(item, lang, t)(item.name), hint: wordsOf(item, lang, t)(item.hint) };
 
-export function localTemplate(item: PageTemplate, lang: Locale, translate: Translate): PageTemplate {
-  const local = (doc: PageDoc): PageDoc => ({ ...doc, theme: { ...doc.theme, lang }, blocks: translateAll(doc.blocks, translate) });
-  return { ...item, ...templateWords(item, translate), doc: local(item.doc), demo: local(item.demo), data: translateAll(item.data, translate) };
+/** Tra bản dịch đi kèm mẫu trước, không có mới tra từ điển chung */
+const wordsOf = (item: PageTemplate, lang: Locale, t: Translate): Translate => (text, ...values) =>
+  (lang !== "vi" && item.words?.[text]?.[lang]) || t(text, ...values);
+
+/** Mẫu có sẵn viết bằng tiếng Việt, đổi sang ngôn ngữ người dùng đang chọn. Câu admin tự viết không có bản dịch thì giữ nguyên */
+export function localTemplate(item: PageTemplate, lang: Locale, t: Translate): PageTemplate {
+  const say = wordsOf(item, lang, t);
+  const local = (doc: PageDoc): PageDoc => ({ ...doc, theme: { ...doc.theme, lang }, blocks: translateAll(doc.blocks, say) });
+  return { ...item, ...templateWords(item, lang, t), doc: local(item.doc), demo: local(item.demo), data: translateAll(item.data, say) };
 }
 
 /** Mẫu admin tạo trên server. Theme kiểu cũ không có khối nào nên không mở được trong trình ghép */
