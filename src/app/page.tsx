@@ -10,7 +10,7 @@ import { FrameTower } from "@/components/site/FrameTower";
 import { Scaled, TemplateCard, useLocalTemplate } from "@/components/site/Preview";
 import { StyleStage } from "@/components/site/StyleStage";
 import { useFestival } from "@/festival";
-import { NewYear } from "@/festival/NewYear";
+import { FestivalHero } from "@/festival/FestivalHero";
 import { useT } from "@/i18n";
 import "./home.css";
 
@@ -31,7 +31,7 @@ export default function Home() {
   const Title = festival ? "h2" : "h1";
   return (
     <div className="st">
-      {festival?.id === "tet-duong" && <NewYear time={festival} />}
+      {festival && <FestivalHero key={festival.id} time={festival} />}
       <section className="st-wrap hm-hero">
         <div>
           <Title>{t("Ghép portfolio từ những khối nhỏ")}</Title>

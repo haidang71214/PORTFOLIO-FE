@@ -1383,7 +1383,6 @@ const dict: Dict = {
   "Đang xem thử giao diện {}": "正在预览{}主题",
   "Thôi xem": "退出预览",
   "Không khí lễ": "节日气氛",
-  "Vào {}, trang có lời chúc và ít pháo hoa lúc mới mở, hết lễ tự trở lại như cũ.": "{}期间，页面打开时会有祝福和烟花，节后自动恢复原样。",
   "Bật trên portfolio này": "在这个作品集上启用",
   "Đúng ngày lễ": "节日当天",
   "{} ngày": "{} 天",
@@ -1690,6 +1689,19 @@ const dict: Dict = {
   "Chợ hoa sớm": "清晨花市",
   "Trăng bên hồ": "湖上明月",
   "Quảng trường tuyết": "雪中广场",
+  "Giáng sinh an lành": "圣诞快乐",
+  "Tuyết rơi, đèn sáng. Gói những dự án đẹp nhất năm nay vào một trang rồi gửi tặng chính mình.": "雪花飘落，灯火明亮。把今年最好的项目装进一个页面，送给自己。",
+  "là tới Giáng sinh": "就到圣诞节",
+  "Chào xuân {}": "{} 新春好",
+  "Nhà thay hoa mới, portfolio cũng thay áo mới. Chọn một phong cách rồi khai xuân bằng trang của bạn.": "家里换上新花，作品集也换新装。挑一种风格，用自己的页面迎接新春。",
+  "Trung thu trăng sáng": "中秋月圆",
+  "Thắp một chiếc đèn, thả một điều ước. Portfolio của bạn cũng xứng đáng được soi sáng.": "点一盏灯，许一个愿。你的作品集也值得被照亮。",
+  "là tới rằm tháng Tám": "就到中秋",
+  "Trung thu vui vẻ": "中秋快乐",
+  "Tết Nguyên đán": "春节",
+  "Trung thu": "中秋节",
+  "Giáng sinh": "圣诞节",
+  "Vào {}, trang có lời chúc cùng hiệu ứng của dịp lễ lúc mới mở, hết lễ tự trở lại như cũ.": "在{}，页面打开时会有祝福和节日特效，节后自动恢复原样。",
 };
 
 export default dict;

@@ -1383,7 +1383,6 @@ const dict: Dict = {
   "Đang xem thử giao diện {}": "Previewing the {} look",
   "Thôi xem": "Stop",
   "Không khí lễ": "Festive touch",
-  "Vào {}, trang có lời chúc và ít pháo hoa lúc mới mở, hết lễ tự trở lại như cũ.": "On {}, the page opens with a greeting and a few fireworks, then goes back to normal by itself.",
   "Bật trên portfolio này": "Use on this portfolio",
   "Đúng ngày lễ": "On the day",
   "{} ngày": "{} days",
@@ -1690,6 +1689,19 @@ const dict: Dict = {
   "Chợ hoa sớm": "Early flower market",
   "Trăng bên hồ": "Moon over the lake",
   "Quảng trường tuyết": "Snowy square",
+  "Giáng sinh an lành": "Merry Christmas",
+  "Tuyết rơi, đèn sáng. Gói những dự án đẹp nhất năm nay vào một trang rồi gửi tặng chính mình.": "Snow is falling, lights are on. Wrap this year's best projects into one page and give it to yourself.",
+  "là tới Giáng sinh": "until Christmas",
+  "Chào xuân {}": "Hello spring {}",
+  "Nhà thay hoa mới, portfolio cũng thay áo mới. Chọn một phong cách rồi khai xuân bằng trang của bạn.": "Fresh flowers at home, a fresh look for your portfolio. Pick a style and open the new year with your own page.",
+  "Trung thu trăng sáng": "A bright Mid-Autumn moon",
+  "Thắp một chiếc đèn, thả một điều ước. Portfolio của bạn cũng xứng đáng được soi sáng.": "Light a lantern, make a wish. Your portfolio deserves to shine too.",
+  "là tới rằm tháng Tám": "until the full moon",
+  "Trung thu vui vẻ": "Happy Mid-Autumn Festival",
+  "Tết Nguyên đán": "Lunar New Year",
+  "Trung thu": "Mid-Autumn Festival",
+  "Giáng sinh": "Christmas",
+  "Vào {}, trang có lời chúc cùng hiệu ứng của dịp lễ lúc mới mở, hết lễ tự trở lại như cũ.": "On {}, the page opens with a wish and the festival's own effect, then goes back to normal by itself.",
 };
 
 export default dict;

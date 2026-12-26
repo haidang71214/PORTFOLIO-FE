@@ -5,7 +5,7 @@ import { portfolioFonts } from "../fonts";
 import { ART_STYLES, styleId } from "../styles";
 import { DEFAULT_THEME, DENSITIES, FONTS, PALETTES, RADII, contrast, pageLang } from "../theme";
 import type { PageTheme } from "../types";
-import { FESTIVALS, nextTime, type FestivalTime } from "@/festival/dates";
+import { comingFestival, FESTIVALS, type FestivalTime } from "@/festival/dates";
 import { PortfolioFestival } from "@/festival/PortfolioFestival";
 import { LOCALES, useT, type Locale } from "@/i18n";
 
@@ -74,10 +74,10 @@ export function ThemePanel({ theme, onChange, onLang }: { theme: PageTheme; onCh
       </section>
       <section>
         <h3 className="ed-h3">{t("Không khí lễ")}</h3>
-        <p className="ed-hint">{t("Vào {}, trang có lời chúc và ít pháo hoa lúc mới mở, hết lễ tự trở lại như cũ.", FESTIVALS.map((item) => t(item.name)).join(", "))}</p>
+        <p className="ed-hint">{t("Vào {}, trang có lời chúc cùng hiệu ứng của dịp lễ lúc mới mở, hết lễ tự trở lại như cũ.", FESTIVALS.map((item) => t(item.name)).join(", "))}</p>
         <label className="ed-check"><input type="checkbox" checked={theme.festival === "on"} onChange={(event) => {
           onChange({ festival: event.target.checked ? "on" : "off" });
-          setShow(event.target.checked ? nextTime(FESTIVALS[0].id, {}, Date.now()) : undefined);
+          setShow(event.target.checked ? comingFestival(Date.now()) : undefined);
         }} />{t("Bật trên portfolio này")}</label>
         {show && <PortfolioFestival key={show.day} time={show} lang={pageLang(theme)} />}
       </section>
