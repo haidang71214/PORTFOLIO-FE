@@ -16,7 +16,7 @@ export const TechStack: BlockView = ({ p, v }) => {
 // ── Đoạn code ─────────────────────────────────────────────────────────
 const TOKENS = /(\/\/.*|#.*|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|\b(const|let|var|function|return|if|else|for|while|import|from|export|default|class|new|async|await|def|public|private|static|void|int|string|type|interface)\b|\b(\d+(?:\.\d+)?)\b/g;
 
-function Highlight({ code }: { code: string }) {
+export function Highlight({ code }: { code: string }) {
   const parts: React.ReactNode[] = [];
   let last = 0;
   for (const match of code.matchAll(TOKENS)) {

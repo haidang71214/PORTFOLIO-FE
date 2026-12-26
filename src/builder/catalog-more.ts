@@ -22,4 +22,16 @@ export const MORE_VARIANTS: Record<string, string[]> = {
   certificates: ["stamps:Tem bưu chính", "seals*:Con dấu toả sáng", "fan*:Xoè trên tay", "clipboard:Bảng kẹp giấy", "run*:Chạy ngang"],
   awards: ["podium*:Bục nhận giải", "ribbons*:Hoa hồng ruy băng", "credits*:Danh sách cuối phim", "spots*:Đèn sân khấu", "big:Tên giải khổ lớn", "plaques*:Bảng đồng loé sáng"],
   logos: ["slots*:Ô tự đổi logo", "orbit*:Xoay thành vòng", "stickers:Nhãn dán", "sentence:Viết thành một câu", "wave*:Gợn sóng"],
+  // ── Theo ngành ─────────────────────────────────────────────────────
+  techstack: ["periodic*:Bảng tuần hoàn", "spines:Gáy sách trên kệ", "circuit*:Mạch điện chạy", "boot*:Màn hình khởi động", "belts*:Băng chuyền nhiều hàng", "names:Tên khổ lớn"],
+  code: ["lit*:Sáng từng dòng", "windows:Cửa sổ xếp chồng", "printout:Giấy in liên tục", "big:Khổ lớn trên nền màu"],
+  articles: ["front:Trang nhất", "pressrun*:Báo mới ra lò", "headlines:Tít lớn, ảnh đổi theo", "covers:Bìa tạp chí", "broadcast*:Bản tin truyền hình", "line*:Phơi trên dây"],
+  metrics: ["odometer*:Số lăn", "rings*:Vòng tròn đầy dần", "giant:Số khổ lớn", "balloons*:Bay cao theo số", "peaks*:Đường lên đỉnh", "scoreboard*:Bảng tỉ số", "billboard*:Biển số đổi lượt"],
+  research: ["pages:Trang giấy", "drawer:Ngăn thẻ thư viện", "marker*:Bút dạ quang", "findings*:Tự chuyển từng bài"],
+  moodboard: ["pins:Ghim trên bảng", "afloat*:Ảnh trôi lơ lửng", "paint*:Sơn chảy xuống", "cards:Thẻ màu", "blend*:Dải màu chuyển động"],
+  showreel: ["slate*:Bảng đập cảnh", "cutlist*:Dải cảnh chạy vào", "beam*:Đèn chiếu"],
+  character: ["card:Thẻ bài", "entrance*:Bước ra ánh đèn", "select*:Màn chọn nhân vật", "passport:Hộ chiếu"],
+  process: ["easel*:Tranh tự hoàn thiện", "sheets*:Tách từng lớp", "slices:Ghép từng lát", "stairs:Bậc thang", "peel*:Cuộn để hoàn thiện"],
+  games: ["start*:Màn hình bắt đầu", "flow*:Bìa lật 3D", "discs*:Đĩa game quay", "cartridge:Băng game", "marathon*:Bìa chạy ngang"],
+  storyboard: ["comic:Trang truyện tranh", "reel*:Dải khung chạy ngang", "flip*:Sổ lật", "unroll*:Mở dần khi cuộn"],
 };
