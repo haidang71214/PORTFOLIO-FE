@@ -68,3 +68,22 @@ export function watchPace(onSlow: () => void): (now: number) => void {
 }
 
 export const tooSlow = () => slowTimes >= 2;
+
+const SETTLE_MS = 140;
+let scrolledAt = -SETTLE_MS;
+// capture để bắt cả khung cuộn bên trong trình ghép
+if (typeof window !== "undefined") window.addEventListener("scroll", () => { scrolledAt = performance.now(); }, { capture: true, passive: true });
+
+export const isScrolling = () => performance.now() - scrolledAt < SETTLE_MS;
+
+/** Làm việc nặng khi người xem đã dừng cuộn. Trả về hàm để huỷ */
+export function afterScroll(work: () => void): () => void {
+  let timer = 0;
+  const check = () => {
+    const left = SETTLE_MS - (performance.now() - scrolledAt);
+    if (left > 0) timer = window.setTimeout(check, left);
+    else work();
+  };
+  check();
+  return () => window.clearTimeout(timer);
+}

@@ -28,7 +28,9 @@ export default function BuilderPage() {
 
 function Builder() {
   const t = useT();
-  const wanted = useSearchParams().get("mau");
+  const asked = useSearchParams();
+  const wanted = asked.get("mau");
+  const focus = asked.get("khoi") ?? undefined;
   const me = useGetMeQuery();
   const { openLogin, openRegister } = useAuthModal();
   const signedIn = !!me.data;
@@ -48,7 +50,7 @@ function Builder() {
     return () => document.removeEventListener("visibilitychange", refresh);
   }, [signedIn, refetch]);
 
-  if (page.data && data.data && !store.isLoading) return <Editor page={page.data} data={data.data} template={template} onTemplateDone={templateDone} onDataChange={refetch} />;
+  if (page.data && data.data && !store.isLoading) return <Editor page={page.data} data={data.data} template={template} focus={focus} onTemplateDone={templateDone} onDataChange={refetch} />;
   if (store.isLoading || me.isLoading || page.isLoading || data.isLoading) return <Waiting />;
   if (!signedIn) return (
     <div className="ed-wait"><h1>{t("Tạo tài khoản để ghép portfolio")}</h1><p>{t("Miễn phí. Trang của bạn được lưu theo tài khoản, mở máy nào cũng sửa tiếp được.")}</p>

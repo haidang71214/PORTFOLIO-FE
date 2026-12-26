@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartColumn, Database, Globe, FolderKanban, LogOut, Menu, Shield, SquarePen, User, X } from "lucide-react";
+import { ChartColumn, Database, Globe, FolderKanban, LayoutDashboard, LogOut, Menu, Shield, SquarePen, User, X } from "lucide-react";
 import { useAuthModal } from "@/context/AuthModalContext";
 import { useFestival } from "@/festival";
 import { SCENES } from "@/festival/scenes";
@@ -62,8 +62,8 @@ function NavbarContent() {
   };
 
   const signedIn = isAuthenticatedAccount && !!user;
-  const links = [["/", t("Trang chủ")], ["/templates", t("Kho mẫu")], ["/manager/builder", t("Ghép portfolio")]] as const;
-  const current = (href: string) => (href === "/" ? pathname === "/" : pathname?.startsWith(href)) ? "page" as const : undefined;
+  const links = [["/", t("Trang chủ")], ["/templates", t("Kho mẫu")], ["/manager/builder", t("Ghép portfolio")], ...(signedIn ? [["/manager", t("Portfolio của tôi")] as const] : [])] as const;
+  const current = (href: string) => (href === "/" || href === "/manager" ? pathname === href : pathname?.startsWith(href)) ? "page" as const : undefined;
 
   return (
     <header ref={bar} className={`st-nav ${scrolled ? "is-scrolled" : ""}`}>
@@ -91,9 +91,10 @@ function NavbarContent() {
       {open && (
         <div className="st-menu">
           {signedIn && <div><p><strong>{user.username}</strong></p><p className="st-muted">{user.email}</p></div>}
-          <span className="md:hidden">{links.map(([href, label]) => <Link key={href} href={href} aria-current={current(href)}>{label}</Link>)}</span>
+          <span className="md:hidden">{links.filter(([href]) => !signedIn || !href.startsWith("/manager")).map(([href, label]) => <Link key={href} href={href} aria-current={current(href)}>{label}</Link>)}</span>
           {signedIn ? <>
             {user.role === "admin" && <Link href="/admin"><Shield size={17} />{t("Quản trị")}</Link>}
+            <Link href="/manager"><LayoutDashboard size={17} />{t("Portfolio của tôi")}</Link>
             <Link href="/manager/builder"><SquarePen size={17} />{t("Ghép portfolio")}</Link>
             <Link href="/manager/portfolio"><Database size={17} />{t("Dữ liệu hồ sơ")}</Link>
             <Link href="/manager/projects"><FolderKanban size={17} />{t("Dự án của tôi")}</Link>

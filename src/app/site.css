@@ -122,9 +122,12 @@ textarea.st-input { resize: vertical; }
 .st-stage-pick button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--st-bg), 0 0 0 4px var(--st-accent); }
 .st-tpls { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: clamp(26px, 3vw, 40px) clamp(18px, 2.4vw, 30px); }
 .st-tpl { display: grid; color: inherit; text-decoration: none; position: relative; border-radius: 12px; }
-.st-tpl-pic { display: block; aspect-ratio: 4 / 4.4; overflow: hidden; border-radius: 12px; background: var(--st-soft); margin-bottom: 13px; box-shadow: 0 0 0 1px var(--st-line); transition: transform 260ms var(--st-ease); }
+.st-tpl-pic { display: block; width: 100%; height: auto; aspect-ratio: 4 / 4.4; object-fit: cover; object-position: top; overflow: hidden; border-radius: 12px; background: var(--st-soft); margin-bottom: 13px; box-shadow: 0 0 0 1px var(--st-line); transition: transform 260ms var(--st-ease); }
+/* Điện thoại: hai mẫu một hàng để không phải cuộn mãi */
+@media (max-width: 640px) { .st-tpls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; } .st-tpl { align-content: start; } .st-tpl-pic { margin-bottom: 9px; } .st-tpl h3 { font-size: 16px; line-height: 1.3; } .st-tpl > .st-muted { font-size: 13px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } }
 .st-tpl h3 a { color: inherit; text-decoration: none; }
 /* Cả thẻ bấm được, link chỉ nằm ở tên vì trong hình mẫu cũng có link */
+.st-more { justify-self: center; margin-inline: auto; margin-top: clamp(28px, 4vw, 44px); display: flex; }
 .st-tpl h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
 .st-tpl em { position: absolute; top: 12px; right: 12px; font-style: normal; font-weight: 600; font-size: 13px; background: var(--st-ink); color: var(--st-bg); border-radius: 99px; padding: 3px 11px; }
 @media (hover: hover) and (pointer: fine) { .st-tpl:hover .st-tpl-pic { transform: translateY(-5px); } }

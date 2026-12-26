@@ -12,6 +12,8 @@ import { useLocale, useT } from "@/i18n";
 /** Bỏ dấu để gõ "lap trinh" vẫn ra "Lập trình" */
 const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
 
+const PER_PAGE = 24;
+
 export default function TemplatesPage() {
   const t = useT();
   const lang = useLocale();
@@ -22,6 +24,10 @@ export default function TemplatesPage() {
   const all = useMemo(() => allTemplates(data), [data]);
   const shown = all.filter((item) =>
     (!job || item.profession === job) && (!look || styleId(item.doc.theme.style) === look) && plain(`${item.name} ${item.hint} ${Object.values(templateWords(item, lang, t)).join(" ")}`).includes(plain(words.trim())));
+  // Đổi điều kiện lọc thì xem lại từ đầu
+  const filter = [job, look, words].join("|");
+  const [more, setMore] = useState({ filter, count: PER_PAGE });
+  const count = more.filter === filter ? more.count : PER_PAGE;
   const clear = () => { setJob(""); setLook(""); setWords(""); };
 
   return (
@@ -42,7 +48,10 @@ export default function TemplatesPage() {
         </div>
         <p className="st-muted" role="status">{t("{} mẫu", shown.length)}</p>
         {shown.length
-          ? <ul className="st-tpls">{shown.map((item) => <li key={item.id}><TemplateCard item={item} /></li>)}</ul>
+          ? <>
+            <ul className="st-tpls">{shown.slice(0, count).map((item) => <li key={item.id}><TemplateCard item={item} /></li>)}</ul>
+            {shown.length > count && <button type="button" className="st-btn st-more" onClick={() => setMore({ filter, count: count + PER_PAGE })}>{t("Xem thêm {} mẫu", Math.min(PER_PAGE, shown.length - count))}</button>}
+          </>
           : <div className="st-empty is-search"><h2>{t("Chưa có mẫu nào khớp")}</h2><p className="st-lead">{t("Thử bỏ bớt điều kiện, hoặc mở một mẫu gần giống rồi đổi phong cách trong trình ghép.")}</p><button type="button" className="st-btn" onClick={clear}>{t("Xem tất cả mẫu")}</button></div>}
       </div>
     </div>

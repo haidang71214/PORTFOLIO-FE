@@ -9,6 +9,7 @@ import { blockType } from "../catalog";
 import { CANVAS, canvasHeight, toFree, toGuided } from "../layout";
 import { PageView } from "../PageView";
 import { PROFESSIONS, firstProps, newBlock, starterBlocks } from "../professions";
+import { emptyBlocks, sampleBlocks } from "../review";
 import { docFrom, localTemplate, templateWords, type PageTemplate } from "../templates";
 import type { Block, EditorPage, PageDoc, PageTheme, PortfolioData } from "../types";
 import { uid } from "../utils";
@@ -40,13 +41,13 @@ function readGuide(slug: string): GuideMemory {
   }
 }
 
-export function Editor({ page, data: profile, template, onTemplateDone, onDataChange }: { page: EditorPage; data: PortfolioData; /** Mẫu người dùng vừa chọn trong kho mẫu */ template?: PageTemplate; onTemplateDone: () => void; onDataChange: () => void }) {
+export function Editor({ page, data: profile, template, focus, onTemplateDone, onDataChange }: { /** Khối cần mở ngay, khi đi từ danh sách việc còn thiếu */ focus?: string; page: EditorPage; data: PortfolioData; /** Mẫu người dùng vừa chọn trong kho mẫu */ template?: PageTemplate; onTemplateDone: () => void; onDataChange: () => void }) {
   const t = useT();
   const editor = useEditor(page);
   const { doc, change, patchBlock, undo, redo } = editor;
   const [panel, setPanel] = useState<Panel | null>(() => window.innerWidth < 900 ? null : "add");
   const [device, setDeviceNow] = useState<Device>(() => window.innerWidth < 600 ? "phone" : "desktop");
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(() => doc.blocks.some((block) => block.id === focus) ? focus ?? "" : "");
   const [preview, setPreview] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [ownerDraft, setOwnerDraft] = useState<Partial<Owner>>({});
@@ -61,14 +62,11 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
   const components = useMemo(() => Object.fromEntries(mine.map((item) => [item.id, item])), [mine]);
   const data = useMemo(() => ({ ...profile, owner: { ...profile.owner, ...ownerDraft } }), [profile, ownerDraft]);
   const current = doc.blocks.find((block) => block.id === selected);
-  const empty = [...new Set(doc.blocks.flatMap((block) => {
-    const type = blockType(block.type);
-    return !block.hidden && type?.source && !data[type.source].length ? [t(type.name)] : [];
-  }))];
   const free = doc.mode === "free";
   // Trang trống thì theo ngôn ngữ đang dùng, trang đã có khối thì giữ ngôn ngữ của nó
   const lang = doc.theme.lang || doc.blocks.length ? pageLang(doc.theme) : locale;
   const inPage = useTranslator(lang);
+  const namesOf = (blocks: Block[]) => [...new Set(blocks.map((block) => t(blockType(block.type)?.name ?? "")))];
   const pageTheme = useMemo(() => ({ ...doc.theme, lang }), [doc.theme, lang]);
   const fresh = (type: string, variant?: string) => translateAll(newBlock(type, variant, firstProps(type, doc.theme.profession)), inPage);
 
@@ -81,6 +79,20 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
     setDeviceNow(next);
     if (next === "phone") setGuide({ phone: true });
   };
+
+  useEffect(() => {
+    if (!focus) return;
+    // Ảnh và phông tải xong làm trang dài ra, nên canh lại vài lần, trừ khi người dùng đã tự cuộn
+    const jump = () => frame.current?.querySelector(`[data-block="${CSS.escape(focus)}"]`)?.scrollIntoView({ block: "start" });
+    const timers = [0, 300, 900, 1800].map((wait) => window.setTimeout(jump, wait));
+    const stop = () => timers.forEach((timer) => window.clearTimeout(timer));
+    const events = ["wheel", "touchstart", "pointerdown", "keydown"];
+    events.forEach((name) => window.addEventListener(name, stop, { once: true, passive: true }));
+    return () => {
+      stop();
+      events.forEach((name) => window.removeEventListener(name, stop));
+    };
+  }, [focus]);
 
   // Màn hình nhỏ chỉ đủ chỗ cho một bảng, mở bảng này thì phải cất bảng kia
   const openPanel = (id: Panel) => {
@@ -354,7 +366,7 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
           <div className="ed-dialog-end"><button type="button" className="ed-btn" onClick={onTemplateDone}>{t("Giữ trang hiện tại")}</button><button type="button" className="ed-btn ed-main" onClick={() => applyTemplate(template, false)}>{t("Dùng mẫu này")}</button></div>
         </Dialog>
       )}
-      {publishing && <PublishDialog page={page} empty={empty} onPublish={editor.publish} onClose={() => setPublishing(false)} onCopied={() => setGuide({ copied: true })} />}
+      {publishing && <PublishDialog page={page} empty={namesOf(emptyBlocks(doc, data))} sample={namesOf(sampleBlocks(doc, inPage))} onPublish={editor.publish} onClose={() => setPublishing(false)} onCopied={() => setGuide({ copied: true })} />}
     </div>
   );
 }
