@@ -465,6 +465,7 @@
 .pf-marquee-track { display: flex; width: max-content; } .is-moving > .pf-marquee-track { animation: pf-run 30s linear infinite; } .is-reverse > .pf-marquee-track { animation-direction: reverse; }
 .pf-marquee-set { display: flex; flex: none; align-items: center; gap: clamp(28px, 4cqi, 56px); padding-right: clamp(28px, 4cqi, 56px); min-width: 50cqi; justify-content: space-around; }
 @keyframes pf-run { to { transform: translateX(-50%); } }
+.pf-marquee:not(.is-moving) > .pf-marquee-track { min-width: 100%; } .pf-marquee:not(.is-moving) .pf-marquee-set { flex: 1; justify-content: safe center; padding-inline: var(--pf-pad); }
 .pf-marquee:focus-within > .pf-marquee-track { animation-play-state: paused; }
 @media (hover: hover) and (pointer: fine) {
   .pf-marquee:hover > .pf-marquee-track, .pf-orbit:hover :is(.pf-ring, b) { animation-play-state: paused; }

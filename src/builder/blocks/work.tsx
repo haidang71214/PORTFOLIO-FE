@@ -92,6 +92,9 @@ export function DragRow({ children, className = "", label }: { children: React.R
   );
 }
 
+/** Ảnh một bên, chữ một bên, đổi chỗ sau mỗi dự án */
+export const Beside = ({ projects }: { projects: ProjectData[] }) => <div className="pf-alt">{projects.map((project) => <article key={project.id}><Pic src={cover(project)} alt={project.title} className="pf-r43" /><ProjectText project={project} /></article>)}</div>;
+
 export const Projects: BlockView = ({ p, v }) => {
   const t = useT();
   const { data: { projects } } = useRender();
@@ -99,14 +102,16 @@ export const Projects: BlockView = ({ p, v }) => {
   if (!projects.length) return <Empty title={title} what={t("dự án")} />;
   const [first, ...rest] = projects;
 
+  // Người mới thường có một hai dự án: lưới và dải kéo khi đó để trống nửa trang
+  if (projects.length === 1 && ["grid", "masonry", "drag"].includes(v)) return <Section title={title}><Beside projects={projects} /></Section>;
   if (v === "spotlight") return <Section title={title}><Spotlight projects={projects} /></Section>;
   if (v === "follow") return <Section title={title}><FollowList projects={projects} /></Section>;
-  if (v === "drag") return <Section title={title} className="pf-bleed"><DragRow label={title || t("Dự án")}>{projects.map((project) => <article key={project.id} className="pf-drag-card"><Pic src={cover(project)} alt={project.title} className="pf-r43" /><ProjectText project={project} /></article>)}</DragRow></Section>;
+  if (v === "drag" && projects.length > 2) return <Section title={title} className="pf-bleed"><DragRow label={title || t("Dự án")}>{projects.map((project) => <article key={project.id} className="pf-drag-card"><Pic src={cover(project)} alt={project.title} className="pf-r43" /><ProjectText project={project} /></article>)}</DragRow></Section>;
   if (v === "stack") return <Section title={title}><div className="pf-stack">{projects.map((project, index) => <article key={project.id} style={{ "--i": index } as CSSProperties}><ProjectText project={project} /><Pic src={cover(project)} alt={project.title} /></article>)}</div></Section>;
-  if (v === "feature") return <Section title={title}><article className="pf-feature"><Pic src={cover(first)} alt={first.title} className="pf-r219" /><ProjectText project={first} /></article>{rest.length > 0 && <ul className="pf-grid">{rest.map((project) => <li key={project.id}>{cover(project) && <Pic src={cover(project)} alt={project.title} className="pf-r43 pf-gap-small" />}<ProjectText project={project} /></li>)}</ul>}</Section>;
+  if (v === "feature") return <Section title={title}><article className="pf-feature"><Pic src={cover(first)} alt={first.title} className="pf-r219" /><ProjectText project={first} /></article>{rest.length === 1 ? <Beside projects={rest} /> : rest.length > 1 && <ul className={`pf-grid ${rest.length === 2 ? "pf-grid-2" : ""}`}>{rest.map((project) => <li key={project.id}>{cover(project) && <Pic src={cover(project)} alt={project.title} className="pf-r43 pf-gap-small" />}<ProjectText project={project} /></li>)}</ul>}</Section>;
   if (v === "rows") return <Section title={title}><ul className="pf-prows">{projects.map((project) => <li key={project.id}><Pic src={cover(project)} alt={project.title} className="pf-r43" /><ProjectText project={project} /></li>)}</ul></Section>;
-  if (v === "alternating") return <Section title={title}><div className="pf-alt">{projects.map((project) => <article key={project.id}><Pic src={cover(project)} alt={project.title} className="pf-r43" /><ProjectText project={project} /></article>)}</div></Section>;
-  if (v === "masonry") return <Section title={title}><ul className="pf-masonry">{projects.map((project, index) => <li key={project.id}><Pic src={cover(project)} alt={project.title} className={["pf-r45", "pf-r43", "pf-r11"][index % 3]} /><ProjectText project={project} /></li>)}</ul></Section>;
+  if (v === "alternating") return <Section title={title}><Beside projects={projects} /></Section>;
+  if (v === "masonry" && projects.length > 2) return <Section title={title}><ul className="pf-masonry">{projects.map((project, index) => <li key={project.id}><Pic src={cover(project)} alt={project.title} className={["pf-r45", "pf-r43", "pf-r11"][index % 3]} /><ProjectText project={project} /></li>)}</ul></Section>;
   if (v === "list") return <Section title={title}><ul className="pf-plist">{projects.map((project) => <li key={project.id}><h3 className="pf-h3">{project.title}</h3><p>{project.description}</p><ProjectLinks project={project} /></li>)}</ul></Section>;
   return <Section title={title}><ul className={`pf-grid ${projects.length % 3 !== 0 && projects.length % 2 === 0 ? "pf-grid-2" : ""}`}>{projects.map((project) => <li key={project.id} className="pf-pcard"><Pic src={cover(project)} alt={project.title} className="pf-r43" /><ProjectText project={project} /></li>)}</ul></Section>;
 };
