@@ -49,7 +49,7 @@ export const Faq: BlockView = ({ p, v }) => {
   return <Section title={title} narrow={v === "list"}><dl className={v === "columns" ? "pf-two" : "pf-qa"}>{items.map((item, index) => <div key={index}><dt className="pf-h3">{item.q}</dt><dd>{item.a}</dd></div>)}</dl></Section>;
 };
 
-const cells = (row: string) => row.split("|").map((cell) => cell.trim());
+export const cells = (row: string) => row.split("|").map((cell) => cell.trim());
 
 export const Table: BlockView = ({ p, v }) => {
   const head = str(p, "head");
@@ -73,7 +73,7 @@ function Magnet({ href, children }: { href: string; children: string }) {
   return <div ref={area} className="pf-magnet"><span ref={button}><Action href={href} className="pf-btn-big">{children}</Action></span></div>;
 }
 
-export const Contact: BlockView = ({ p, v }) => {
+export function useContact(p: Parameters<BlockView>[0]["p"]) {
   const t = useT();
   const { data: { owner } } = useRender();
   const title = str(p, "title");
@@ -82,6 +82,11 @@ export const Contact: BlockView = ({ p, v }) => {
   const phone = str(p, "phone");
   const place = str(p, "place") || owner.location || "";
   const rows = [["Email", email, `mailto:${email}`], [t("Điện thoại"), phone, `tel:${phone.replace(/[^\d+]/g, "")}`], [t("Địa điểm"), place, ""]].filter(([, value]) => value);
+  return { owner, title, body, email, phone, place, rows };
+}
+
+export const Contact: BlockView = ({ p, v }) => {
+  const { owner, title, body, email, phone, place, rows } = useContact(p);
   const lines = <dl className="pf-facts">{rows.map(([label, value, href]) => <div key={label}><dt>{label}</dt><dd><Go href={href}>{value}</Go></dd></div>)}</dl>;
   const heading = title && <h2 className="pf-h2">{title}</h2>;
   if (v === "magnet") return <Section className="pf-center">{heading}{body && <p className="pf-lede">{body}</p>}<Magnet href={`mailto:${email}`}>{email}</Magnet></Section>;
@@ -97,13 +102,24 @@ const BRANDS: Record<string, string> = {
 };
 const GLOBE = "M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm7.7 7h-3.2a17 17 0 0 0-1.5-4 9 9 0 0 1 4.7 4ZM12 3.1c.8 1.1 1.6 2.8 2.1 4.9H9.9c.5-2.1 1.3-3.8 2.1-4.9ZM3.2 14a9 9 0 0 1 0-4h3.9a25 25 0 0 0 0 4H3.2Zm1.1 2h3.2c.4 1.5.9 2.9 1.5 4a9 9 0 0 1-4.7-4Zm3.2-8H4.3A9 9 0 0 1 9 4a17 17 0 0 0-1.5 4ZM12 20.9c-.8-1.1-1.6-2.8-2.1-4.9h4.2c-.5 2.1-1.3 3.8-2.1 4.9Zm2.5-6.9h-5a22 22 0 0 1 0-4h5a22 22 0 0 1 0 4Zm.5 6c.6-1.1 1.1-2.5 1.5-4h3.2a9 9 0 0 1-4.7 4Zm1.9-6a25 25 0 0 0 0-4h3.9a9 9 0 0 1 0 4h-3.9Z";
 
-export const Social: BlockView = ({ p, v }) => {
+export const Brand = ({ name }: { name?: string }) => <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d={BRANDS[name ?? ""] ?? GLOBE} /></svg>;
+
+export function useLinks(p: Parameters<BlockView>[0]["p"]) {
+  const { data: { owner } } = useRender();
+  return [{ name: "GitHub", url: owner.github ?? "" }, { name: "LinkedIn", url: owner.linkedin ?? "" }, { name: "Website", url: owner.website ?? "" }, ...list(p)].filter((item) => item.name && safeHref(item.url));
+}
+
+export function NoLinks({ title }: { title: string }) {
   const t = useT();
-  const { data: { owner }, mode } = useRender();
+  const { mode } = useRender();
+  return mode === "public" ? null : <Section title={title}><p className="pf-empty">{t("Thêm link GitHub, LinkedIn trong hồ sơ hoặc điền link khác ở bảng bên phải.")}</p></Section>;
+}
+
+export const Social: BlockView = ({ p, v }) => {
   const title = str(p, "title");
-  const links = [{ name: "GitHub", url: owner.github ?? "" }, { name: "LinkedIn", url: owner.linkedin ?? "" }, { name: "Website", url: owner.website ?? "" }, ...list(p)].filter((item) => item.name && safeHref(item.url));
-  if (!links.length) return mode === "public" ? null : <Section title={title}><p className="pf-empty">{t("Thêm link GitHub, LinkedIn trong hồ sơ hoặc điền link khác ở bảng bên phải.")}</p></Section>;
-  if (v === "icons") return <Section title={title} className="pf-center"><ul className="pf-icons">{links.map((item, index) => <li key={index}><Go href={item.url} label={item.name}><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d={BRANDS[item.name] ?? GLOBE} /></svg></Go></li>)}</ul></Section>;
+  const links = useLinks(p);
+  if (!links.length) return <NoLinks title={title} />;
+  if (v === "icons") return <Section title={title} className="pf-center"><ul className="pf-icons">{links.map((item, index) => <li key={index}><Go href={item.url} label={item.name}><Brand name={item.name} /></Go></li>)}</ul></Section>;
   if (v === "buttons") return <Section title={title}><ul className="pf-btnrow">{links.map((item, index) => <li key={index}><Go href={item.url} className="pf-btn pf-btn-soft">{item.name}</Go></li>)}</ul></Section>;
   if (v === "roll") return <Section title={title}><ul className="pf-rolllinks">{links.map((item, index) => <li key={index}><Go href={item.url} label={item.name}><span aria-hidden="true"><b>{item.name}</b><b>{item.name}</b></span></Go></li>)}</ul></Section>;
   return <Section title={title} narrow><ul className="pf-lines">{links.map((item, index) => <li key={index}><span>{item.name}</span><Go href={item.url}>{(item.url ?? "").replace(/^https?:\/\/(www\.)?/, "")}</Go></li>)}</ul></Section>;

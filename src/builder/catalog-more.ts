@@ -34,4 +34,17 @@ export const MORE_VARIANTS: Record<string, string[]> = {
   process: ["easel*:Tranh tự hoàn thiện", "sheets*:Tách từng lớp", "slices:Ghép từng lát", "stairs:Bậc thang", "peel*:Cuộn để hoàn thiện"],
   games: ["start*:Màn hình bắt đầu", "flow*:Bìa lật 3D", "discs*:Đĩa game quay", "cartridge:Băng game", "marathon*:Bìa chạy ngang"],
   storyboard: ["comic:Trang truyện tranh", "reel*:Dải khung chạy ngang", "flip*:Sổ lật", "unroll*:Mở dần khi cuộn"],
+  // ── Nội dung ───────────────────────────────────────────────────────
+  text: ["letter:Thư tay", "dropcap:Chữ đầu khổ lớn", "newsprint:Ba cột báo", "chalk:Bảng phấn", "typed*:Máy đánh chữ", "rising*:Từng đoạn trồi lên", "crawl*:Chữ trôi vào xa"],
+  quote: ["full:Kín nền màu", "speech:Bong bóng thoại", "postcard:Bưu thiếp", "wave*:Chữ gợn sóng", "orbit*:Chữ chạy vòng tròn", "fill*:Tô đậm dần", "neon*:Đèn neon", "run*:Câu chạy ngang"],
+  faq: ["chat*:Hỏi đáp như nhắn tin", "flip*:Thẻ lật", "pick:Câu hỏi bên trái", "big:Câu hỏi khổ lớn", "notes:Thẻ ghi chú", "auto*:Tự mở lần lượt"],
+  table: ["cards:Mỗi dòng một thẻ", "receipt:Hoá đơn", "menu:Thực đơn quán", "departures*:Bảng giờ tàu", "lit*:Sáng lần lượt"],
+  // ── Liên hệ ────────────────────────────────────────────────────────
+  contact: ["envelope*:Thư ra khỏi phong bì", "postcard:Bưu thiếp có tem", "big:Email khổ lớn", "ringing*:Điện thoại đang reo", "compose:Cửa sổ soạn thư", "run*:Email chạy ngang", "lanyard*:Thẻ đeo đung đưa"],
+  social: ["run*:Tên chạy ngang", "stickers:Nhãn dán", "orbit*:Xoay thành vòng", "dock*:Thanh phóng to", "tiles:Thẻ có địa chỉ", "tree:Cây liên kết"],
+  cv: ["paper*:Trang giấy trồi lên", "folder:Bìa hồ sơ", "cover:Kín nền màu", "pulse*:Nút lan sóng", "ring*:Chữ chạy quanh nút"],
+  // ── Bố cục ─────────────────────────────────────────────────────────
+  divider: ["zigzag:Răng cưa", "scallop:Viền ren", "stitch*:Đường chỉ may", "beads*:Hạt nảy", "stars*:Hàng sao lấp lánh", "pulse*:Nhịp tim", "tape*:Băng dán chéo"],
+  menu: ["tabs:Thẻ hồ sơ", "fold:Nút mở menu", "read*:Vạch theo tiến độ đọc"],
+  footer: ["run*:Tên chạy ngang", "stars*:Trời sao", "top:Nút lên đầu trang", "sign:Chữ ký", "block:Khối màu lớn"],
 };
