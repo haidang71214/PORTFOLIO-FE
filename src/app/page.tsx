@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { BUILT_IN, demoProps } from "@/builder/templates";
 import { ART_STYLES } from "@/builder/styles";
-import { Thumb } from "@/builder/editor/Thumb";
+import { Thumb, WhenNear } from "@/builder/editor/Thumb";
 import { PageView } from "@/builder/PageView";
 import { LivingPicture } from "@/components/site/LivingPicture";
 import { FrameTower } from "@/components/site/FrameTower";
@@ -63,7 +63,7 @@ export default function Home() {
       </section>
 
       <section className="st-wrap hm-link">
-        <div className="hm-phone" inert aria-hidden="true"><Scaled width={390}><PageView doc={{ ...phone.demo, blocks: phone.demo.blocks.slice(0, 4) }} data={phone.data} mode="thumb" /></Scaled></div>
+        <div className="hm-phone" inert aria-hidden="true"><WhenNear className="hm-phone-in"><Scaled width={390}><PageView doc={{ ...phone.demo, blocks: phone.demo.blocks.slice(0, 4) }} data={phone.data} mode="thumb" /></Scaled></WhenNear></div>
         <div><h2>{t("Nhà tuyển dụng chỉ cần mở link")}</h2><p className="st-lead">{t("Không tải file, không đăng nhập. Bạn sửa bản nháp thoải mái, bấm Xuất bản thì người xem mới thấy bản mới.")}</p></div>
       </section>
 
