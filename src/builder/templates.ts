@@ -69,10 +69,19 @@ const GENERAL: Partial<PortfolioData> = {
   ][index] })),
   certificates: SAMPLE_DATA.certificates.map((item, index) => index ? item : { ...item, name: "Chứng chỉ nghề nghiệp" }),
 };
-const sampleFor = (title: string, job = ""): PortfolioData => ({
+/** Mỗi mẫu một người, để kho mẫu không toàn một cái tên: [mẫu chính, mẫu thứ hai] */
+const PEOPLE: Record<string, [string, string]> = {
+  "lap-trinh": ["Trần Minh Khuê", "Đỗ Gia Huy"], "thiet-ke": ["Ngô Bảo Trân", "Lâm Tú Anh"], "lam-game": ["Vương Đình Khôi", "Tô Nhật Minh"],
+  "hoat-hinh": ["Phan Hoài An", "Cao Thuỳ Dương"], "bao-chi": ["Lý Thanh Hằng", "Đoàn Quốc Việt"], "kinh-te": ["Hồ Ngọc Diệp", "Mạc Trung Hiếu"],
+  marketing: ["Trịnh Khánh Vân", "Dương Hải Yến"], "nhiep-anh": ["Lê Hoàng Phúc", "Bạch Minh Sơn"], "kien-truc": ["Nguyễn Thuỳ Chi", "Kiều Đức Anh"],
+  "giao-vien": ["Đặng Thu Hương", ""], "y-te": ["Bùi Minh Tâm", ""], luat: ["Hoàng Gia Bách", ""], bep: ["Tạ Văn Phú", ""], "sinh-vien": ["Vũ Ngọc Ánh", ""],
+};
+const mailOf = (name: string) => `${name.normalize("NFD").replace(/[\u0300-\u036f\s]/g, "").replace(/[đĐ]/g, "d").toLowerCase()}@example.com`;
+
+const sampleFor = (title: string, job = "", name = PEOPLE[job]?.[0] ?? SAMPLE_DATA.owner.username): PortfolioData => ({
   ...SAMPLE_DATA,
   ...(job && job !== "lap-trinh" ? GENERAL : {}),
-  owner: { ...SAMPLE_DATA.owner, title, bio: BIOS[job] ?? SAMPLE_DATA.owner.bio },
+  owner: { ...SAMPLE_DATA.owner, username: name, email: mailOf(name), title, bio: BIOS[job] ?? SAMPLE_DATA.owner.bio },
   projects: WORKS[job]?.map(([name, description, picture], index) => ({ ...SAMPLE_DATA.projects[index], title: name, description, thumbnail: `/art/${picture}.webp`, tech: [], github_url_fe: null })) ?? SAMPLE_DATA.projects,
 });
 
@@ -145,7 +154,7 @@ function showcase(item: Showcase): PageTemplate {
     return vi;
   };
   const [name, title, bio, location] = item.owner.map((line) => read(line));
-  const email = `${name.normalize("NFD").replace(/[\u0300-\u036f\s]/g, "").replace(/[đĐ]/g, "d").toLowerCase()}@example.com`;
+  const email = mailOf(name);
   const rows = <T, R extends string[]>(from: R[] | undefined, sample: T[], fill: (row: R, index: number) => Partial<T>): T[] =>
     from?.map((row, index) => ({ ...sample[index % sample.length], id: String(index + 1), ...fill(row.map((line) => read(line)) as R, index) })) ?? sample;
   const data: PortfolioData = {
@@ -190,7 +199,7 @@ const second: Omit<PageTemplate, "demo">[] = PROFESSIONS.flatMap((item) => {
   const middle = [...item.more, ...item.page].filter(([type], index, all) =>
     !["hero", "menu", "footer", "contact", "divider"].includes(type) && all.findIndex(([other]) => other === type) === index).slice(0, 5);
   const blocks = [newBlock("menu", "bar"), newBlock("hero", hero, image ? { image: art(image) } : {}), ...middle.map(([type, variant, props]) => newBlock(type, variant, props)), newBlock("contact", "split"), newBlock("footer", "columns")];
-  return [{ id: `${item.id}-${style.id}`, name: `${item.name} 2`, hint: `Phong cách ${style.name.toLowerCase()}`, look: { job: item.name, style: style.name }, profession: item.id, price: 0, doc: { version: 1 as const, mode: "guided" as const, theme: { ...style.theme, profession: item.id }, blocks }, data: sampleFor(item.name, item.id) }];
+  return [{ id: `${item.id}-${style.id}`, name: `${item.name} 2`, hint: `Phong cách ${style.name.toLowerCase()}`, look: { job: item.name, style: style.name }, profession: item.id, price: 0, doc: { version: 1 as const, mode: "guided" as const, theme: { ...style.theme, profession: item.id }, blocks }, data: sampleFor(item.name, item.id, PEOPLE[item.id]?.[1]) }];
 });
 
 /** Mẫu miễn phí đi kèm app */
@@ -229,4 +238,7 @@ export function fromServer(item: ThemeTemplate): PageTemplate | null {
 }
 
 // Admin nhận cả mẫu đang ẩn, nhưng kho thì chỉ bày mẫu đang hiện
+const BUILT_IN_IDS = new Set(BUILT_IN.map((item) => item.id));
+export const isBuiltIn = (id: string) => BUILT_IN_IDS.has(id);
+
 export const allTemplates = (server: ThemeTemplate[] = []): PageTemplate[] => [...BUILT_IN, ...server.filter((item) => item.is_active !== false).flatMap((item) => fromServer(item) ?? [])];

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { runEffect, tooSlow, watchPace, weakDevice } from "../effects";
+import { afterScroll, isScrolling, runEffect, tooSlow, watchPace, weakDevice } from "../effects";
 import { pictureAt } from "../picture";
 import { ACTIONS, MAX_REGIONS, type Scene, type Weather } from "../scenes";
 
@@ -172,7 +172,7 @@ export function LivingLayer({ src, scene }: { src: string; scene: Scene }) {
       let gl: WebGLRenderingContext | null = null;
       const picture = new Image();
       picture.crossOrigin = "anonymous";
-      picture.onload = () => {
+      const start = () => {
         if (stopped) return;
         const surface = document.createElement("canvas");
         const resize = (width: number) => {
@@ -196,21 +196,29 @@ export function LivingLayer({ src, scene }: { src: string; scene: Scene }) {
         const step = (now: number) => {
           frame = requestAnimationFrame(step);
           pace(now);
-          if (now - last < FRAME_MS - 2) return;
+          // Đang cuộn thì giữ nguyên khung vừa vẽ, nhường máy cho việc cuộn
+          if (now - last < FRAME_MS - 2 || isScrolling()) return;
           last = now;
           draw(now / 1000);
           paint.drawImage(surface, 0, 0);
         };
-        frame = requestAnimationFrame((now) => { step(now); setReady(true); });
+        draw(performance.now() / 1000);
+        paint.drawImage(surface, 0, 0);
+        setReady(true);
+        frame = requestAnimationFrame(step);
       };
+      // Giải nén ảnh ở luồng khác, rồi đợi người xem dừng cuộn mới dựng bộ vẽ. Tranh tĩnh bên dưới vẫn hiện đủ
+      let cancelWait = () => {};
+      const load = () => picture.decode().then(() => { if (!stopped) cancelWait = afterScroll(start); }, () => {});
       const shown = canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 1.5);
       const cover = Math.max(shown, canvas.clientHeight * 1.5, 320);
       const wanted = Math.min(cover, weakDevice() ? MAX_WIDTH_WEAK : MAX_WIDTH);
       // Tranh pixel phải giữ bản gốc, thu nhỏ là vỡ ô
       picture.src = scene.pixel ? src : pictureAt(src, wanted);
+      void load();
       return () => {
         stopped = true;
-        picture.onload = null;
+        cancelWait();
         cancelAnimationFrame(frame);
         gl?.getExtension("WEBGL_lose_context")?.loseContext();
         // Trả lại vùng nhớ của khung vẽ
