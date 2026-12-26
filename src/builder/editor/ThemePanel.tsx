@@ -10,6 +10,7 @@ import { PortfolioFestival } from "@/festival/PortfolioFestival";
 import { LOCALES, useT, type Locale } from "@/i18n";
 
 const COLORS = [["bg", "Nền"], ["text", "Chữ"], ["accent", "Nhấn"]] as const;
+const ANIMATE = [["auto", "Theo từng khối"], ["on", "Tất cả chuyển động"], ["off", "Tất cả đứng yên"]] as const;
 
 export function ThemePanel({ theme, onChange, onLang }: { theme: PageTheme; onChange: (patch: PageTheme, tag?: string) => void; onLang: (lang: Locale) => void }) {
   const t = useT();
@@ -79,6 +80,11 @@ export function ThemePanel({ theme, onChange, onLang }: { theme: PageTheme; onCh
           setShow(event.target.checked ? nextTime(FESTIVALS[0].id, {}, Date.now()) : undefined);
         }} />{t("Bật trên portfolio này")}</label>
         {show && <PortfolioFestival key={show.day} time={show} lang={pageLang(theme)} />}
+      </section>
+      <section>
+        <h3 className="ed-h3">Animation</h3>
+        <div className="ed-chips" role="group" aria-label={t("Chuyển động của cả trang")}>{ANIMATE.map(([id, label]) => <button key={id} type="button" aria-pressed={(theme.animate || "auto") === id} onClick={() => onChange({ animate: id })}>{t(label)}</button>)}</div>
+        <p className="ed-hint">{t("Khối nào bạn đã tự chọn riêng thì giữ nguyên lựa chọn đó.")}</p>
       </section>
       <section>
         <h3 className="ed-h3">{t("Dạo phố")}</h3>
