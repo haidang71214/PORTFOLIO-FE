@@ -1996,6 +1996,14 @@ const dict: Dict = {
   "Gửi tới": "收件人",
   "Viết thư": "写邮件",
   "Lên đầu trang": "返回顶部",
+  "Gọn gàng": "简洁",
+  "Tranh ảnh lớn": "大幅图片",
+  "Giấy và đồ thủ công": "纸张与手工",
+  "Như đồ vật thật": "拟物",
+  "Kiểu trình bày": "呈现风格",
+  "Mọi kiểu trình bày": "全部风格",
+  "Tới loại khối": "跳到区块类型",
+  "Không có khối nào khớp. Thử từ khác hoặc bỏ bớt điều kiện lọc.": "没有匹配的区块，换个词或减少筛选条件。",
 };
 
 export default dict;
