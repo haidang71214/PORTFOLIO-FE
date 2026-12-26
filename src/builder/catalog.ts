@@ -1,5 +1,6 @@
 import { ART_MOTIONS, FRAME_MOTIONS } from "./scenes";
 import type { BlockProps } from "./types";
+import { MORE_VARIANTS } from "./catalog-more";
 
 export type FieldKind = "text" | "textarea" | "url" | "image" | "images" | "select" | "list" | "strings" | "component" | "code";
 
@@ -66,7 +67,7 @@ const HERO_FIELDS = [
   image("image", "Ảnh"),
 ];
 
-export const BLOCK_TYPES: BlockType[] = [
+const BASE_TYPES: BlockType[] = [
   // ── 1. Mở đầu ──────────────────────────────────────────────────────
   {
     id: "hero", name: "Ảnh bìa", group: "mo-dau",
@@ -310,6 +311,8 @@ export const BLOCK_TYPES: BlockType[] = [
     defaults: { title: "Cảm ơn bạn đã xem." },
   },
 ];
+
+export const BLOCK_TYPES: BlockType[] = BASE_TYPES.map((type) => ({ ...type, variants: [...type.variants, ...variants(...(MORE_VARIANTS[type.id] ?? []))] }));
 
 export const CUSTOM_TYPE: BlockType = {
   id: "custom", name: "Component của tôi", group: "cua-toi",
