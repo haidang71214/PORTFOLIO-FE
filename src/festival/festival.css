@@ -1,22 +1,34 @@
 /* Áo mới của web trong ngày lễ. Màu lấy từ bộ màu của web, tối đi cho pháo hoa nổi lên */
-.fe-hero { position: relative; isolation: isolate; overflow: clip; color: #fff; background: #0f1a4a; min-height: clamp(600px, calc(100svh - 64px), 940px); display: grid; touch-action: pan-y; cursor: crosshair; }
+.fe-hero { --fe-title: #ffdf3d; --fe-ink: #eef0ff; --fe-veil: 10 16 52; position: relative; isolation: isolate; overflow: clip; color: var(--fe-ink); background: rgb(var(--fe-veil)); min-height: clamp(600px, calc(100svh - 64px), 940px); display: grid; touch-action: pan-y; cursor: crosshair; }
+.fe-giang-sinh { --fe-title: #fff; --fe-veil: 9 22 66; }
+.fe-trung-thu { --fe-title: #ffdc6a; --fe-ink: #eafaf2; --fe-veil: 3 32 38; }
+.fe-tet-nguyen-dan { --fe-title: #a3123a; --fe-ink: #4a1830; --fe-veil: 255 226 200; }
 .fe-art, .fe-art > div { position: absolute; inset: 0; }
 .fe-art { z-index: -2; }
 .fe-art img { position: absolute; max-width: none; user-select: none; will-change: transform; }
-.fe-art .fe-troi { left: -2%; top: -2%; width: 104%; height: 104%; object-fit: cover; object-position: 100% 100%; }
+.fe-art .fe-nen { left: -2%; top: -2%; width: 104%; height: 104%; object-fit: cover; object-position: 100% 100%; }
+/* Lớp gần tụt xuống dưới mép một chút, để lúc trôi theo chuột không hở chân */
+.fe-art .fe-truoc { right: -2%; bottom: -2%; width: 60%; height: auto; }
+.fe-art .fe-canh { right: -1%; top: -1%; width: 30%; height: auto; }
+.fe-tet-duong .fe-truoc { width: 104%; bottom: -17%; }
+.fe-giang-sinh .fe-truoc { width: 72%; bottom: -5%; mask-image: linear-gradient(90deg, transparent, #000 12%); }
+.fe-giang-sinh .fe-canh { width: 24%; }
+.fe-tet-nguyen-dan .fe-truoc { width: 44%; right: 7%; bottom: -0.5%; }
+.fe-tet-nguyen-dan .fe-canh { width: 42%; }
+.fe-trung-thu .fe-truoc { width: 82%; bottom: -5%; mask-image: linear-gradient(90deg, transparent, #000 14%); }
 .fe-sparks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 .fe-glow { position: absolute; inset: 0; z-index: -1; opacity: 0; mix-blend-mode: screen; pointer-events: none; }
-.fe-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(80deg, rgb(10 16 52 / 0.62), transparent 52%); pointer-events: none; }
+.fe-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(80deg, rgb(var(--fe-veil) / 0.62), transparent 52%); pointer-events: none; }
 .fe-copy { display: grid; align-content: start; justify-items: start; gap: 20px; padding-block: clamp(40px, 11svh, 120px) 40px; }
 .fe-copy > * { max-width: min(560px, 100%); }
-.st .fe-copy h1 { font-size: clamp(52px, 8.4vw, 124px); line-height: 0.95; letter-spacing: -0.035em; max-width: min(8.2ch, 100%); color: #ffdf3d; text-shadow: 0 2px 30px rgb(10 16 52 / 0.55); }
-.fe-copy .st-lead { color: #e6e6ff; max-width: 40ch; text-shadow: 0 1px 14px rgb(10 16 52 / 0.7); }
+.st .fe-copy h1 { font-size: clamp(48px, 7vw, 108px); line-height: 0.98; letter-spacing: -0.035em; max-width: 100%; color: var(--fe-title); text-shadow: 0 2px 30px rgb(var(--fe-veil) / 0.55); }
+.fe-copy .st-lead { color: inherit; max-width: 40ch; text-shadow: 0 1px 14px rgb(var(--fe-veil) / 0.7); }
 .fe-clock { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-weight: 600; }
 .fe-clock strong { font-family: var(--font-head), var(--font-sans); font-size: clamp(34px, 4vw, 54px); line-height: 1; font-variant-numeric: tabular-nums; min-width: 1.25em; text-align: center; }
 .fe-clock strong:last-of-type { animation: fe-tick 0.32s var(--st-ease); }
 .fe-clock i { font-style: normal; font-size: 30px; opacity: 0.6; }
 @keyframes fe-tick { from { transform: translateY(-0.18em); opacity: 0.4; } }
-.fe-hero .st-btn:not(.st-main) { background: rgb(255 255 255 / 0.1); border-color: rgb(255 255 255 / 0.45); color: #fff; }
+.fe-hero .st-btn:not(.st-main) { background: rgb(var(--fe-veil) / 0.45); border-color: currentColor; color: inherit; }
 .fe-hero :focus-visible { outline-color: #ffdf3d !important; }
 
 .fe-preview { position: fixed; z-index: 70; left: 50%; bottom: 18px; translate: -50% 0; margin: 0; display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px); padding: 8px 8px 8px 18px; border-radius: 12px; background: #201d45; color: #fff; font-size: 14px; box-shadow: 0 10px 30px rgb(10 10 40 / 0.35); }
@@ -25,11 +37,26 @@
 /* Trên portfolio: hiện một lúc rồi tan, không che gì và không chặn bấm */
 .fe-over { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 .fe-over .fe-sparks, .fe-over .fe-glow { z-index: 0; }
+.fe-wish img { width: 34px; height: 34px; object-fit: contain; margin: -4px 10px -4px 0; display: inline-block; vertical-align: middle; }
 .fe-wish { position: absolute; left: 50%; bottom: 24px; margin: 0; padding: 10px 20px; width: max-content; max-width: calc(100vw - 32px); border-radius: 12px; background: #201d45; color: #ffdf3d; font: 700 16px/1.4 var(--font-head), var(--font-sans); animation: fe-wish 9s both; }
 @keyframes fe-wish { 0% { opacity: 0; transform: translate(-50%, 16px); } 6%, 88% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); visibility: hidden; } }
 @media (max-width: 760px) {
   .fe-hero { min-height: max(680px, calc(100svh - 64px)); }
-  .fe-hero::before { background: linear-gradient(rgb(10 16 52 / 0.62) 30%, transparent 62%); }
+  .fe-hero::before { background: linear-gradient(rgb(var(--fe-veil) / 0.62) 30%, transparent 62%); }
   .fe-copy { padding-top: 32px; gap: 14px; }
+  .fe-tet-duong .fe-truoc { width: 230%; right: -58%; bottom: -4%; }
+  .fe-giang-sinh .fe-truoc { width: 190%; right: -78%; bottom: -3%; mask-image: none; }
+  .fe-giang-sinh .fe-canh { width: 46%; }
+  .fe-tet-nguyen-dan .fe-truoc { width: 92%; right: 4%; }
+  .fe-tet-nguyen-dan .fe-nen { object-position: 34% 100%; }
+  .fe-trung-thu .fe-nen { object-position: 66% 100%; }
+  .fe-tet-nguyen-dan .fe-canh { width: 60%; }
+  .fe-trung-thu .fe-truoc { width: 200%; right: -90%; mask-image: none; }
 }
 @media (prefers-reduced-motion: reduce) { .fe-clock strong:last-of-type { animation: none; } .fe-wish { animation: none; transform: translateX(-50%); position: absolute; } }
+
+.st-brand { position: relative; }
+.st-brand:has(.fe-charm) { margin-right: 18px; }
+.fe-charm { position: absolute; left: calc(100% + 3px); top: -1px; width: 24px; height: 28px; object-fit: contain; transform-origin: 50% 0; animation: fe-swing 3.4s ease-in-out infinite alternate; }
+@keyframes fe-swing { from { rotate: -9deg; } to { rotate: 9deg; } }
+@media (prefers-reduced-motion: reduce) { .fe-charm { animation: none; } }

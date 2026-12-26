@@ -67,7 +67,15 @@ export function lunarDay(year: number, month: number, date: number): Day {
 // ── Các dịp lễ ────────────────────────────────────────────────────────
 export const FESTIVALS: { id: FestivalId; name: string; day: (year: number) => Day; usual: FestivalChoice }[] = [
   { id: "tet-duong", name: "Tết Dương lịch", day: (year) => dayOf(year, 1, 1), usual: { enabled: true, before: 1, days: 2 } },
+  { id: "tet-nguyen-dan", name: "Tết Nguyên đán", day: (year) => lunarDay(year, 1, 1), usual: { enabled: true, before: 1, days: 2 } },
+  { id: "trung-thu", name: "Trung thu", day: (year) => lunarDay(year, 8, 15), usual: { enabled: true, before: 1, days: 2 } },
+  { id: "giang-sinh", name: "Giáng sinh", day: (year) => dayOf(year, 12, 25), usual: { enabled: true, before: 1, days: 2 } },
 ];
+
+/** Dịp lễ gần nhất sắp tới, để xem thử */
+export function comingFestival(now: number): FestivalTime {
+  return FESTIVALS.map(({ id }) => nextTime(id, {}, now)).sort((one, other) => one.from - other.from)[0];
+}
 
 export const choiceOf = (id: FestivalId, choices: FestivalChoices) => ({ ...FESTIVALS.find((item) => item.id === id)!.usual, ...choices[id] });
 

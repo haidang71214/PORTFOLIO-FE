@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChartColumn, Database, Globe, FolderKanban, LogOut, Menu, Shield, SquarePen, User, X } from "lucide-react";
 import { useAuthModal } from "@/context/AuthModalContext";
+import { useFestival } from "@/festival";
+import { SCENES } from "@/festival/scenes";
 import { useT } from "@/i18n";
 import { useGetMeQuery, useLogoutMutation } from "@/store/queries/auth";
 import { clearLoginToken } from "@/store/slices/auth";
@@ -26,6 +28,7 @@ function NavbarContent() {
   const { user, isAuthenticatedAccount } = useAppSelector((state) => state.auth);
   const { openLogin, openRegister } = useAuthModal();
   const t = useT();
+  const { time: festival } = useFestival();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const bar = useRef<HTMLElement>(null);
@@ -65,7 +68,10 @@ function NavbarContent() {
   return (
     <header ref={bar} className={`st-nav ${scrolled ? "is-scrolled" : ""}`}>
       <div className="st-wrap st-nav-in">
-        <Link href="/" className="st-brand">DenDen</Link>
+        <Link href="/" className="st-brand">DenDen
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {festival && <img src={`/art/le-hoi/${SCENES[festival.id].charm}.webp`} alt="" className="fe-charm" />}
+        </Link>
         <nav aria-label={t("Menu chính")}>{links.map(([href, label]) => <Link key={href} href={href} aria-current={current(href)}>{label}</Link>)}</nav>
         <div className="st-nav-end">
           <span className="st-wide"><LanguagePicker className="st-btn st-icon" /></span>
