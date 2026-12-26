@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, X } from "@/components/site/icons";
+import { ChevronDown, Play, X } from "@/components/site/icons";
 import Link from "next/link";
+import { replayMotion } from "../BlockMotion";
 import { blockType, fieldsOf } from "../catalog";
+import { isAnimated, motionSays } from "../motions";
 import type { Block, CustomComponent, PageTheme, PortfolioData, PropValue } from "../types";
 import { FieldInput } from "./Fields";
 import { Thumb } from "./Thumb";
@@ -24,6 +26,7 @@ export function Inspector({ block, theme, data, components, onVariant, onProp, o
   const type = blockType(block.type);
   if (!type) return null;
   const variant = type.variants.find((item) => item.id === block.variant) ?? type.variants[0];
+  const { on, born } = isAnimated(block, theme.animate);
   return (
     <aside className="ed-inspector" aria-label={t("Sửa khối {}", t(type.name))}>
       <header><h2>{t(type.name)}</h2><button type="button" className="ed-icon" aria-label={t("Đóng bảng sửa")} onClick={onClose}><X size={18} /></button></header>
@@ -42,6 +45,11 @@ export function Inspector({ block, theme, data, components, onVariant, onProp, o
               ))}
             </ul>
           )}
+        </div>
+        <div className="ed-motion">
+          <label className="ed-switch"><input type="checkbox" role="switch" checked={on} onChange={(event) => onProp("animate", event.target.checked ? "on" : "off")} /><span>Animation</span></label>
+          <p className="ed-hint">{born ? t("Mẫu này vốn đã động. Tắt đi thì nó đứng yên.") : t(motionSays(type.id) ?? "Chữ hiện dần theo dòng đọc.")}</p>
+          {on && !born && <button type="button" className="ed-btn" onClick={() => replayMotion(block.id)}><Play size={16} />{t("Xem lại")}</button>}
         </div>
         {type.source && (
           <p className="ed-note">{t("Khối này lấy dữ liệu từ hồ sơ của bạn ({} mục). ", data[type.source].length)}<Link href={type.source === "projects" ? "/manager/projects" : `/manager/portfolio?muc=${type.source}`} target="_blank" onClick={onData}>{t("Sửa dữ liệu")}</Link></p>

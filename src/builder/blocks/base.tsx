@@ -20,6 +20,10 @@ export interface RenderContext {
   nav: { id: string; label: string }[];
   /** Bản in: mọi thứ đứng yên và hiện đủ */
   still?: boolean;
+  /** Người dùng tắt chuyển động của khối này */
+  calm?: boolean;
+  /** Lựa chọn chuyển động cho cả trang */
+  animate?: string;
 }
 
 export const RenderCtx = createContext<RenderContext | null>(null);
@@ -133,7 +137,7 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
 
 /** Có nên cho chuyển động không: tắt với ảnh xem thử và người chọn giảm chuyển động */
 export function useMotion(): boolean {
-  const { mode, still } = useRender();
+  const { mode, still, calm } = useRender();
   const [allowed, setAllowed] = useState(false);
   useEffect(() => {
     if (mode === "thumb" || still) return;
@@ -143,7 +147,7 @@ export function useMotion(): boolean {
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, [mode, still]);
-  return allowed;
+  return allowed && !calm;
 }
 
 /** true từ lúc phần tử cuộn vào màn hình */

@@ -7,10 +7,12 @@ import { blockType } from "./catalog";
 import { portfolioFonts } from "./fonts";
 import { CANVAS, COLUMN_BELOW, canvasHeight, readingOrder } from "./layout";
 import { FRAME_MOTIONS } from "./scenes";
+import { BlockMotion } from "./BlockMotion";
+import { isAnimated } from "./motions";
 import { styleId } from "./styles";
 import { pageLang, themeVars } from "./theme";
 import { BLOCK_VIEWS } from "./blocks";
-import { ArtCtx, RenderCtx, type RenderContext } from "./blocks/base";
+import { ArtCtx, RenderCtx, useRender, type RenderContext } from "./blocks/base";
 import type { Block, CustomComponent, PageDoc, PageTheme, PortfolioData } from "./types";
 import { str } from "./utils";
 import type { Locale } from "@/i18n/core";
@@ -37,12 +39,20 @@ export const BlockContent = memo(function BlockContent({ block, mode }: { block:
   const artMotion = str(block.props, "artMotion");
   const frameMotion = str(block.props, "frameMotion");
   const art = useMemo(() => ({ art: artMotion, frame: FRAME_MOTIONS.some((item) => item.value === frameMotion) ? frameMotion : "" }), [artMotion, frameMotion]);
+  const context = useRender();
+  const { on, born } = isAnimated(block, context.animate);
+  const calm = useMemo(() => ({ ...context, calm: true }), [context]);
   if (!View) return null;
   const known = blockType(block.type)?.variants.some((variant) => variant.id === block.variant);
   const variant = known ? block.variant : blockType(block.type)!.variants[0].id;
   return (
     <BlockGuard mode={mode} key={`${block.type}-${variant}`}>
-      <ArtCtx.Provider value={art}><View block={block} p={block.props} v={variant} /></ArtCtx.Provider>
+      <ArtCtx.Provider value={art}>
+        {born && !on
+          ? <RenderCtx.Provider value={calm}><div className="pf-calm"><View block={block} p={block.props} v={variant} /></div></RenderCtx.Provider>
+          : <View block={block} p={block.props} v={variant} />}
+        {on && !born && mode !== "thumb" && <BlockMotion id={block.id} type={block.type} look={variant} />}
+      </ArtCtx.Provider>
     </BlockGuard>
   );
 });
@@ -65,6 +75,7 @@ export function PageFrame({ theme, data, components = {}, blocks = [], mode, sti
   className?: string;
   children: ReactNode;
 }) {
+  const { animate } = theme;
   const context = useMemo<RenderContext>(() => {
     const hasData = (block: Block) => {
       const source = blockType(block.type)?.source;
@@ -72,8 +83,8 @@ export function PageFrame({ theme, data, components = {}, blocks = [], mode, sti
     };
     const nav = blocks.flatMap((block, index) =>
       block.hidden || SKIP_IN_MENU.has(block.type) || !str(block.props, "title") || !hasData(block) ? [] : [{ id: anchorOf(blocks, index), label: str(block.props, "title") }]);
-    return { mode, data, components, nav: nav.slice(0, 7), still };
-  }, [mode, data, components, blocks, still]);
+    return { mode, data, components, nav: nav.slice(0, 7), still, animate };
+  }, [mode, data, components, blocks, still, animate]);
   const lang = pageLang(theme);
   const root = useRef<HTMLDivElement>(null);
   // Khối ngoài màn hình thì mọi chuyển động CSS trong nó dừng lại

@@ -289,3 +289,8 @@ input[type="color"]::-webkit-color-swatch { border: 0; }
   .ed-parts-list, .ed-parts-list.is-back { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 96px; grid-auto-rows: 88px; overflow-x: auto; }
 }
 .ed-icon[aria-pressed="true"] svg:not(.ic) { color: #fff; }
+.ed-motion { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; padding: 12px 14px; border-radius: 12px; background: var(--ed-soft); } .ed-motion > .ed-hint { grid-column: 1 / -1; }
+.ed-switch { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; min-height: 32px; }
+.ed-switch input { appearance: none; width: 44px; height: 26px; margin: 0; border-radius: 13px; background: var(--ed-edge); position: relative; cursor: pointer; transition: background-color 180ms; flex: none; }
+.ed-switch input::before { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 200ms var(--ed-ease); } .ed-switch input:checked { background: var(--ed-accent); } .ed-switch input:checked::before { transform: translateX(18px); }
+@media (prefers-reduced-motion: reduce) { .ed-switch input, .ed-switch input::before { transition: none; } }

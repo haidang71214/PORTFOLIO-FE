@@ -517,3 +517,6 @@
 .pf-town-link img { display: block; } .pf-town-link:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) { .pf-town-link:hover { transform: translateY(-3px); } }
 @media print { .pf-town-link { display: none; } }
+/* Mẫu động mà người dùng chọn đứng yên */
+.pf-calm, .pf-calm :is(*, *::before, *::after) { animation: none !important; }
+.pf-calm :is(.pf-marquee, .pf-dragrow) { overflow: visible; } .pf-calm .pf-marquee-track { width: auto; } .pf-calm .pf-marquee-set { flex: 1; flex-wrap: wrap; min-width: 0; row-gap: 20px; }

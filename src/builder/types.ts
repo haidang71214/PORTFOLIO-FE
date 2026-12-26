@@ -36,6 +36,8 @@ export interface PageTheme {
   festival?: string;
   /** "on" thì người xem còn dạo được portfolio này như một con phố */
   game?: string;
+  /** "on" cho mọi khối chuyển động, "off" cho mọi khối đứng yên, trống thì theo từng mẫu khối */
+  animate?: string;
 }
 
 export interface PageDoc {

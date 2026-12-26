@@ -54,7 +54,7 @@ export const DENSITIES = [
   { id: "thoang", name: "Thoáng", value: "1.4" },
 ] as const;
 
-export const DEFAULT_THEME: Required<Omit<PageTheme, "profession" | "lang" | "festival" | "game">> = {
+export const DEFAULT_THEME: Required<Omit<PageTheme, "profession" | "lang" | "festival" | "game" | "animate">> = {
   style: "phong-tranh",
   bg: PALETTES[0].bg,
   text: PALETTES[0].text,
