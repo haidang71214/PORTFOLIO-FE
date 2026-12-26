@@ -106,6 +106,36 @@ export const PROFESSIONS: Profession[] = [
     page: [["menu", "pill"], ["hero", "cover", { image: art("sinh-vien") }], ["intro", "photo"], ["education", "highlight"], ["skills", "chips"], ["projects", "grid", { title: "Đồ án và dự án" }], ["certificates", "grid"], ["cv", "button"], ["contact", "magnet"]],
     more: [["skills", "marquee"], ["experience", "cards"], ["awards", "medals"], ["services", "grid"], ["projects", "spotlight"], ["social", "buttons"]],
   },
+  {
+    id: "am-nhac", name: "Âm nhạc và biểu diễn", hint: "Đĩa nhạc, lịch diễn",
+    theme: styled("ap-phich", { bg: "#f7ecd2", text: "#14213d", accent: "#dc3a24" }),
+    page: [["menu", "pill"], ["hero", "split", { image: art("san-khau") }], ["divider", "ticker", { title: "Nhạc sống mỗi tối thứ Sáu" }], ["projects", "stack", { title: "Đĩa đã phát hành" }], ["table", "simple", { title: "Lịch diễn", head: "Ngày | Nơi diễn | Thành phố", rows: ["01.01 | Tên sân khấu | Thành phố"] }], ["video", "wide"], ["social", "roll"], ["contact", "magnet"]],
+    more: [["gallery", "swipe"], ["quote", "words"], ["video", "cards"], ["awards", "years"], ["gallery", "drift"], ["experience", "accordion"]],
+  },
+  {
+    id: "nghien-cuu", name: "Nghiên cứu khoa học", hint: "Công bố, dự án, giảng dạy",
+    theme: styled("tinh-lang", { bg: "#e8f5f6", text: "#10343d", accent: "#0a6b7c" }),
+    page: [["menu", "bar"], ["hero", "cover", { image: art("phong-lab-bien") }], ["research", "abstract", { title: "Công bố" }], ["projects", "spotlight"], ["metrics", "grow"], ["experience", "timeline"], ["education", "highlight"], ["contact", "lines"]],
+    more: [["research", "cards"], ["articles", "list"], ["awards", "list"], ["table", "striped"], ["text", "aside"], ["cv", "bar"]],
+  },
+  {
+    id: "ky-su", name: "Kỹ sư cơ khí và chế tạo", hint: "Máy đã làm, bản vẽ, tay nghề",
+    theme: styled("ban-ve", { bg: "#10305c", text: "#edf3fb", accent: "#ffa94d" }),
+    page: [["menu", "bar"], ["hero", "cover", { image: art("tiem-xe") }], ["projects", "feature", { title: "Máy đã làm" }], ["beforeafter", "slider"], ["skills", "bars"], ["experience", "draw"], ["certificates", "framed"], ["contact", "split"]],
+    more: [["casestudy", "results"], ["process", "scrub"], ["stats", "ledger"], ["table", "simple"], ["projects", "rows"], ["video", "split"]],
+  },
+  {
+    id: "thu-cong", name: "Nghề thủ công", hint: "Tác phẩm, quy trình, đặt làm",
+    theme: styled("son-mai", { bg: "#170b09", text: "#f7e6c4", accent: "#e3a944" }),
+    page: [["menu", "center"], ["hero", "cover", { image: art("xuong-gom") }], ["quote", "words"], ["gallery", "framed"], ["process", "film", { title: "Quy trình" }], ["experience", "split"], ["services", "columns", { title: "Đặt làm riêng" }], ["contact", "center"]],
+    more: [["gallery", "coverflow"], ["process", "scrub"], ["projects", "alternating"], ["testimonials", "single"], ["video", "wide"], ["faq", "accordion"]],
+  },
+  {
+    id: "thoi-trang", name: "Thời trang", hint: "Bộ sưu tập, đặt may",
+    theme: styled("ap-phich", { bg: "#fbeedd", text: "#0f3d2e", accent: "#c9156a" }),
+    page: [["menu", "pill"], ["hero", "split", { image: art("xuong-vai") }], ["gallery", "masonry", { title: "Bộ sưu tập" }], ["moodboard", "collage"], ["process", "film", { title: "Quy trình" }], ["services", "accordion", { title: "Đặt may" }], ["contact", "split"], ["footer", "big"]],
+    more: [["gallery", "swipe"], ["projects", "follow"], ["moodboard", "swatches"], ["gallery", "drift"], ["logos", "marquee"], ["testimonials", "rows"]],
+  },
 ];
 
 export const profession = (id?: string) => PROFESSIONS.find((item) => item.id === id);

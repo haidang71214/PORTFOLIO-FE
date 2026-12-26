@@ -267,7 +267,7 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
     change(() => docFrom(localTemplate(item, locale, t)));
     setSelected("");
     if (isNew) setGuide({ on: true });
-    else toast(t("Đã dùng mẫu {}", templateWords(item, t).name), { action: { label: t("Hoàn tác"), onClick: undo } });
+    else toast(t("Đã dùng mẫu {}", templateWords(item, locale, t).name), { action: { label: t("Hoàn tác"), onClick: undo } });
     onTemplateDone();
   }, [change, locale, onTemplateDone, setGuide, t, undo]);
   // Trang còn trống thì dùng mẫu luôn, trang đã có khối thì phải hỏi trước
@@ -349,7 +349,7 @@ export function Editor({ page, data: profile, template, onTemplateDone, onDataCh
       </div>
       {drag && <div className="ed-ghost" style={{ transform: `translate(${drag.x + 12}px, ${drag.y + 8}px)` }}>{drag.label}</div>}
       {template && !blank && (
-        <Dialog title={t("Dùng mẫu {}?", templateWords(template, t).name)} onClose={onTemplateDone}>
+        <Dialog title={t("Dùng mẫu {}?", templateWords(template, locale, t).name)} onClose={onTemplateDone}>
           <p>{t("Mẫu này sẽ thay {} khối đang có trong bản nháp. Hồ sơ của bạn giữ nguyên, trang đã xuất bản chưa đổi, và bạn bấm Hoàn tác được.", doc.blocks.length)}</p>
           <div className="ed-dialog-end"><button type="button" className="ed-btn" onClick={onTemplateDone}>{t("Giữ trang hiện tại")}</button><button type="button" className="ed-btn ed-main" onClick={() => applyTemplate(template, false)}>{t("Dùng mẫu này")}</button></div>
         </Dialog>

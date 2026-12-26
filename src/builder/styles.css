@@ -100,7 +100,7 @@
 .pf[data-style="son-mai"] :is(.pf-card, .pf-stats-cards li, .pf-chips li) { background: color-mix(in srgb, #000 34%, var(--pf-bg)); }
 .pf[data-style="son-mai"] .pf-stats-cards li:first-child { background: var(--pf-accent); }
 .pf[data-style="son-mai"] .pf-card .pf-pic { margin: 0 0 16px; outline: 0; }
-.pf[data-style="son-mai"] :is(.pf-hero-cover, .pf-keyart)::before { background: linear-gradient(to top, #2a0405, rgb(42 4 5 / 0.55) 40%, transparent 80%); }
+.pf[data-style="son-mai"] :is(.pf-hero-cover, .pf-keyart)::before { background: linear-gradient(to top, #2a0405, rgb(42 4 5 / 0.5) 38%, transparent 68%); }
 .pf[data-style="son-mai"] :is(.pf-hero-rise, .pf-cta-banner, .pf-band, .pf-char, .pf-panel, .pf-quote-card, .pf-namecard) { background: linear-gradient(115deg, var(--pf-accent), color-mix(in srgb, #fff 34%, var(--pf-accent)) 46%, var(--pf-accent) 78%); }
 .pf[data-style="son-mai"] .pf-t-footer { background: #1d0405; }
 
@@ -124,7 +124,7 @@
 .pf[data-style="ap-phich"] .pf-h2 { font-size: clamp(50px, 11cqi, 164px); }
 .pf[data-style="ap-phich"] .pf-cta-inline .pf-h2 { font-size: 34px; }
 .pf[data-style="ap-phich"] > .pf-block:nth-child(4n + 3):not(.pf-t-footer, .pf-t-menu, .pf-t-divider) { background: var(--pf-dark); color: var(--pf-light); --pf-text: var(--pf-light); --pf-bg: var(--pf-dark); --pf-muted: color-mix(in srgb, var(--pf-light) 78%, var(--pf-dark)); --pf-line: color-mix(in srgb, var(--pf-light) 34%, var(--pf-dark)); --pf-soft: color-mix(in srgb, var(--pf-light) 12%, var(--pf-dark)); }
-.pf[data-style="ap-phich"] .pf-btn { min-height: 60px; font: 400 23px / 1.2 var(--pf-heading); }
+.pf[data-style="ap-phich"] .pf-btn { min-height: 60px; font: 400 clamp(18px, 5cqi, 23px) / 1.2 var(--pf-heading); }
 .pf[data-style="ap-phich"] :is(.pf-card, .pf-stats-cards li) { border: 0; border-top: 10px solid var(--pf-accent); background: var(--pf-soft); }
 .pf[data-style="ap-phich"] .pf-bar { height: 26px; }
 

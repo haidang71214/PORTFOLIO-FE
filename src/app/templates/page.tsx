@@ -7,20 +7,21 @@ import { ART_STYLES, styleId } from "@/builder/styles";
 import { allTemplates, templateWords } from "@/builder/templates";
 import { TemplateCard } from "@/components/site/Preview";
 import { useGetAllTemplatesQuery } from "@/store/queries/templates";
-import { useT } from "@/i18n";
+import { useLocale, useT } from "@/i18n";
 
 /** Bỏ dấu để gõ "lap trinh" vẫn ra "Lập trình" */
 const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
 
 export default function TemplatesPage() {
   const t = useT();
+  const lang = useLocale();
   const { data } = useGetAllTemplatesQuery();
   const [job, setJob] = useState("");
   const [look, setLook] = useState("");
   const [words, setWords] = useState("");
   const all = useMemo(() => allTemplates(data), [data]);
   const shown = all.filter((item) =>
-    (!job || item.profession === job) && (!look || styleId(item.doc.theme.style) === look) && plain(`${item.name} ${item.hint} ${Object.values(templateWords(item, t)).join(" ")}`).includes(plain(words.trim())));
+    (!job || item.profession === job) && (!look || styleId(item.doc.theme.style) === look) && plain(`${item.name} ${item.hint} ${Object.values(templateWords(item, lang, t)).join(" ")}`).includes(plain(words.trim())));
   const clear = () => { setJob(""); setLook(""); setWords(""); };
 
   return (
