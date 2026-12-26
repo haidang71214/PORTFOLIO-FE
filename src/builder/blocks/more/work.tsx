@@ -4,7 +4,7 @@ import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import type { ProjectData } from "../../types";
 import { embedUrl, isPicture, list, str, strings } from "../../utils";
 import { Empty, Go, Marquee, Paragraphs, Pic, Section, useMotion, usePointer, useRender, useScrollProgress, type BlockView } from "../base";
-import { LayeredArt, ProjectText, Video, cover, mainLink } from "../work";
+import { Beside, LayeredArt, ProjectText, Video, cover, mainLink } from "../work";
 import { useT } from "@/i18n/page";
 import { Flat, Stage, trade, useTurn, vars, type Looks } from "./kit";
 
@@ -51,6 +51,7 @@ const Ring = withProjects(({ projects, title }) => {
   // Ít dự án thì lặp lại cho kín vòng
   const cards = Array.from({ length: Math.max(6, projects.length) }, (_, index) => projects[index % projects.length]).slice(0, 10);
   const moving = useMotion();
+  if (!moving && projects.length === 1) return <Section title={title}><Beside projects={projects} /></Section>;
   if (!moving) return <Section title={title}><ul className="pf-grid">{projects.map((project) => <li key={project.id}><Pic src={cover(project)} alt={project.title} className="pf-r43 pf-gap-small" /><ProjectText project={project} /></li>)}</ul></Section>;
   return <Section title={title} className="pf-bleed pfm-ring"><div><div style={vars({ "--n": cards.length })}>{cards.map((project, index) => <figure key={index} aria-hidden={index >= projects.length} style={vars({ "--i": index })}><Flat src={cover(project)} width={480} /><figcaption><Go href={mainLink(project)}>{project.title}</Go></figcaption></figure>)}</div></div></Section>;
 });
