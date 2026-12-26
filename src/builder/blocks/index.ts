@@ -9,6 +9,8 @@ import { Character, Games, Process, Showreel, Storyboard } from "./art";
 import { Custom } from "./custom";
 import { OPENING } from "./more/opening";
 import { CAREER } from "./more/career";
+import { PROOF } from "./more/proof";
+import { WORK } from "./more/work";
 import type { Looks } from "./more/kit";
 
 const BLOCK_VIEWS: Record<string, BlockView> = {
@@ -25,7 +27,7 @@ const BLOCK_VIEWS: Record<string, BlockView> = {
 };
 
 /** Mẫu có cách dựng riêng, các mẫu còn lại dùng khung chung của loại khối */
-const MORE_VIEWS: Record<string, Looks> = { ...OPENING, ...CAREER };
+const MORE_VIEWS: Record<string, Looks> = { ...OPENING, ...CAREER, ...WORK, ...PROOF };
 
 // Tên có sẵn trong mọi object, như constructor, không phải là khối
 const pick = <T,>(from: Record<string, T> | undefined, key: string) => from && Object.hasOwn(from, key) ? from[key] : undefined;
