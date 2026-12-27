@@ -2,6 +2,10 @@ import { lookup, type Dict, type Locale, type Translate } from "./core";
 
 // Chữ có sẵn trong các khối. Trang công khai dựng từ server nên từ điển này đi thẳng cùng trang, không tải sau
 const en: Dict = {
+  "Gửi tới": "To",
+  "Viết thư": "Write an email",
+  "Đóng": "Close",
+  "Lên đầu trang": "Back to top",
   "Portfolio của {}": "Portfolio of {}",
   "Trang này đếm số lượt xem, không lưu bạn là ai.": "This page counts visits. It does not store who you are.",
   "Quét mã hoặc mở link để xem bản đầy đủ, có chuyển động.": "Scan the code or open the link for the full version with motion.",
@@ -90,6 +94,10 @@ const en: Dict = {
 };
 
 const zh: Dict = {
+  "Gửi tới": "收件人",
+  "Viết thư": "写邮件",
+  "Đóng": "关闭",
+  "Lên đầu trang": "返回顶部",
   "Trang này đếm số lượt xem, không lưu bạn là ai.": "本页面只统计访问次数，不会记录你是谁。",
   "Quét mã hoặc mở link để xem bản đầy đủ, có chuyển động.": "扫码或打开链接，查看带动态效果的完整版。",
   "Làm bằng {}": "使用 {} 制作",

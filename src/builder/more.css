@@ -1215,7 +1215,7 @@
 .pfm-billboard h2 { font: var(--pf-weight) 24px / 1.3 var(--pf-heading); }
 .pfm-billboard > div > div:not(.pfm-billboard-dots) { display: grid; } .pfm-billboard > div > div:not(.pfm-billboard-dots) > div { grid-area: 1 / 1; opacity: 0; transform: translateY(46%) scale(0.9); transition: opacity 340ms ease, transform 700ms var(--pf-ease); }
 .pfm-billboard > div > div > .is-on.is-on { opacity: 1; transform: none; transition-delay: 160ms; }
-.pfm-billboard strong { display: block; font: var(--pf-weight) clamp(96px, 26cqi, 340px) / 1.02 var(--pf-heading); letter-spacing: -0.05em; white-space: nowrap; }
+.pfm-billboard strong { display: block; font: var(--pf-weight) min(clamp(96px, 26cqi, 340px), min(84cqi, 1120px) / (var(--n) * 0.6)) / 1.22 var(--pf-heading); letter-spacing: -0.05em; white-space: nowrap; }
 .pfm-billboard strong + p { font-size: clamp(21px, 2.8cqi, 34px); font-weight: 600; line-height: 1.3; }
 .pfm-billboard-dots { margin-top: 16px; } .pfm-billboard-dots button { width: 36px; height: 36px; display: inline-grid; place-items: center; } .pfm-billboard-dots button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--pf-on-accent); } .pfm-billboard-dots [aria-pressed="true"]::before { background: var(--pf-on-accent); }
 

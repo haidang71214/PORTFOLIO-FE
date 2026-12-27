@@ -129,7 +129,7 @@ const Billboard = withNumbers(({ items, title }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [turn, setTurn] = useTurn(ref, 3600, items.length > 1);
   const at = turn % items.length;
-  return <Section className="pf-bleed pfm-billboard"><div ref={ref}>{title && <h2>{title}</h2>}<div>{items.map((item, index) => <div key={item.id} className={index === at ? "is-on" : ""} aria-hidden={index !== at}><strong>{figure(item)}</strong><p>{item.title}</p><p>{where(item)}</p></div>)}</div><div className="pfm-billboard-dots">{items.map((item, index) => <button key={item.id} type="button" aria-label={item.title} aria-pressed={index === at} onClick={() => setTurn(index)} />)}</div></div></Section>;
+  return <Section className="pf-bleed pfm-billboard"><div ref={ref}>{title && <h2>{title}</h2>}<div>{items.map((item, index) => <div key={item.id} className={index === at ? "is-on" : ""} aria-hidden={index !== at}><strong style={vars({ "--n": figure(item).length })}>{figure(item)}</strong><p>{item.title}</p><p>{where(item)}</p></div>)}</div><div className="pfm-billboard-dots">{items.map((item, index) => <button key={item.id} type="button" aria-label={item.title} aria-pressed={index === at} onClick={() => setTurn(index)} />)}</div></div></Section>;
 });
 
 // ── Nghiên cứu ────────────────────────────────────────────────────────
