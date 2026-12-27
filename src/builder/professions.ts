@@ -136,6 +136,42 @@ export const PROFESSIONS: Profession[] = [
     page: [["menu", "pill"], ["hero", "split", { image: art("xuong-vai") }], ["gallery", "masonry", { title: "Bộ sưu tập" }], ["moodboard", "collage"], ["process", "film", { title: "Quy trình" }], ["services", "accordion", { title: "Đặt may" }], ["contact", "split"], ["footer", "big"]],
     more: [["gallery", "swipe"], ["projects", "follow"], ["moodboard", "swatches"], ["gallery", "drift"], ["logos", "marquee"], ["testimonials", "rows"]],
   },
+  {
+    id: "du-lich", name: "Du lịch và hướng dẫn", hint: "Chuyến đi, lịch trình, đặt chỗ",
+    theme: styled("tap-chi", { bg: "#f8f2e4", text: "#1d3431", accent: "#a4551c" }),
+    page: [["menu", "bar"], ["hero", "cover", { image: art("deo-may") }], ["intro", "photo"], ["projects", "stories", { title: "Các chuyến đi" }], ["services", "tabs", { title: "Đặt chỗ" }], ["testimonials", "notes"], ["faq", "accordion"], ["contact", "postcard"]],
+    more: [["gallery", "swipe"], ["process", "stairs"], ["gallery", "film"], ["table", "departures"], ["social", "tiles"], ["layers", "wide"]],
+  },
+  {
+    id: "the-thao", name: "Thể thao và huấn luyện", hint: "Lớp tập, thành tích, lịch dạy",
+    theme: styled("ap-phich", { bg: "#f6ecd6", text: "#101a3d", accent: "#c94a08" }),
+    page: [["menu", "pill"], ["hero", "cover", { image: art("duong-chay") }], ["stats", "flap"], ["services", "bento", { title: "Lớp tập" }], ["table", "cards", { title: "Lịch tuần", head: "Buổi | Giờ | Nơi tập", rows: ["Thứ Hai | 5:30 | Tên sân tập"] }], ["awards", "podium"], ["testimonials", "shuffle"], ["contact", "magnet"]],
+    more: [["metrics", "scoreboard"], ["experience", "years"], ["certificates", "clipboard"], ["video", "wide"], ["gallery", "slow"], ["cta", "ticker"]],
+  },
+  {
+    id: "nong-nghiep", name: "Nông nghiệp và làm vườn", hint: "Vườn, nông sản, mùa vụ",
+    theme: styled("hoat-hinh", { bg: "#fff3cf", text: "#1f3a22", accent: "#b8470b" }),
+    page: [["menu", "pill"], ["hero", "cover", { image: art("vuon-cam") }], ["intro", "photo"], ["projects", "grid", { title: "Trong vườn có gì" }], ["process", "stairs", { title: "Một mùa" }], ["services", "menu", { title: "Đặt nông sản" }], ["testimonials", "notes"], ["contact", "split"]],
+    more: [["stats", "sentence"], ["gallery", "columns"], ["metrics", "rings"], ["table", "menu"], ["faq", "notes"], ["layers", "full"]],
+  },
+  {
+    id: "lam-dep", name: "Làm đẹp và chăm sóc", hint: "Tác phẩm, bảng giá, đặt lịch",
+    theme: styled("tap-chi", { bg: "#f7ebe3", text: "#3a2722", accent: "#9a4a4f" }),
+    page: [["menu", "center"], ["hero", "cover", { image: art("tiem-toc") }], ["gallery", "arches", { title: "Đã làm gần đây" }], ["services", "menu", { title: "Bảng giá" }], ["beforeafter", "slider"], ["testimonials", "single"], ["faq", "accordion"], ["contact", "center"]],
+    more: [["moodboard", "cards"], ["gallery", "salon"], ["certificates", "framed"], ["process", "slices"], ["social", "icons"], ["services", "fan"]],
+  },
+  {
+    id: "thu-y", name: "Thú y và chăm thú cưng", hint: "Dịch vụ, ca đã chữa, giờ mở cửa",
+    theme: styled("rung-dem", { bg: "#0b2422", text: "#f2efdc", accent: "#f0b550" }),
+    page: [["menu", "bar"], ["hero", "cover", { image: art("phong-kham-rung") }], ["services", "tabs", { title: "Khám và chăm sóc" }], ["projects", "stack", { title: "Bệnh nhân đã khoẻ" }], ["table", "lit", { title: "Giờ mở cửa", head: "Ngày | Giờ", rows: ["Thứ Hai tới thứ Sáu | 8:00 - 19:00"] }], ["certificates", "grid"], ["faq", "accordion"], ["contact", "card"]],
+    more: [["gallery", "honeycomb"], ["testimonials", "texting"], ["stats", "bubbles"], ["experience", "timeline"], ["process", "film"], ["quote", "speech"]],
+  },
+  {
+    id: "su-kien", name: "Tổ chức sự kiện", hint: "Tiệc, lễ hội, quy trình",
+    theme: styled("phong-tranh", { bg: "#fffaf1", text: "#3b2c22", accent: "#a5522f" }),
+    page: [["menu", "center"], ["hero", "cover", { image: art("tiec-vuon") }], ["intro", "bigfirst"], ["projects", "mosaic", { title: "Những ngày vui" }], ["process", "slices", { title: "Từ ý tưởng tới ngày hội" }], ["services", "columns", { title: "Các gói" }], ["testimonials", "single"], ["contact", "envelope"]],
+    more: [["gallery", "slow"], ["stats", "tickets"], ["cta", "envelope"], ["logos", "marquee"], ["moodboard", "pins"], ["divider", "beads"]],
+  },
 ];
 
 export const profession = (id?: string) => PROFESSIONS.find((item) => item.id === id);

@@ -6,6 +6,7 @@ import { SHOWCASE, type Showcase } from "./showcase";
 import { MORE_SHOWCASE } from "./showcase-more";
 import { THIRD_SHOWCASE } from "./showcase-third";
 import { FOURTH_SHOWCASE } from "./showcase-fourth";
+import { FIFTH_SHOWCASE } from "./showcase-fifth";
 import { ART_STYLES } from "./styles";
 import type { BlockProps, PageDoc, PortfolioData } from "./types";
 import { uid } from "./utils";
@@ -73,7 +74,7 @@ const GENERAL: Partial<PortfolioData> = {
 /** Mỗi mẫu một người, để kho mẫu không toàn một cái tên: [mẫu chính, mẫu thứ hai] */
 const PEOPLE: Record<string, [string, string]> = {
   "lap-trinh": ["Trần Minh Khuê", "Đỗ Gia Huy"], "thiet-ke": ["Ngô Bảo Trân", "Lâm Tú Anh"], "lam-game": ["Vương Đình Khôi", "Tô Nhật Minh"],
-  "hoat-hinh": ["Phan Hoài An", "Cao Thuỳ Dương"], "bao-chi": ["Lý Thanh Hằng", "Đoàn Quốc Việt"], "kinh-te": ["Hồ Ngọc Diệp", "Mạc Trung Hiếu"],
+  "hoat-hinh": ["Phan Hoài An", "Cao Thuỳ Dương"], "bao-chi": ["Lý Thanh Hằng", "Đoàn Quốc Việt"], "kinh-te": ["Hồ Mỹ Uyên", "Mạc Trung Hiếu"],
   marketing: ["Trịnh Khánh Vân", "Dương Hải Yến"], "nhiep-anh": ["Lê Hoàng Phúc", "Bạch Minh Sơn"], "kien-truc": ["Nguyễn Thuỳ Chi", "Kiều Đức Anh"],
   "giao-vien": ["Đặng Thu Hương", ""], "y-te": ["Bùi Minh Tâm", ""], luat: ["Hoàng Gia Bách", ""], bep: ["Tạ Văn Phú", ""], "sinh-vien": ["Vũ Ngọc Ánh", ""],
 };
@@ -179,7 +180,7 @@ function showcase(item: Showcase): PageTemplate {
 }
 
 /** Nghề đã có trang dựng riêng làm mẫu chính thì không cần thêm mẫu tự ghép */
-const LED_BY_SHOWCASE = new Set(["am-nhac", "nghien-cuu", "ky-su", "thu-cong", "thoi-trang"]);
+const LED_BY_SHOWCASE = new Set(["du-lich", "the-thao", "nong-nghiep", "lam-dep", "thu-y", "su-kien", "am-nhac", "nghien-cuu", "ky-su", "thu-cong", "thoi-trang"]);
 
 const first: Omit<PageTemplate, "demo">[] = PROFESSIONS.filter((item) => !LED_BY_SHOWCASE.has(item.id)).map((item) => ({
   id: item.id,
@@ -206,7 +207,7 @@ const second: Omit<PageTemplate, "demo">[] = PROFESSIONS.flatMap((item) => {
 /** Mẫu miễn phí đi kèm app */
 const fixedIds = (doc: PageDoc): PageDoc => ({ ...doc, blocks: doc.blocks.map((block, index) => ({ ...block, id: `mau-${index}` })) });
 // Id cố định để trang dựng trên server và trên trình duyệt khớp nhau, docFrom sẽ đổi id khi có người dùng mẫu
-export const BUILT_IN: PageTemplate[] = [...[...FOURTH_SHOWCASE, ...THIRD_SHOWCASE, ...SHOWCASE, ...MORE_SHOWCASE].map(showcase), ...[...first, ...second].map((item) => ({ ...item, demo: demoOf(item.doc) }))]
+export const BUILT_IN: PageTemplate[] = [...[...FIFTH_SHOWCASE, ...FOURTH_SHOWCASE, ...THIRD_SHOWCASE, ...SHOWCASE, ...MORE_SHOWCASE].map(showcase), ...[...first, ...second].map((item) => ({ ...item, demo: demoOf(item.doc) }))]
   .map((item) => ({ ...item, doc: fixedIds(item.doc), demo: fixedIds(item.demo) }));
 export const styleOf = (item: PageTemplate) => lookName(item.doc.theme);
 
