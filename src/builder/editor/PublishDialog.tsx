@@ -69,7 +69,7 @@ export function PublishDialog({ page, empty, sample, onPublish, onClose, onCopie
   };
 
   return (
-    <Dialog title={live ? t("Portfolio đang công khai") : t("Xuất bản portfolio")} onClose={onClose}>
+    <Dialog title={!live ? t("Xuất bản portfolio") : page.isPublic ? t("Portfolio đang công khai") : t("Link đang tắt")} onClose={onClose}>
       <div className="ed-field">
         <label className="ed-label" htmlFor="ed-slug">{t("Tên link")}</label>
         <div className="ed-slug"><span>/p/</span><input id="ed-slug" value={slug} onChange={(event) => setSlug(event.target.value.toLowerCase())} spellCheck={false} />
