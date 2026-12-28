@@ -9,6 +9,7 @@ import { blockType, fieldsOf } from "../catalog";
 import { CANVAS, canvasHeight, settle, toFree, toGuided } from "../layout";
 import { PageView } from "../PageView";
 import { PROFESSIONS, firstProps, newBlock, starterBlocks } from "../professions";
+import { BLOCK_WORDS, TEMPLATE_WORDS } from "../phrases";
 import { emptyBlocks, sampleBlocks } from "../review";
 import { docFrom, localTemplate, templateWords, type PageTemplate } from "../templates";
 import type { Block, EditorPage, PageDoc, PageTheme, PortfolioData } from "../types";
@@ -152,7 +153,7 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
   const setTheme = (patch: PageTheme, tag?: string) => change((now) => ({ ...now, theme: { ...now.theme, ...patch } }), tag);
   const setLang = async (next: Locale) => {
     // Câu ví dụ còn nguyên thì đổi theo, câu người dùng đã sửa thì giữ
-    const blocks = await retranslate(doc.blocks, lang, next);
+    const blocks = await retranslate(doc.blocks, lang, next, TEMPLATE_WORDS, BLOCK_WORDS);
     change((now) => ({ ...now, theme: { ...now.theme, lang: next }, blocks: now.blocks.map((block) => blocks.find((item) => item.id === block.id) ?? block) }));
   };
   const order = (ids: string[], tag?: string) => change((now) => ({ ...now, blocks: ids.map((id) => now.blocks.find((block) => block.id === id)!) }), tag);

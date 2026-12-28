@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import en from "../src/i18n/en.ts";
 import zh from "../src/i18n/zh.ts";
-import { backwards, translateProps } from "../src/i18n/core.ts";
-import { avoidPageBreaks, canvasHeight, settle, toFree } from "../src/builder/layout.ts";
+import { between, translateProps } from "../src/i18n/core.ts";
+import { avoidPageBreaks, canvasHeight, fromTop, settle, toFree } from "../src/builder/layout.ts";
 
 const at = (id, y, h, x = 0, w = 1200) => ({ id, type: "text", variant: "a", props: {}, pos: { x, y, w, h, z: 1 } });
 const tops = (blocks) => Object.fromEntries(blocks.map(({ id, pos }) => [id, pos.y]));
@@ -69,10 +69,38 @@ test("loại khối nào cũng có chuyển động riêng", () => {
   assert.deepEqual(types.filter((id) => !known.has(id)), []);
 });
 
+const dicts = { vi: {}, en, zh };
+const book = { "Những cỗ máy": { en: "The machines", zh: "那些机器" }, "Có máy cần lên dây?": { en: "Got a machine to wind up?", zh: "有机器要上发条吗？" } };
+const go = (props, from, to, inBlocks) => translateProps([{ id: "a1", type: "experience", variant: "research", props }], between(from, to, dicts, book, inBlocks))[0];
+
 test("đổi ngôn ngữ trang thì chữ đổi, mã khối giữ nguyên", () => {
-  for (const dict of [en, zh]) {
-    const back = backwards(dict);
-    const [block] = translateProps([{ id: "a1", type: "experience", variant: "research", props: { title: dict["Kỹ năng"], own: [{ name: "Tự viết" }] } }], (text) => back.get(text) ?? text);
-    assert.deepEqual(block, { id: "a1", type: "experience", variant: "research", props: { title: "Kỹ năng", own: [{ name: "Tự viết" }] } });
+  for (const to of ["en", "zh"]) {
+    const start = { title: "Kỹ năng", own: [{ name: "Tự viết" }] };
+    const there = go(start, "vi", to);
+    assert.equal(there.type, "experience");
+    assert.equal(there.variant, "research");
+    assert.notEqual(there.props.title, "Kỹ năng");
+    assert.deepEqual(go(there.props, to, "vi").props, start);
   }
+});
+
+test("câu riêng của mẫu cũng đổi theo ngôn ngữ, đi vòng nào cũng về đúng câu gốc", () => {
+  const start = { title: "Những cỗ máy", body: "Có máy cần lên dây?", mine: "Câu tôi tự viết" };
+  const english = go(start, "vi", "en").props;
+  assert.deepEqual(english, { title: "The machines", body: "Got a machine to wind up?", mine: "Câu tôi tự viết" });
+  const chinese = go(english, "en", "zh").props;
+  assert.equal(chinese.title, "那些机器");
+  assert.deepEqual(go(chinese, "zh", "vi").props, start);
+});
+
+test("hai câu dịch ra giống nhau thì về lại câu vốn có trong khối", () => {
+  assert.equal(en["Giao diện"], en["Kiểu trình bày"]);
+  assert.equal(go({ name: "Look" }, "en", "vi").props.name, "Giao diện");
+  assert.equal(go({ name: "Look" }, "en", "vi", new Set(["Kiểu trình bày"])).props.name, "Kiểu trình bày");
+});
+
+test("bản in bỏ khoảng trống của menu trên đầu trang", () => {
+  assert.deepEqual(tops(fromTop([at("a", 76, 100), at("b", 200, 50)])), { a: 0, b: 124 });
+  const blocks = page();
+  assert.equal(fromTop(blocks), blocks);
 });

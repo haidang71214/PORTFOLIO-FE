@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
-import { backwards, isLocale, lookup, translateProps, type Dict, type Locale, type Translate } from "./core";
+import { between, isLocale, lookup, translateProps, type Dict, type Locale, type PhraseBook, type Translate } from "./core";
 
 export { LOCALES, isLocale, localeTag, translateAll } from "./core";
 export type { Locale, Translate } from "./core";
@@ -59,11 +59,10 @@ export async function setLocale(locale: Locale) {
   show();
 }
 
-/** Đổi nội dung ví dụ còn nguyên trong các khối từ ngôn ngữ này sang ngôn ngữ khác */
-export async function retranslate<T extends { props: unknown }>(blocks: T[], from: Locale, to: Locale): Promise<T[]> {
+/** Đổi nội dung ví dụ còn nguyên trong các khối từ ngôn ngữ này sang ngôn ngữ khác, kể cả câu riêng của từng mẫu */
+export async function retranslate<T extends { props: unknown }>(blocks: T[], from: Locale, to: Locale, book?: PhraseBook, inBlocks?: ReadonlySet<string>): Promise<T[]> {
   await Promise.all([load(from), load(to)]);
-  const back = backwards(dicts[from]);
-  return translateProps(blocks, (text) => makers[to](back.get(text) ?? text));
+  return translateProps(blocks, between(from, to, dicts, book, inBlocks));
 }
 
 /** Server có vài câu kèm con số, nên phải dò theo mẫu có chỗ trống */
