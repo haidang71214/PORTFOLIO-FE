@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio (web)
 
-## Getting Started
+Trang web ghép portfolio từ những khối nhỏ, viết bằng [Next.js](https://nextjs.org) 16. API nằm ở repo `portfolio_backend`.
 
-First, run the development server:
+## Chạy trên máy
+
+Cần Node.js 22 trở lên và backend đang chạy ở http://localhost:3000 (xem README của `portfolio_backend`, gồm cả cách cài MySQL, Redis và Keycloak).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+cp .env.example .env.local   # rồi điền giá trị
+npm run dev -- -p 8080
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở http://localhost:8080. Phải dùng cổng 8080, vì backend chỉ nhận yêu cầu từ địa chỉ này khi chạy trên máy.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Chạy bản đã build:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npx next start -p 8080
+```
 
-## Learn More
+## Biến môi trường
 
-To learn more about Next.js, take a look at the following resources:
+| Tên | Dùng để |
+|---|---|
+| `NEXT_PUBLIC_BASE_URL` | Địa chỉ backend, ví dụ http://localhost:3000 |
+| `NEXT_PUBLIC_ACCESS_TOKEN` | Tên khoá lưu token đăng nhập |
+| `NEXT_PUBLIC_USER_INFOR` | Tên khoá lưu thông tin người dùng |
+| `NEXT_PUBLIC_ADMIN_HOSTS` | Các tên miền dành cho trang quản trị |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Các biến này nằm trong code gửi tới trình duyệt, nên đừng để mật khẩu ở đây. Đổi giá trị xong phải build lại.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Đăng nhập
 
-## Deploy on Vercel
+Web không nói chuyện trực tiếp với Keycloak, mọi việc đăng ký và đăng nhập đều đi qua backend. Khi backend có cài email, đăng ký cần thêm mã gửi tới email. Trên máy chưa cài email thì bỏ qua bước này.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Thư mục
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/app`: các trang
+- `src/builder`: trình ghép trang, các khối và trò dạo phố
+- `src/store`: gọi API
+- `src/i18n`: tiếng Việt là khoá, bản dịch ở `en.ts` và `zh.ts`
+- `src/festival`: giao diện ngày lễ
+
+## Kiểm tra
+
+GitHub Actions chạy `tsc` và `next build` cho mỗi pull request và mỗi lần đẩy lên `master`.
