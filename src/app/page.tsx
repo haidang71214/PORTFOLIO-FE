@@ -6,6 +6,7 @@ import { ART_STYLES } from "@/builder/styles";
 import { Thumb, WhenNear } from "@/builder/editor/Thumb";
 import { PageView } from "@/builder/PageView";
 import { LivingPicture } from "@/components/site/LivingPicture";
+import { SketchPicture } from "@/components/site/SketchPicture";
 import { FrameTower } from "@/components/site/FrameTower";
 import { Scaled, TemplateCard, useLocalTemplate } from "@/components/site/Preview";
 import { StyleStage } from "@/components/site/StyleStage";
@@ -58,8 +59,7 @@ export default function Home() {
       </section>
 
       <section className="hm-draw">
-        <LivingPicture src="/art/so-phac-thao.webp" />
-        <div className="st-wrap"><div><h2>{t("Không có khối vừa ý thì tự vẽ")}</h2><p className="st-lead">{t("Vẽ ngay trong trình ghép, hoặc tải file SVG, PNG, JPG, WebP lên rồi chọn cách nó chuyển động.")}</p></div></div>
+        <div className="st-wrap"><div><h2>{t("Không có khối vừa ý thì tự vẽ")}</h2><p className="st-lead">{t("Vẽ ngay trong trình ghép, hoặc tải file SVG, PNG, JPG, WebP lên rồi chọn cách nó chuyển động.")}</p></div><SketchPicture /></div>
       </section>
 
       <section className="st-wrap hm-link">

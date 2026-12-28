@@ -7,8 +7,10 @@ import { ACTIONS, MAX_REGIONS, type Scene, type Weather } from "../scenes";
 
 const WEATHER: Record<Weather, number> = { none: 0, fireflies: 1, rain: 2, dust: 3, snow: 4 };
 const FRAME_MS = 1000 / 30;
-const MAX_WIDTH = 1280;
+const MAX_WIDTH = 2560;
 const MAX_WIDTH_WEAK = 720;
+/** Khung vẽ nhỏ hơn chừng này so với chỗ hiện thì nhìn mờ, thà để tranh tĩnh nằm bên dưới */
+const SHARP_ENOUGH = 0.6;
 
 const VERTEX = `
 attribute vec2 position;
@@ -188,8 +190,9 @@ export function LivingLayer({ src, scene }: { src: string; scene: Scene }) {
         gl.viewport(0, 0, surface.width, surface.height);
         let reduced = false;
         const pace = watchPace(() => {
-          // Máy không theo kịp: lần đầu vẽ nhỏ lại, lần sau trả về tranh tĩnh nằm bên dưới
-          if (!reduced) { reduced = true; resize(surface.width / 2); return; }
+          // Máy không theo kịp: lần đầu vẽ nhỏ lại nếu vẫn còn nét, lần sau trả về tranh tĩnh nằm bên dưới
+          const smaller = surface.width * 0.7;
+          if (!reduced && smaller >= shown * SHARP_ENOUGH) { reduced = true; resize(smaller); return; }
           cancelAnimationFrame(frame);
           setReady(false);
         });
@@ -213,6 +216,7 @@ export function LivingLayer({ src, scene }: { src: string; scene: Scene }) {
       const shown = canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 1.5);
       const cover = Math.max(shown, canvas.clientHeight * 1.5, 320);
       const wanted = Math.min(cover, weakDevice() ? MAX_WIDTH_WEAK : MAX_WIDTH);
+      if (wanted < shown * SHARP_ENOUGH) return () => {};
       // Tranh pixel phải giữ bản gốc, thu nhỏ là vỡ ô
       picture.src = scene.pixel ? src : pictureAt(src, wanted);
       void load();
