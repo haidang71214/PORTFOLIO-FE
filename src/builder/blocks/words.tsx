@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { list, safeHref, str, strings } from "../utils";
 import { Action, Go, Marquee, Paragraphs, Section, useMotion, usePointer, useRender, useScrollProgress, useSeen, type BlockView } from "./base";
 import { useT } from "@/i18n/page";
@@ -92,7 +92,7 @@ export const Contact: BlockView = ({ p, v }) => {
   if (v === "magnet") return <Section className="pf-center">{heading}{body && <p className="pf-lede">{body}</p>}<Magnet href={`mailto:${email}`}>{email}</Magnet></Section>;
   if (v === "center") return <Section className="pf-center">{heading}{body && <p className="pf-lede">{body}</p>}<Action href={`mailto:${email}`}>{email}</Action><p className="pf-muted">{[phone, place].filter(Boolean).join(", ")}</p></Section>;
   if (v === "card") return <Section><div className="pf-namecard"><div><strong>{owner.username}</strong><span>{owner.title}</span></div>{lines}</div></Section>;
-  if (v === "lines") return <Section title={title}><ul className="pf-bigrows">{rows.map(([label, value, href]) => <li key={label}><span>{label}</span><Go href={href}>{value}</Go></li>)}</ul></Section>;
+  if (v === "lines") return <Section title={title}><ul className="pf-bigrows">{rows.map(([label, value, href]) => <li key={label} style={{ "--n": value.length } as CSSProperties}><span>{label}</span><Go href={href}>{value}</Go></li>)}</ul></Section>;
   return <Section className="pf-two"><div>{heading}{body && <p className="pf-lede">{body}</p>}</div>{lines}</Section>;
 };
 

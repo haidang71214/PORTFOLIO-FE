@@ -130,7 +130,7 @@
 .pf-hero-cover > .pf-pic { position: absolute; inset: 0; height: 100%; border-radius: 0; z-index: -2; background: #2b2f33; }
 .pf-hero-cover::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.42) 38%, rgb(0 0 0 / 0) 68%); }
 .pf-hero-cover .pf-hero-copy { width: 100%; padding: 48px var(--pf-pad) clamp(32px, 5cqi, 64px); }
-.pf-hero-cover .pf-h1 { font-size: clamp(48px, 11cqi, 160px); line-height: 1; letter-spacing: -0.04em; }
+.pf-hero-cover .pf-h1 { font-size: clamp(48px, 11cqi, 160px); line-height: 1; letter-spacing: -0.04em; text-shadow: 0 0.02em 0.4em rgb(0 0 0 / 0.55); }
 .pf-hero-card > div { display: grid; overflow: clip; background: var(--pf-soft); border-radius: calc(var(--pf-radius) * 1.6); }
 .pf-hero-card .pf-hero-copy { padding: clamp(28px, 5cqi, 72px); align-content: center; }
 .pf-hero-card .pf-pic { border-radius: 0; height: 100%; aspect-ratio: 1; }
@@ -430,7 +430,7 @@
 .pf-qa { display: grid; gap: 28px; } .pf dd { margin-top: 0; } .pf-qa dd, .pf-two dd { max-width: 65ch; }
 
 /* ── Liên hệ ───────────────────────────────────────────── */
-.pf-bigrows li { display: grid; gap: 2px 32px; padding: 20px 0; border-top: 1px solid var(--pf-line); align-items: baseline; } .pf-bigrows li > :first-child { color: var(--pf-muted); } .pf-bigrows li > :last-child { font: var(--pf-weight) clamp(24px, 5cqi, 64px) / 1.15 var(--pf-heading); letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.pf-bigrows li { display: grid; gap: 2px 32px; padding: 20px 0; border-top: 1px solid var(--pf-line); align-items: baseline; } .pf-bigrows li > :first-child { color: var(--pf-muted); } .pf-bigrows li > :last-child { font: var(--pf-weight) clamp(17px, min(max(5cqi, 22px), calc(150cqi / var(--n, 1))), 64px) / 1.15 var(--pf-heading); letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .pf-namecard { max-width: 620px; aspect-ratio: 1.7; align-content: space-between; margin-inline: auto; background: var(--pf-accent); color: var(--pf-on-accent); --pf-muted: currentColor; --pf-line: color-mix(in srgb, currentColor 35%, transparent); border-radius: var(--pf-radius); padding: clamp(24px, 4cqi, 44px); display: grid; gap: 48px; } .pf-namecard > div { display: grid; } .pf-namecard > div strong { font: var(--pf-weight) 30px / 1.2 var(--pf-heading); }
 .pf-magnet { padding: 36px clamp(0px, 14cqi - 60px, 90px); max-width: 100%; } .pf-magnet > span { display: inline-block; max-width: 100%; transition: transform 280ms var(--pf-ease); }
 .pf-icons { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; } .pf-icons a { display: grid; place-content: center; width: 56px; height: 56px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius); }
@@ -500,11 +500,14 @@
   .pf-reel-head { grid-template-columns: auto minmax(0, 1fr); } .pf-reel-shots { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } .pf-reel-side { grid-column: 1 / -1; } .pf-reel > .pf-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--pf-gap); }
   .pf-char { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pf-credits li { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) auto; }
   .pf-years > li, .pf-bigrows li { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
+  .pf-bigrows li > :last-child { font-size: clamp(17px, min(5cqi, calc(min(84cqi, 1200px) / var(--n, 1))), 64px); }
   .pf-lead { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 56px; }
   .pf-skill-layers > li { grid-template-columns: 200px minmax(0, 1fr); align-items: center; }
   .pf-collage { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .pf-footer-cols { display: grid; grid-template-columns: 2fr 1fr 1fr; }
 }
+/* Menu dài trên điện thoại: mép phải mờ dần để thấy là kéo ngang được */
+@container pf (max-width: 719px) { .pf-menu ul { padding-right: 32px; mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); } }
 @container pf (max-width: 719px) { .pf-menu-bar { flex-direction: column; align-items: flex-start; } .pf-menu-pill strong { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
