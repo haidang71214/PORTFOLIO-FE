@@ -49,6 +49,7 @@
 .pf .pf-gap-top { margin-top: 28px; }
 .pf .pf-gap-small { margin-bottom: 12px; }
 .pf-empty { border: 1.5px dashed var(--pf-line); border-radius: var(--pf-radius); padding: 24px; color: var(--pf-muted); }
+.pf-empty span { display: table; margin-top: 14px; padding: 8px 16px; border: 1.5px solid currentColor; border-radius: var(--pf-radius); font-weight: 600; }
 .pf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--pf-gap); }
 .pf-two { display: grid; gap: calc(var(--pf-gap) * 1.5); align-items: start; }
 .pf-card { border: 1px solid var(--pf-line); border-radius: var(--pf-radius); padding: clamp(18px, 2.4cqi, 28px); }

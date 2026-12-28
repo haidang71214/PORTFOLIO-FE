@@ -16,6 +16,8 @@ export interface RenderContext {
   /** public: người ngoài xem, edit: trong trình ghép, thumb: ảnh xem thử đứng yên */
   mode: "public" | "edit" | "thumb";
   data: PortfolioData;
+  /** Hồ sơ cộng phần người dùng nhập thẳng trên trang, cho khối CV */
+  page: PortfolioData;
   components: Record<string, CustomComponent>;
   nav: { id: string; label: string }[];
   /** Bản in: mọi thứ đứng yên và hiện đủ */
@@ -49,14 +51,14 @@ export function Section({ title, narrow, className = "", children }: { title?: s
   );
 }
 
-/** Khối lấy dữ liệu hồ sơ mà hồ sơ còn trống */
+/** Khối danh sách chưa có mục nào. Trong trình ghép, bấm vào khối là bảng nhập mở ra */
 export function Empty({ title, what }: { title?: string; what: string }) {
   const t = useT();
   const { mode } = useRender();
   if (mode === "public") return null;
   return (
     <Section title={title}>
-      <p className="pf-empty">{t("Hồ sơ của bạn chưa có {}. Thêm trong phần Dữ liệu hồ sơ, khối này sẽ tự hiện.", what)}</p>
+      <p className="pf-empty">{t("Chưa có {}. Bấm vào khối này để nhập ngay tại đây.", what)}<span>{t("Thêm {}", what)}</span></p>
     </Section>
   );
 }

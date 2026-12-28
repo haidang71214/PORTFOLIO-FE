@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
-import { Check, ImagePlus, Loader2, X } from "@/components/site/icons";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Check, ImagePlus, LifeBuoy, Loader2, X } from "@/components/site/icons";
 import { toast } from "sonner";
 import { useUpdateMeMutation } from "@/store/queries/auth";
 import { useUpdateMyPortfolioMutation } from "@/store/queries/profile";
@@ -19,7 +19,7 @@ const sampleFor = (title: string) => {
 };
 
 /** Bước 1: chọn nghề, có ngay trang mẫu */
-export function ProfessionPicker({ major, onPick, onSkip }: { major: string; onPick: (id: string) => void; onSkip: () => void }) {
+export function ProfessionPicker({ major, onPick, onSkip, onHelp, children }: { major: string; onPick: (id: string) => void; onSkip: () => void; onHelp: () => void; children?: ReactNode }) {
   const t = useT();
   const guess = majorToProfession[major];
   const items = [...PROFESSIONS].sort((a, b) => Number(b.id === guess) - Number(a.id === guess));
@@ -28,7 +28,10 @@ export function ProfessionPicker({ major, onPick, onSkip }: { major: string; onP
       <header>
         <h1>{t("Bạn làm nghề gì?")}</h1>
         <p>{t("Chọn một nghề để có ngay trang mẫu. Mọi thứ đều đổi lại được sau.")}</p>
-        <button type="button" className="ed-btn" onClick={onSkip}>{t("Bắt đầu từ trang trống")}</button>
+        <div className="ed-row">
+          <button type="button" className="ed-btn" onClick={onSkip}>{t("Bắt đầu từ trang trống")}</button>
+          <button type="button" className="ed-btn ed-help" aria-pressed={!!children} onClick={onHelp}><LifeBuoy size={16} /><span>{t("Hướng dẫn")}</span></button>
+        </div>
       </header>
       <ul>
         {items.map((item) => {
@@ -41,6 +44,7 @@ export function ProfessionPicker({ major, onPick, onSkip }: { major: string; onP
           );
         })}
       </ul>
+      {children}
     </div>
   );
 }
@@ -48,7 +52,7 @@ export function ProfessionPicker({ major, onPick, onSkip }: { major: string; onP
 export type Owner = PortfolioData["owner"];
 
 /** Bước 2: vài thông tin chính, trang bên cạnh đổi theo khi gõ */
-function OwnerForm({ owner, onType, onDone }: { owner: Owner; onType: (draft: Partial<Owner>) => void; onDone: () => void }) {
+export function OwnerForm({ owner, onType, onDone }: { owner: Owner; onType: (draft: Partial<Owner>) => void; onDone: () => void }) {
   const t = useT();
   const [form, setForm] = useState({ username: owner.username, title: owner.title ?? "", bio: owner.bio ?? "" });
   const [photo, setPhoto] = useState<File | null>(null);
@@ -120,7 +124,7 @@ export function GuideDock({ steps, owner, onType, onOwnerSaved, onClose }: {
           </li>
         ))}
       </ol>
-      {current ? <button type="button" className="ed-quiet" onClick={onClose}>{t("Bỏ qua, tôi tự làm")}</button> : <p className="ed-hint">{t("Mở lại bất cứ lúc nào bằng nút Hướng dẫn ở thanh trên.")}</p>}
+      {current ? <button type="button" className="ed-quiet" onClick={onClose}>{t("Bỏ qua, tôi tự làm")}</button> : <p className="ed-hint">{t("Cần chỉ lại từng bước thì bấm nút Hướng dẫn ở thanh trên.")}</p>}
     </section>
   );
 }

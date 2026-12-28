@@ -47,7 +47,7 @@ export const monthYear = (date?: string | null) => {
 };
 
 export const period = (t: Translate, start?: string | null, end?: string | null) =>
-  end ? t("{} đến {}", monthYear(start), monthYear(end)) : t("{} đến nay", monthYear(start));
+  !start ? monthYear(end) : end ? t("{} đến {}", monthYear(start), monthYear(end)) : t("{} đến nay", monthYear(start));
 
 export const initials = (name: string) =>
   name

@@ -4,12 +4,32 @@ import { useState } from "react";
 import { ChevronDown, Play, X } from "@/components/site/icons";
 import Link from "next/link";
 import { replayMotion } from "../BlockMotion";
-import { blockType, fieldsOf } from "../catalog";
+import { blockType, fieldsOf, type DataSource } from "../catalog";
 import { isAnimated, motionSays } from "../motions";
+import { blockData, entriesOf, entryFields, hasOwn, isBare } from "../own";
 import type { Block, CustomComponent, PageTheme, PortfolioData, PropValue } from "../types";
 import { FieldInput } from "./Fields";
 import { Thumb } from "./Thumb";
 import { useT } from "@/i18n";
+
+/** Danh sách của khối, sửa ở đây không đụng tới hồ sơ */
+function Entries({ block, source, data, components, onProp, onData }: { block: Block; source: DataSource; data: PortfolioData; components: CustomComponent[]; onProp: (key: string, value?: PropValue) => void; onData: () => void }) {
+  const t = useT();
+  const fields = entryFields(source);
+  const entries = entriesOf(block, source, data);
+  const count = data[source].length;
+  // Chưa có mục nào thì mở sẵn một mục trống để gõ luôn
+  const shown = entries.length ? entries : [Object.fromEntries(fields.map(({ key }) => [key, ""]))];
+  return (
+    <>
+      {!hasOwn(block) && count > 0
+        ? <p className="ed-note">{t("Đang lấy {} mục từ hồ sơ. Sửa ở đây thì chỉ trang này đổi, hồ sơ giữ nguyên.", count)} <Link href={source === "projects" ? "/manager/projects" : `/manager/portfolio?muc=${source}`} target="_blank" onClick={onData}>{t("Mở hồ sơ")}</Link></p>
+        : <p className="ed-hint">{t("Nhập thẳng ở đây, hồ sơ của bạn không bị đổi.")}</p>}
+      <FieldInput field={{ key: "own", label: "Các mục", kind: "list", fields }} props={{ own: shown }} components={components} onChange={(value) => onProp("own", value)} />
+      {hasOwn(block) && count > 0 && <button type="button" className="ed-btn" onClick={() => onProp("own")}>{t("Lấy lại từ hồ sơ ({} mục)", count)}</button>}
+    </>
+  );
+}
 
 export function Inspector({ block, theme, data, components, onVariant, onProp, onClose, onData }: {
   block: Block;
@@ -17,7 +37,8 @@ export function Inspector({ block, theme, data, components, onVariant, onProp, o
   data: PortfolioData;
   components: CustomComponent[];
   onVariant: (id: string) => void;
-  onProp: (key: string, value: PropValue) => void;
+  /** Bỏ trống giá trị là xoá hẳn khỏi khối */
+  onProp: (key: string, value?: PropValue) => void;
   onClose: () => void;
   onData: () => void;
 }) {
@@ -38,7 +59,7 @@ export function Inspector({ block, theme, data, components, onVariant, onProp, o
               {type.variants.map((item) => (
                 <li key={item.id}>
                   <button type="button" className="ed-card" aria-pressed={item.id === variant.id} onClick={() => onVariant(item.id)}>
-                    <Thumb type={type.id} variant={item.id} theme={theme} props={block.props} data={type.source && data[type.source].length ? data : undefined} components={Object.fromEntries(components.map((one) => [one.id, one]))} />
+                    <Thumb type={type.id} variant={item.id} theme={theme} props={{ ...block.props, own: undefined }} data={type.source && !isBare(block, data) ? blockData(block, data) : undefined} components={Object.fromEntries(components.map((one) => [one.id, one]))} />
                     <span>{t(item.name)}{item.animated && <em>{t("động")}</em>}</span>
                   </button>
                 </li>
@@ -51,10 +72,8 @@ export function Inspector({ block, theme, data, components, onVariant, onProp, o
           <p className="ed-hint">{born ? t("Mẫu này vốn đã động. Tắt đi thì nó đứng yên.") : t(motionSays(type.id) ?? "Chữ hiện dần theo dòng đọc.")}</p>
           {on && !born && <button type="button" className="ed-btn" onClick={() => replayMotion(block.id)}><Play size={16} />{t("Xem lại")}</button>}
         </div>
-        {type.source && (
-          <p className="ed-note">{t("Khối này lấy dữ liệu từ hồ sơ của bạn ({} mục). ", data[type.source].length)}<Link href={type.source === "projects" ? "/manager/projects" : `/manager/portfolio?muc=${type.source}`} target="_blank" onClick={onData}>{t("Sửa dữ liệu")}</Link></p>
-        )}
         {fieldsOf(type).map((field) => <FieldInput key={`${block.id}-${field.key}`} field={field} props={block.props} components={components} onChange={(value) => onProp(field.key, value)} />)}
+        {type.source && <Entries key={block.id} block={block} source={type.source} data={data} components={components} onProp={onProp} onData={onData} />}
       </div>
     </aside>
   );

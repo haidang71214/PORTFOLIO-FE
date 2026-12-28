@@ -1,4 +1,5 @@
 import { blockType } from "../catalog";
+import { isBare } from "../own";
 import type { Block, PageDoc, PortfolioData } from "../types";
 import { str } from "../utils";
 
@@ -59,7 +60,7 @@ export function layoutTown(doc: PageDoc, data: PortfolioData, nameOf: (text: str
   const seen: Record<string, number> = {};
   const places: Place[] = doc.blocks.filter((block) => {
     const type = blockType(block.type);
-    return type && !block.hidden && !SKIP.has(block.type) && (!type.source || data[type.source].length > 0);
+    return type && !block.hidden && !SKIP.has(block.type) && !isBare(block, data);
   }).map((block, index) => {
     const { group, name } = blockType(block.type)!;
     const kinds = LANDMARKS[group] ?? [LOW, TALL];

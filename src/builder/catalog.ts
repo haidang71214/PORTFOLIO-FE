@@ -2,7 +2,7 @@ import { ART_MOTIONS, FRAME_MOTIONS } from "./scenes";
 import type { BlockProps } from "./types";
 import { MORE_VARIANTS } from "./catalog-more";
 
-export type FieldKind = "text" | "textarea" | "url" | "image" | "images" | "select" | "list" | "strings" | "component" | "code";
+export type FieldKind = "text" | "textarea" | "url" | "image" | "images" | "select" | "list" | "strings" | "component" | "code" | "date" | "percent";
 
 export interface Field {
   key: string;
@@ -25,7 +25,7 @@ export interface BlockType {
   id: string;
   name: string;
   group: string;
-  /** Lấy dữ liệu từ hồ sơ, sửa một chỗ là đổi khắp nơi */
+  /** Có sẵn dữ liệu từ hồ sơ, người dùng sửa ngay trong khối cũng được (own.ts) */
   source?: DataSource;
   variants: Variant[];
   fields: Field[];

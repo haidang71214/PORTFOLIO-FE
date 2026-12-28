@@ -10,6 +10,7 @@ import { CANVAS, COLUMN_BELOW, canvasHeight, readingOrder } from "./layout";
 import { FRAME_MOTIONS } from "./scenes";
 import { BlockMotion } from "./BlockMotion";
 import { isAnimated } from "./motions";
+import { blockData, isBare, pageData } from "./own";
 import { styleId } from "./styles";
 import { pageLang, themeVars } from "./theme";
 import { viewOf } from "./blocks";
@@ -40,7 +41,11 @@ export const BlockContent = memo(function BlockContent({ block, mode }: { block:
   const art = useMemo(() => ({ art: artMotion, frame: FRAME_MOTIONS.some((item) => item.value === frameMotion) ? frameMotion : "" }), [artMotion, frameMotion]);
   const context = useRender();
   const { on, born } = isAnimated(block, context.animate);
-  const calm = useMemo(() => ({ ...context, calm: true }), [context]);
+  const still = born && !on;
+  const own = useMemo(() => {
+    const data = block.type === "cv" ? context.page : blockData(block, context.data);
+    return data === context.data && !still ? context : { ...context, data, calm: context.calm || still };
+  }, [block, context, still]);
   const type = blockType(block.type);
   const variant = type?.variants.find((item) => item.id === block.variant)?.id ?? type?.variants[0].id ?? "";
   const View = viewOf(block.type, variant);
@@ -48,9 +53,11 @@ export const BlockContent = memo(function BlockContent({ block, mode }: { block:
   return (
     <BlockGuard mode={mode} key={`${block.type}-${variant}`}>
       <ArtCtx.Provider value={art}>
-        {born && !on
-          ? <RenderCtx.Provider value={calm}><div className="pf-calm"><View block={block} p={block.props} v={variant} /></div></RenderCtx.Provider>
-          : <View block={block} p={block.props} v={variant} />}
+        <RenderCtx.Provider value={own}>
+          {still
+            ? <div className="pf-calm"><View block={block} p={block.props} v={variant} /></div>
+            : <View block={block} p={block.props} v={variant} />}
+        </RenderCtx.Provider>
         {on && !born && mode !== "thumb" && <BlockMotion id={block.id} type={block.type} look={variant} />}
       </ArtCtx.Provider>
     </BlockGuard>
@@ -77,13 +84,10 @@ export function PageFrame({ theme, data, components = {}, blocks = [], mode, sti
 }) {
   const { animate } = theme;
   const context = useMemo<RenderContext>(() => {
-    const hasData = (block: Block) => {
-      const source = blockType(block.type)?.source;
-      return mode !== "public" || !source || data[source].length > 0;
-    };
+    const hasData = (block: Block) => mode !== "public" || !isBare(block, data);
     const nav = blocks.flatMap((block, index) =>
       block.hidden || SKIP_IN_MENU.has(block.type) || !str(block.props, "title") || !hasData(block) ? [] : [{ id: anchorOf(blocks, index), label: str(block.props, "title") }]);
-    return { mode, data, components, nav: nav.slice(0, 7), still, animate };
+    return { mode, data, page: pageData(blocks, data), components, nav: nav.slice(0, 7), still, animate };
   }, [mode, data, components, blocks, still, animate]);
   const lang = pageLang(theme);
   const root = useRef<HTMLDivElement>(null);

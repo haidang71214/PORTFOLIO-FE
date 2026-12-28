@@ -161,6 +161,8 @@ export function FieldInput({ field, props, onChange, components }: {
   const control = () => {
     if (field.kind === "textarea" || field.kind === "code") return <textarea id={id} className={`ed-input ${field.kind === "code" ? "ed-code" : ""}`} rows={field.kind === "code" ? 8 : 4} value={value} spellCheck={field.kind !== "code"} onChange={(event) => onChange(event.target.value)} />;
     if (field.kind === "image") return <ImageInput id={id} value={value} components={components} onChange={onChange} />;
+    if (field.kind === "date") return <input id={id} type="date" className="ed-input" value={value} onChange={(event) => onChange(event.target.value)} />;
+    if (field.kind === "percent") return <span className="ed-percent"><input id={id} type="range" min={0} max={100} step={5} value={value || "100"} onChange={(event) => onChange(event.target.value)} /><output>{value || "100"}</output></span>;
     if (field.kind === "images") return <ImagesInput value={strings(props, field.key)} onChange={onChange} />;
     if (field.kind === "list") return <ListInput field={field} value={list(props, field.key)} onChange={onChange} components={components} />;
     if (field.kind === "strings") return <textarea id={id} className="ed-input" rows={4} placeholder={t("Mỗi dòng một mục")} value={strings(props, field.key).join("\n")} onChange={(event) => onChange(event.target.value.split("\n"))} />;
