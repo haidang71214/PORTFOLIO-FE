@@ -631,6 +631,8 @@ const dict: Dict = {
   "động": "moves",
   "Link code giao diện": "Front-end code link",
   "Link code máy chủ": "Back-end code link",
+  "Máy của bạn đang bật giảm chuyển động nên ở đây mọi thứ đứng yên. Người xem không bật vẫn thấy chuyển động.": "Your device is set to reduce motion, so everything stays still here. Viewers without that setting still see the animation.",
+  "Tên trang trượt vào, từng mục thả xuống.": "The page name slides in and each link drops down.",
   "Các mục": "Items",
   "Mở hồ sơ": "Open profile",
   "Đang lấy {} mục từ hồ sơ. Sửa ở đây thì chỉ trang này đổi, hồ sơ giữ nguyên.": "Using {} items from your profile. Changes here only affect this page, your profile stays the same.",

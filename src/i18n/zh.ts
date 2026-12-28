@@ -631,6 +631,8 @@ const dict: Dict = {
   "động": "动态",
   "Link code giao diện": "前端代码链接",
   "Link code máy chủ": "后端代码链接",
+  "Máy của bạn đang bật giảm chuyển động nên ở đây mọi thứ đứng yên. Người xem không bật vẫn thấy chuyển động.": "你的设备开启了“减少动态效果”，所以这里保持静止。未开启的访客仍会看到动画。",
+  "Tên trang trượt vào, từng mục thả xuống.": "页面名称滑入，菜单项逐个落下。",
   "Các mục": "项目列表",
   "Mở hồ sơ": "打开资料",
   "Đang lấy {} mục từ hồ sơ. Sửa ở đây thì chỉ trang này đổi, hồ sơ giữ nguyên.": "正在使用资料中的 {} 项。在这里修改只影响本页面，资料保持不变。",

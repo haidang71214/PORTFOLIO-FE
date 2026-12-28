@@ -11,6 +11,45 @@ export const readingOrder = (blocks: Block[]): Block[] =>
 export const canvasHeight = (blocks: Block[]) =>
   Math.max(200, ...blocks.filter((block) => !block.hidden && block.pos).map(({ pos }) => pos!.y + pos!.h));
 
+/** Khối trải hết bề ngang trang */
+const isFull = ({ x, w }: BlockPosition) => x <= 0 && x + w >= CANVAS;
+const shareWidth = (a: BlockPosition, b: BlockPosition) => a.x < b.x + b.w && b.x < a.x + a.w;
+/** Vị trí và chiều cao có thể lệch vài px vì làm tròn */
+const ROUNDING = 2;
+
+/**
+ * Vị trí lưu lại chỉ đúng với chiều cao lúc lưu. Khối cao lên hay thấp đi thì những khối nằm dưới nó
+ * phải dời theo, nếu không sẽ đè lên nhau. Khối hẹp mà người dùng cố ý xếp chồng thì vẫn chồng,
+ * còn hai khối cùng trải hết bề ngang thì luôn nối tiếp nhau.
+ */
+export function settle(blocks: Block[], heights: Record<string, number>): Block[] {
+  const done: { old: BlockPosition; now: BlockPosition }[] = [];
+  const moved = new Map<string, BlockPosition>();
+  for (const block of readingOrder(blocks)) {
+    const old = block.pos;
+    if (!old || block.hidden) continue;
+    const above = done.filter((item) => shareWidth(item.old, old));
+    const isBelow = (item: { old: BlockPosition }) => old.y >= item.old.y + item.old.h - ROUNDING;
+    const under = above.filter((item) => isBelow(item) || (isFull(item.old) && isFull(old)));
+    const covered = above.filter((item) => !under.includes(item)).at(-1);
+    const nearest = under.filter(isBelow).sort((a, b) => b.old.y + b.old.h - a.old.y - a.old.h)[0];
+    let { y } = old;
+    if (covered) y += covered.now.y - covered.old.y;
+    else if (nearest) y += nearest.now.y + nearest.now.h - nearest.old.y - nearest.old.h;
+    y = Math.max(0, y, ...under.map(({ now }) => now.y + now.h));
+    // Lệch 1px là do làm tròn. Phải bỏ qua hẳn, nếu không mỗi lần đo các khối dưới lại trôi thêm 1px
+    const height = heights[block.id] ?? old.h;
+    const now = { ...old, y, h: Math.abs(height - old.h) > 1 ? height : old.h };
+    done.push({ old, now });
+    if (now.y !== old.y || now.h !== old.h) moved.set(block.id, now);
+  }
+  return moved.size ? blocks.map((block) => moved.has(block.id) ? { ...block, pos: moved.get(block.id) } : block) : blocks;
+}
+
+/** Chiều cao từng khối, tính trên khổ trang chứ không phải cỡ đang thu phóng */
+export const heightsOf = (elements: Iterable<HTMLElement>, id: (element: HTMLElement) => string | undefined): Record<string, number> =>
+  Object.fromEntries([...elements].map((element) => [id(element), element.offsetHeight]));
+
 /** Khối đang xếp lần lượt có chiều cao đo được, thành vị trí tự do trông y như cũ */
 export function toFree(doc: PageDoc, heights: Record<string, number>): PageDoc {
   let bottom = canvasHeight(doc.blocks.filter((block) => block.pos));

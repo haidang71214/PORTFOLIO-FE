@@ -153,9 +153,10 @@ input[type="color"]::-webkit-color-swatch { border: 0; }
 .ed-block { position: relative; }
 .ed-pick { position: absolute; inset: 0; z-index: 40; width: 100%; border: 0; background: none; cursor: pointer; padding: 0; }
 .ed .ed-pick:focus-visible { outline-offset: -3px; }
-.ed-block.is-on > .ed-pick { box-shadow: inset 0 0 0 3px var(--ed-accent); }
+.ed-block.is-on > .ed-pick { box-shadow: inset 0 0 0 3px var(--ed-accent); pointer-events: none; }
+.ed-block > .pf-block { user-select: none; } .ed-block > .pf-block :is(input, textarea) { user-select: auto; }
 @media (hover: hover) and (pointer: fine) { .ed-block:not(.is-on) > .ed-pick:hover { box-shadow: inset 0 0 0 2px rgb(217 51 26 / 0.5); } }
-.pf-canvas .ed-block > .ed-pick { cursor: move; touch-action: none; }
+.pf-canvas .ed-block > :is(.ed-pick, .pf-block) { cursor: move; touch-action: none; }
 .ed-block.is-on { z-index: 45; }
 .ed-tools { position: absolute; z-index: 50; top: 8px; right: 8px; display: flex; background: var(--ed-bar); border-radius: var(--ed-radius); padding: 3px; font-family: var(--font-sans); box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.5); }
 .ed-tools button { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 7px; background: none; color: #fff; cursor: pointer; }

@@ -6,7 +6,7 @@ import "./more.css";
 import "./styles.css";
 import { blockType } from "./catalog";
 import { portfolioFonts } from "./fonts";
-import { CANVAS, COLUMN_BELOW, canvasHeight, readingOrder } from "./layout";
+import { CANVAS, COLUMN_BELOW, canvasHeight, heightsOf, readingOrder, settle } from "./layout";
 import { FRAME_MOTIONS } from "./scenes";
 import { BlockMotion } from "./BlockMotion";
 import { isAnimated } from "./motions";
@@ -105,10 +105,15 @@ export function PageFrame({ theme, data, components = {}, blocks = [], mode, sti
   );
 }
 
-/** Khổ rộng thì đặt khối đúng vị trí và phóng cả trang theo màn hình, khổ hẹp thì xếp một cột */
-function FreeLayout({ blocks, children }: { blocks: Block[]; children: (block: Block, style?: CSSProperties) => ReactNode }) {
+/**
+ * Khổ rộng thì đặt khối đúng vị trí và phóng cả trang theo màn hình, khổ hẹp thì xếp một cột.
+ * Hồ sơ đổi sau khi xuất bản thì khối cao khác lúc lưu, nên chiều cao luôn đo lại trên trang thật
+ */
+function FreeLayout({ blocks, arrange, children }: { blocks: Block[]; arrange?: (blocks: Block[]) => Block[]; children: (block: Block, style?: CSSProperties) => ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
+  const [heights, setHeights] = useState<Record<string, number>>({});
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
@@ -121,13 +126,30 @@ function FreeLayout({ blocks, children }: { blocks: Block[]; children: (block: B
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+  const wide = scale > 0;
+  const ids = readingOrder(blocks).map((block) => block.id).join(" ");
+  useLayoutEffect(() => {
+    if (!wide || !canvas.current) return;
+    const elements = [...canvas.current.children] as HTMLElement[];
+    const order = ids.split(" ");
+    const measure = () => setHeights(heightsOf(elements, (element) => order[elements.indexOf(element)]));
+    measure();
+    const observer = new ResizeObserver(measure);
+    elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [wide, ids]);
+  const settled = useMemo(() => {
+    const next = settle(blocks, heights);
+    return arrange ? arrange(next) : next;
+  }, [blocks, heights, arrange]);
+  const at = new Map(settled.map((block) => [block.id, block]));
   return (
     <div ref={ref}>
       {scale === 0
         ? readingOrder(blocks).map((block) => children(block))
         : (
-          <div className="pf-canvas" style={{ zoom: scale, height: canvasHeight(blocks) }}>
-            {readingOrder(blocks).map((block) => children(block, placed(block)))}
+          <div ref={canvas} className="pf-canvas" style={{ zoom: scale, height: canvasHeight(settled) }}>
+            {readingOrder(blocks).map((block) => children(block, placed(at.get(block.id)!)))}
           </div>
         )}
     </div>
@@ -138,8 +160,15 @@ export const placed = ({ pos }: Block): CSSProperties | undefined =>
   pos && { position: "absolute", left: pos.x, top: pos.y, width: pos.w, zIndex: pos.z, container: "pf / inline-size" };
 
 /** Trang người ngoài xem */
-export function PageView({ doc, data, mode = "public", still }: { doc: PageDoc; data: PortfolioData; mode?: RenderContext["mode"]; still?: boolean }) {
-  const blocks = doc.blocks.filter((block) => !block.hidden);
+export function PageView({ doc, data, mode = "public", still, arrange }: {
+  doc: PageDoc;
+  data: PortfolioData;
+  mode?: RenderContext["mode"];
+  still?: boolean;
+  /** Sắp lại trang tự do sau khi đã biết chiều cao thật, bản in dùng để chia trang */
+  arrange?: (blocks: Block[]) => Block[];
+}) {
+  const blocks = useMemo(() => doc.blocks.filter((block) => !block.hidden), [doc.blocks]);
   const view = (block: Block, style?: CSSProperties) => (
     <div key={block.id} id={mode === "public" ? anchorOf(blocks, blocks.indexOf(block)) : undefined} data-id={mode === "public" ? block.id : undefined} className={`pf-block pf-t-${block.type}`} style={style}>
       <BlockContent block={block} mode={mode} />
@@ -148,7 +177,7 @@ export function PageView({ doc, data, mode = "public", still }: { doc: PageDoc; 
   return (
     <PageFrame theme={doc.theme} data={data} components={doc.components} blocks={blocks} mode={mode} still={still}>
       {doc.mode === "free" && mode !== "thumb"
-        ? <FreeLayout blocks={blocks}>{view}</FreeLayout>
+        ? <FreeLayout blocks={blocks} arrange={arrange}>{view}</FreeLayout>
         : blocks.map((block) => view(block))}
     </PageFrame>
   );

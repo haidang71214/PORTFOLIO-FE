@@ -6,7 +6,7 @@ import { Check, CloudOff, Eye, Layers, LayoutGrid, LifeBuoy, Loader2, Monitor, P
 import { toast } from "sonner";
 import { useGetMyComponentsQuery } from "@/store/queries/builder";
 import { blockType, fieldsOf } from "../catalog";
-import { CANVAS, canvasHeight, toFree, toGuided } from "../layout";
+import { CANVAS, canvasHeight, settle, toFree, toGuided } from "../layout";
 import { PageView } from "../PageView";
 import { PROFESSIONS, firstProps, newBlock, starterBlocks } from "../professions";
 import { emptyBlocks, sampleBlocks } from "../review";
@@ -146,7 +146,7 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
     const from = doc.blocks.findIndex((block) => block.id === id);
     if (from < 0 || doc.blocks.length >= 80) return;
     const source = structuredClone(doc.blocks[from]);
-    insert({ ...source, id: uid(), ...(source.pos && { pos: { ...source.pos, x: source.pos.x + 24, y: source.pos.y + 24 } }) }, from + 1);
+    insert({ ...source, id: uid(), ...(source.pos && { pos: { ...source.pos, y: source.pos.y + source.pos.h } }) }, from + 1);
   }, [doc.blocks, insert]);
   const hide = useCallback((id: string) => patchBlock(id, (block) => ({ ...block, hidden: !block.hidden })), [patchBlock]);
   const setTheme = (patch: PageTheme, tag?: string) => change((now) => ({ ...now, theme: { ...now.theme, ...patch } }), tag);
@@ -224,8 +224,8 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
       return { ...now, blocks: now.blocks.map((block) => block.pos ? { ...block, pos: { ...block.pos, z: sorted.indexOf(block.id) + 1 } } : block) };
     }),
     measured: (heights) => change((now) => {
-      const stale = now.blocks.some((block) => block.pos && heights[block.id] && Math.abs(heights[block.id] - block.pos.h) > 1);
-      return stale ? { ...now, blocks: now.blocks.map((block) => block.pos && heights[block.id] ? { ...block, pos: { ...block.pos, h: heights[block.id] } } : block) } : now;
+      const blocks = settle(now.blocks, heights);
+      return blocks === now.blocks ? now : { ...now, blocks };
     }, "measure"),
   };
 
@@ -255,7 +255,7 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
       if (key === "delete" || key === "backspace") { event.preventDefault(); remove(selected); return; }
       const step = event.shiftKey ? 10 : 1;
       const way = { arrowup: [0, -step], arrowdown: [0, step], arrowleft: [-step, 0], arrowright: [step, 0] }[key];
-      if (way && free && !target.closest(".ed-side")) {
+      if (way && free && !target.closest(".ed-side, .pf-block")) {
         event.preventDefault();
         patchBlock(selected, (block) => block.pos ? { ...block, pos: { ...block.pos, x: Math.min(CANVAS, Math.max(-600, block.pos.x + way[0])), y: Math.max(0, block.pos.y + way[1]) } } : block, `nudge-${selected}`);
       }

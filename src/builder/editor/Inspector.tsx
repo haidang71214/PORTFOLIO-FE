@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown, Play, X } from "@/components/site/icons";
 import Link from "next/link";
 import { replayMotion } from "../BlockMotion";
+import { useReduced } from "../blocks/base";
 import { blockType, fieldsOf, type DataSource } from "../catalog";
 import { isAnimated, motionSays } from "../motions";
 import { blockData, entriesOf, entryFields, hasOwn, isBare } from "../own";
@@ -44,6 +45,7 @@ export function Inspector({ block, theme, data, components, onVariant, onProp, o
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const reduced = useReduced();
   const type = blockType(block.type);
   if (!type) return null;
   const variant = type.variants.find((item) => item.id === block.variant) ?? type.variants[0];
@@ -70,7 +72,8 @@ export function Inspector({ block, theme, data, components, onVariant, onProp, o
         <div className="ed-motion">
           <label className="ed-switch"><input type="checkbox" role="switch" checked={on} onChange={(event) => onProp("animate", event.target.checked ? "on" : "off")} /><span>Animation</span></label>
           <p className="ed-hint">{born ? t("Mẫu này vốn đã động. Tắt đi thì nó đứng yên.") : t(motionSays(type.id) ?? "Chữ hiện dần theo dòng đọc.")}</p>
-          {on && !born && <button type="button" className="ed-btn" onClick={() => replayMotion(block.id)}><Play size={16} />{t("Xem lại")}</button>}
+          {on && reduced && <p className="ed-note">{t("Máy của bạn đang bật giảm chuyển động nên ở đây mọi thứ đứng yên. Người xem không bật vẫn thấy chuyển động.")}</p>}
+          {on && !born && !reduced && <button type="button" className="ed-btn" onClick={() => replayMotion(block.id)}><Play size={16} />{t("Xem lại")}</button>}
         </div>
         {fieldsOf(type).map((field) => <FieldInput key={`${block.id}-${field.key}`} field={field} props={block.props} components={components} onChange={(value) => onProp(field.key, value)} />)}
         {type.source && <Entries key={block.id} block={block} source={type.source} data={data} components={components} onProp={onProp} onData={onData} />}

@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { type CSSProperties, createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { ImageIcon } from "lucide-react";
 import type { Block, CustomComponent, Design, PortfolioData } from "../types";
 import { sceneFor } from "../scenes";
@@ -136,6 +136,13 @@ export const splitList = (value?: string) => (value ?? "").split(",").map((item)
 
 // ── Chuyển động ───────────────────────────────────────────────────────
 const REDUCED = "(prefers-reduced-motion: reduce)";
+const watchReduced = (notify: () => void) => {
+  const query = window.matchMedia(REDUCED);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
+/** Máy người đang xem có bật giảm chuyển động không */
+export const useReduced = () => useSyncExternalStore(watchReduced, () => window.matchMedia(REDUCED).matches, () => false);
 
 /** Có nên cho chuyển động không: tắt với ảnh xem thử và người chọn giảm chuyển động */
 export function useMotion(): boolean {
