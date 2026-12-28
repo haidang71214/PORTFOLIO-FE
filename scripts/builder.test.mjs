@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import en from "../src/i18n/en.ts";
+import zh from "../src/i18n/zh.ts";
+import { backwards, translateProps } from "../src/i18n/core.ts";
 import { avoidPageBreaks, canvasHeight, settle } from "../src/builder/layout.ts";
 
 const at = (id, y, h, x = 0, w = 1200) => ({ id, type: "text", variant: "a", props: {}, pos: { x, y, w, h, z: 1 } });
@@ -55,4 +58,12 @@ test("loại khối nào cũng có chuyển động riêng", () => {
   const types = [...read("catalog.ts").split("BlockType[] = [")[1].matchAll(/^ {4}id: "([\w-]+)"|^ {2}\{ id: "([\w-]+)"/gm)].map(([, a, b]) => a ?? b);
   assert.ok(types.length > 30, `chỉ đọc được ${types.length} loại khối`);
   assert.deepEqual(types.filter((id) => !known.has(id)), []);
+});
+
+test("đổi ngôn ngữ trang thì chữ đổi, mã khối giữ nguyên", () => {
+  for (const dict of [en, zh]) {
+    const back = backwards(dict);
+    const [block] = translateProps([{ id: "a1", type: "experience", variant: "research", props: { title: dict["Kinh nghiệm"], own: [{ name: "Tự viết" }] } }], (text) => back.get(text) ?? text);
+    assert.deepEqual(block, { id: "a1", type: "experience", variant: "research", props: { title: "Kinh nghiệm", own: [{ name: "Tự viết" }] } });
+  }
 });

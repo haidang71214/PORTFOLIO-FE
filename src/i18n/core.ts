@@ -30,3 +30,10 @@ export function translateAll<T>(value: T, t: Translate): T {
   if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, translateAll(item as unknown, t)])) as T;
   return value;
 }
+
+/** Chỉ dịch chữ trong khối. Mã loại và mã mẫu phải giữ nguyên: "experience" vừa là mã, vừa là bản tiếng Anh của "kinh nghiệm" */
+export const translateProps = <T extends { props: unknown }>(blocks: T[], t: Translate): T[] =>
+  blocks.map((block) => ({ ...block, props: translateAll(block.props, t) }));
+
+/** Từ bản dịch tìm lại câu tiếng Việt gốc */
+export const backwards = (dict: Dict = {}) => new Map(Object.entries(dict).map(([vi, text]) => [text, vi]));
