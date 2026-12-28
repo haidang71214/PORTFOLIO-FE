@@ -4,7 +4,7 @@ import { test } from "node:test";
 import en from "../src/i18n/en.ts";
 import zh from "../src/i18n/zh.ts";
 import { backwards, translateProps } from "../src/i18n/core.ts";
-import { avoidPageBreaks, canvasHeight, settle } from "../src/builder/layout.ts";
+import { avoidPageBreaks, canvasHeight, settle, toFree } from "../src/builder/layout.ts";
 
 const at = (id, y, h, x = 0, w = 1200) => ({ id, type: "text", variant: "a", props: {}, pos: { x, y, w, h, z: 1 } });
 const tops = (blocks) => Object.fromEntries(blocks.map(({ id, pos }) => [id, pos.y]));
@@ -45,6 +45,15 @@ test("khối hẹp cố ý đặt chồng thì đi theo khối nền", () => {
 test("khối đang ẩn không chiếm chỗ", () => {
   const blocks = settle([at("a", 0, 200), { ...at("an", 200, 400), hidden: true }, at("b", 200, 100)], { a: 300, an: 900 });
   assert.equal(tops(blocks).b, 300);
+});
+
+test("khối thêm sau nằm đúng thứ tự khi sang trang tự do", () => {
+  const bare = (id) => { const { pos: _, ...block } = at(id, 0, 0); return block; };
+  const heights = { a: 100, moi: 250, cuoi: 50 };
+  assert.deepEqual(tops(toFree({ version: 1, theme: {}, blocks: [bare("a"), bare("moi"), bare("cuoi")] }, heights).blocks), { a: 0, moi: 100, cuoi: 350 });
+  const { blocks } = toFree({ version: 1, theme: {}, blocks: [at("a", 0, 100), bare("moi"), at("cuoi", 100, 50)] }, heights);
+  assert.deepEqual(tops(blocks), { a: 0, moi: 100, cuoi: 350 });
+  noOverlap(blocks);
 });
 
 test("bản in chia trang sau khi đo lại vẫn không đè nhau", () => {

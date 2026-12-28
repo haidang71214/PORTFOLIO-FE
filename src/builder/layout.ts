@@ -52,14 +52,16 @@ export const heightsOf = (elements: Iterable<HTMLElement>, id: (element: HTMLEle
 
 /** Khối đang xếp lần lượt có chiều cao đo được, thành vị trí tự do trông y như cũ */
 export function toFree(doc: PageDoc, heights: Record<string, number>): PageDoc {
-  let bottom = canvasHeight(doc.blocks.filter((block) => block.pos));
-  if (!doc.blocks.some((block) => block.pos)) bottom = 0;
-  const blocks = doc.blocks.map((block, index) => {
-    if (block.pos) return block;
-    const h = Math.round(heights[block.id] ?? 200);
-    const pos: BlockPosition = { x: 0, y: bottom, w: CANVAS, h, z: Math.min(index + 1, 999) };
-    if (!block.hidden) bottom += h;
-    return { ...block, pos };
+  let blocks = doc.blocks;
+  doc.blocks.forEach(({ id, hidden, pos: known }, index) => {
+    if (known) return;
+    const h = Math.round(heights[id] ?? 200);
+    // Khối thêm sau, nằm trước một khối đã có chỗ, thì chen vào đúng đó và đẩy phần dưới xuống. Còn lại nối vào cuối
+    const next = blocks.slice(index + 1).find((block) => block.pos && !block.hidden)?.pos;
+    const y = next ? next.y : Math.max(0, ...blocks.filter((block) => block.pos && !block.hidden).map((block) => block.pos!.y + block.pos!.h));
+    const pos: BlockPosition = { x: 0, y, w: CANVAS, h, z: Math.min(index + 1, 999) };
+    blocks = blocks.map((block) => block.id === id ? { ...block, pos }
+      : next && !hidden && block.pos && block.pos.y >= y ? { ...block, pos: { ...block.pos, y: block.pos.y + h } } : block);
   });
   return { ...doc, mode: "free", blocks };
 }
