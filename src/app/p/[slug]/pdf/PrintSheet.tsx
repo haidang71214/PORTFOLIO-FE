@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Printer } from "lucide-react";
 import { PageView } from "@/builder/PageView";
-import { avoidPageBreaks, CANVAS } from "@/builder/layout";
+import { avoidPageBreaks, CANVAS, fromTop } from "@/builder/layout";
 import { themeVars } from "@/builder/theme";
 import type { Block, PublicPage } from "@/builder/types";
 import { useT } from "@/i18n";
@@ -16,7 +16,7 @@ import "./print.css";
 /** Khổ giấy trong print.css */
 const PAPER = 1280;
 const SHEET = 1810;
-const splitPages = (blocks: Block[]) => avoidPageBreaks(blocks, SHEET * (CANVAS / PAPER));
+const splitPages = (blocks: Block[]) => avoidPageBreaks(fromTop(blocks), SHEET * (CANVAS / PAPER));
 
 /** Bản đứng yên của portfolio, chia trang sẵn để trình duyệt lưu thành PDF */
 export function PrintSheet({ page, address, lang }: { page: PublicPage; address: string; lang: Locale }) {

@@ -69,6 +69,12 @@ export function toFree(doc: PageDoc, heights: Record<string, number>): PageDoc {
 /** Về lại chế độ có hướng dẫn: xếp theo thứ tự nhìn từ trên xuống, vị trí tự do vẫn giữ */
 export const toGuided = (doc: PageDoc): PageDoc => ({ ...doc, mode: "guided", blocks: readingOrder(doc.blocks) });
 
+/** Bỏ khoảng trống trên cùng, ví dụ chỗ của menu vì bản in không có menu */
+export function fromTop(blocks: Block[]): Block[] {
+  const top = Math.min(...blocks.flatMap((block) => block.pos && !block.hidden ? [block.pos.y] : []));
+  return top > 0 && Number.isFinite(top) ? blocks.map((block) => block.pos ? { ...block, pos: { ...block.pos, y: block.pos.y - top } } : block) : blocks;
+}
+
 /** Bản in của trang tự do: nhóm khối chồng nhau nào nằm vắt qua hai trang giấy thì dời cả nhóm xuống trang sau */
 export function avoidPageBreaks(blocks: Block[], pageHeight: number): Block[] {
   const groups: { top: number; bottom: number; blocks: Block[] }[] = [];
