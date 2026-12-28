@@ -2,7 +2,7 @@
 
 interface SkillWheelProps {
   label: string;
-  percent: number; // 0–100
+  percent: number | null; // 0–100, null khi chủ trang chưa ghi mức độ
   colSpan?: "1" | "2";
 }
 
@@ -14,7 +14,7 @@ export default function SkillWheel({
   percent,
   colSpan = "1",
 }: SkillWheelProps) {
-  const offset = CIRCUMFERENCE * (1 - percent / 100);
+  const offset = CIRCUMFERENCE * (1 - (percent ?? 0) / 100);
 
   return (
     <div
@@ -26,7 +26,7 @@ export default function SkillWheel({
           "polygon(0% 2%, 5% 0%, 10% 3%, 15% 1%, 20% 4%, 25% 2%, 30% 5%, 35% 2%, 40% 4%, 45% 1%, 50% 3%, 55% 0%, 60% 4%, 65% 2%, 70% 5%, 75% 2%, 80% 4%, 85% 1%, 90% 3%, 95% 0%, 100% 2%, 100% 98%, 95% 100%, 90% 97%, 85% 99%, 80% 96%, 75% 98%, 70% 95%, 65% 98%, 60% 96%, 55% 100%, 50% 97%, 45% 99%, 40% 96%, 35% 98%, 30% 95%, 25% 98%, 20% 96%, 15% 99%, 10% 97%, 5% 100%, 0% 98%)",
       }}
     >
-      <div className="relative w-14 h-14 mb-2">
+      {percent !== null && <div className="relative w-14 h-14 mb-2">
         <svg className="w-full h-full -rotate-90">
           <circle
             className="text-[#d4e4fc]"
@@ -53,7 +53,7 @@ export default function SkillWheel({
         <div className="absolute inset-0 flex items-center justify-center font-['Bricolage_Grotesque'] text-[10px] font-bold text-[#030813]">
           {percent}%
         </div>
-      </div>
+      </div>}
       <span className="font-['Bricolage_Grotesque'] text-xs text-center text-[#030813]/80">
         {label}
       </span>

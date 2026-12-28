@@ -90,8 +90,8 @@ export default function ArticlesPage() {
     date: art.published_at ? new Date(art.published_at).toLocaleDateString("vi-VN") : t("Bản thảo"),
     excerpt: art.summary || t("Chi tiết bài viết xem trong link đính kèm."),
     contentUrl: art.content_url,
-    category: art.category || "General",
-    image: art.thumbnail_url || "https://lh3.googleusercontent.com/aida-public/AB6AXuAxIAxo4RxuuJG9xZR6Q0c4ijBk7aS-zy_d3XmkaWq8JMnzZQJwfX_1qkl6GHhmrerLWzsPBsfty5mCB6QPKjPuu_5UHHvUn7w9_16v1NrJ5-oY2OWU6s9x9mNXSMb-W_-xNJQcZWDjMX3uKUtc-Vtp7UGqUqkt4Z4Tq0YsL2xjyeqoCB_v7vqC7D1jqNowinRxHw1D_dcFG6sfqDGPrInTOKsz4XuQ1043qQTGAgwFpgo0_VizXb4O7Pyf7s2NO5mR4gUKQQmLpg",
+    category: art.category || "",
+    image: art.thumbnail_url,
     tags: art.tags || [],
     rotate: index % 2 === 0 ? "rotate-1" : "-rotate-1",
   }));
@@ -150,9 +150,9 @@ export default function ArticlesPage() {
             ref={feat1Ref}
             className="lg:col-span-8 group relative transition-transform duration-200"
           >
-            <div className="absolute -top-3 -right-3 z-30 border-[3px] double border-[#b52426] text-[#b52426] px-3 py-0.5 font-['Bricolage_Grotesque'] text-sm font-black uppercase tracking-widest -rotate-[15deg] opacity-80 mix-blend-multiply">
+            {featured1.category && <div className="absolute -top-3 -right-3 z-30 border-[3px] double border-[#b52426] text-[#b52426] px-3 py-0.5 font-['Bricolage_Grotesque'] text-sm font-black uppercase tracking-widest -rotate-[15deg] opacity-80 mix-blend-multiply">
               {featured1.category}
-            </div>
+            </div>}
 
             <div
               className="bg-[#f8f9ff] p-8 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] hover:-translate-y-1 hover:rotate-1 transition-all duration-300 h-full"
@@ -161,14 +161,6 @@ export default function ArticlesPage() {
               <div className="flex flex-col md:flex-row gap-8">
                 {/* Text */}
                 <div className="flex-1">
-                  <div
-                    className="inline-block px-4 py-1 mb-4"
-                    style={{ background: "rgba(181,36,38,0.2)" }}
-                  >
-                    <span className="font-['Bricolage_Grotesque'] text-sm text-[#b52426] font-bold">
-                      HOT TOPIC
-                    </span>
-                  </div>
                   <h3 className="font-['Playfair_Display'] text-[28px] md:text-[32px] font-bold text-[#030813] mb-4 leading-tight">
                     {featured1.title}
                   </h3>
@@ -201,7 +193,7 @@ export default function ArticlesPage() {
                 </div>
 
                 {/* Polaroid image */}
-                <div className="md:w-1/3 flex-shrink-0">
+                {featured1.image && <div className="md:w-1/3 flex-shrink-0">
                   <div className="bg-white p-2 shadow-[2px_2px_0_0_rgba(0,0,0,0.15)] -rotate-2">
                     <img
                       alt={featured1.title}
@@ -214,7 +206,7 @@ export default function ArticlesPage() {
                       </span>
                     </div>
                   </div>
-                </div>
+                </div>}
               </div>
             </div>
           </article>
@@ -293,27 +285,27 @@ export default function ArticlesPage() {
               style={{ clipPath: DECKLED }}
             >
               <div className="mb-5">
-                <div
+                {featured2.category && <div
                   className="inline-block px-4 py-1 mb-4"
                   style={{ background: "rgba(35,32,21,0.1)" }}
                 >
                   <span className="font-['Bricolage_Grotesque'] text-sm text-[#030813] font-bold">
                     {featured2.category}
                   </span>
-                </div>
+                </div>}
                 <h3 className="font-['Playfair_Display'] text-[24px] font-bold text-[#030813] leading-tight">
                   {featured2.title}
                 </h3>
               </div>
 
               {/* Polaroid */}
-              <div className="bg-white p-1.5 shadow-[2px_2px_0_0_rgba(0,0,0,0.15)] rotate-3 mb-5">
+              {featured2.image && <div className="bg-white p-1.5 shadow-[2px_2px_0_0_rgba(0,0,0,0.15)] rotate-3 mb-5">
                 <img
                   alt={featured2.title}
                   className="w-full aspect-video object-cover max-h-[140px]"
                   src={featured2.image}
                 />
-              </div>
+              </div>}
 
               <p className="font-['Source_Serif_4'] text-[15px] text-[#45474c] mb-6 flex-1 leading-relaxed line-clamp-3">
                 {featured2.excerpt}
@@ -408,20 +400,6 @@ export default function ArticlesPage() {
         <span className="font-['Playfair_Display'] text-[32px] italic text-[#4a4739]">
           The Lead
         </span>
-        <div className="flex flex-wrap justify-center gap-8">
-          {["Ethics Policy", "Newsletter", "Contact"].map((l) => (
-            <a
-              key={l}
-              href="#"
-              className="font-['Bricolage_Grotesque'] text-sm text-[#45474c] hover:text-[#030813] transition-all hover:scale-105"
-            >
-              {l}
-            </a>
-          ))}
-        </div>
-        <p className="font-['Bricolage_Grotesque'] text-sm text-[#0d1c2e] opacity-70">
-          © 2026 Handwritten Newsroom. Pressed in Ink.
-        </p>
       </footer>
     </div>
   );

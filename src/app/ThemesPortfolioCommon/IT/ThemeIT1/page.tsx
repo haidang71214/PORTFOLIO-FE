@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React from "react";
 import { useParams } from "next/navigation";
 import {
   useGetProfileQuery,
@@ -21,45 +21,6 @@ export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
   const { data: skills, isLoading: skillsLoading } = useGetSkillsQuery(finalUserId, { skip: !finalUserId });
   const { data: experiences, isLoading: experiencesLoading } = useGetExperiencesQuery(finalUserId, { skip: !finalUserId });
 
-  // Console Logs State
-  const [consoleLogs, setConsoleLogs] = useState<string[]>([
-    `[${new Date().toLocaleTimeString("en-GB")}] Initializing secure socket layer...`,
-    `[${new Date().toLocaleTimeString("en-GB")}] Establishing P2P handshake with NODE_882...`,
-    `[${new Date().toLocaleTimeString("en-GB")}] Connection established. Encryption: AES-256-GCM.`,
-  ]);
-  const consoleEndRef = useRef<HTMLDivElement>(null);
-
-  // Auto-generate system logs
-  useEffect(() => {
-    if (!profileData) return;
-    
-    const logsPool = [
-      "Syncing telemetry data from global archives...",
-      "Threat detected at port 8080. Filtering...",
-      "Automatic cleanup: temporary cache purged successfully.",
-      "System entropy stabilized at 0.04%.",
-      "Heartbeat check: all clusters reporting OPTIMAL.",
-      "Compiling resource profiles for active modules...",
-      "Connection refreshed. Refresh code: SSL_OK_200."
-    ];
-
-    const interval = setInterval(() => {
-      const time = new Date().toLocaleTimeString("en-GB", { hour12: false });
-      const logEntry = logsPool[Math.floor(Math.random() * logsPool.length)];
-      setConsoleLogs((prev) => {
-        const nextLogs = [...prev, `[${time}] ${logEntry}`];
-        return nextLogs.slice(-12); // Keep last 12 logs
-      });
-    }, 4500);
-
-    return () => clearInterval(interval);
-  }, [profileData]);
-
-  // Scroll to bottom of console
-  useEffect(() => {
-    consoleEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [consoleLogs]);
-
   if (profileLoading || skillsLoading || experiencesLoading) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center">
@@ -79,25 +40,20 @@ export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
   const email = portfolio?.email || portfolio?.user?.email || (isDemo ? "architect@cyber-archive.net" : "");
   const userAvatar = portfolio?.images_url || portfolio?.user?.images_url || (isDemo ? "https://lh3.googleusercontent.com/aida-public/AB6AXuCJuRkRrTFH2gTUC9M2F_xJ-e9nCCWzxmzmA5y9aBEaHmQalGDv3BtJsHzm67FsR84wWnvqQ-XfnKTE9fXHLFkRuZEBeUkSkNyZstgvoG5j1d_1vtiYklsgvLbg4yguQmTnVdL02W5T23NniHsJrC693uZiPdRuvFP7M2evnd8RYLPQNh5_Onvr6OnbO5mRV59JuZtzMjWGv3x0Y17cuPJKgdMlAsFmPr5glmj22GxhNHFazFlrdDafvKaM9CtFc-Sz1rFcZGNnoA" : initialAvatar(displayName));
 
-  const uptime = "144:12:05"; // fallback
-
   const skillsList = skills && skills.length > 0 
     ? skills.map(s => s.name)
     : !isDemo ? [] : ["React", "Next.js", "Rust", "Go", "Kubernetes", "Tailwind", "Docker"];
 
-  // CPU & Memory Calculation (mock but tied dynamically to skills amount)
-  const cpuLoad = Math.min(45 + (skills?.length || 5) * 4, 98);
-  const memoryUsage = Math.min(30 + (experiences?.length || 3) * 5, 92);
-
   // Map experiences to activity stream
   const mappedActivities = experiences && experiences.length > 0
     ? experiences.map((exp, idx) => {
-        const timeOffset = ["09:12:44", "08:55:01", "07:30:12", "06:14:02"][idx % 4];
+        const from = exp.start_date?.slice(0, 7) ?? "";
+        const to = exp.end_date ? exp.end_date.slice(0, 7) : t("Hiện tại");
         return {
           title: t("{} tại {}", exp.position, exp.company_name),
-          meta: `${timeOffset} // root/${exp.company_name.toLowerCase().replace(/\s+/g, "-")}`,
-          status: idx % 2 === 0 ? "SUCCESS" : "STABLE",
-          statusColor: idx % 2 === 0 ? "text-[#72ff70]" : "text-[#dfb7ff]",
+          meta: `${from} — ${to}`,
+          status: "",
+          statusColor: "",
           glow: idx % 2 === 0 ? "glow-green" : "glow-cyan",
           dotColor: idx % 2 === 0 ? "bg-[#00e639]" : "bg-[#00dbe7]"
         };
@@ -117,10 +73,6 @@ export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
           <span>SYSTEM MONITOR</span>
         </div>
         <div className="flex items-center gap-lg">
-          <div className="hidden md:flex gap-md items-center bg-[#1f1f25] px-md py-xs rounded border border-[#00dbe7]/20">
-            <span className="material-symbols-outlined text-[#00dbe7] text-sm animate-pulse" style={{ fontVariationSettings: "'FILL' 1" }}>sensors</span>
-            <span className="font-['JetBrains_Mono'] text-xs text-[#b9cacb]">UPTIME: {uptime}</span>
-          </div>
           <div className="flex items-center gap-md text-[#b9cacb]">
             <span className="material-symbols-outlined hover:text-[#00dbe7] cursor-pointer">network_check</span>
             <span className="material-symbols-outlined hover:text-[#00dbe7] cursor-pointer">memory</span>
@@ -131,48 +83,8 @@ export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
       {/* Main Stats Area */}
       <div className="p-lg grid grid-cols-12 gap-lg max-w-[1280px] mx-auto w-full flex-grow">
         
-        {/* Left Column (Gauges & Activity) */}
+        {/* Left Column (Activity) */}
         <div className="col-span-12 lg:col-span-7 space-y-lg">
-          {/* Performance Gauges Card */}
-          <section className="glass-panel rounded-xl overflow-hidden shadow-2xl relative">
-            <div className="terminal-header px-md py-sm flex justify-between items-center">
-              <div className="flex gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full bg-[#ffb4ab]/40"></div>
-                <div className="w-2.5 h-2.5 rounded-full bg-[#dfb7ff]/40"></div>
-                <div className="w-2.5 h-2.5 rounded-full bg-[#00e639]/40"></div>
-              </div>
-              <span className="font-['JetBrains_Mono'] text-xs text-[#e1fdff]/60">CORE_PERFORMANCE_METRICS.EXE</span>
-            </div>
-            
-            <div className="p-xl flex flex-col sm:flex-row items-center justify-around gap-xl relative">
-              <div className="scanline"></div>
-              
-              {/* CPU load circle */}
-              <div className="relative w-40 h-40 flex items-center justify-center">
-                <svg className="w-full h-full -rotate-90">
-                  <circle className="text-[#2a292f]" cx="80" cy="80" fill="transparent" r="68" stroke="currentColor" strokeWidth="6"></circle>
-                  <circle className="text-[#00dbe7] drop-shadow-[0_0_8px_rgba(0,219,231,0.8)] transition-all duration-1000" cx="80" cy="80" fill="transparent" r="68" stroke="currentColor" strokeDasharray="427" strokeDashoffset={427 - (427 * cpuLoad) / 100} strokeWidth="6" strokeLinecap="round"></circle>
-                </svg>
-                <div className="absolute text-center">
-                  <div className="font-['JetBrains_Mono'] text-3xl font-bold text-[#00dbe7]">{cpuLoad}%</div>
-                  <div className="font-['JetBrains_Mono'] text-[10px] text-[#b9cacb] uppercase tracking-wider mt-0.5">CPU LOAD</div>
-                </div>
-              </div>
-
-              {/* Memory load circle */}
-              <div className="relative w-40 h-40 flex items-center justify-center">
-                <svg className="w-full h-full -rotate-90">
-                  <circle className="text-[#2a292f]" cx="80" cy="80" fill="transparent" r="68" stroke="currentColor" strokeWidth="6"></circle>
-                  <circle className="text-[#00e639] drop-shadow-[0_0_8px_rgba(0,230,57,0.8)] transition-all duration-1000" cx="80" cy="80" fill="transparent" r="68" stroke="currentColor" strokeDasharray="427" strokeDashoffset={427 - (427 * memoryUsage) / 100} strokeWidth="6" strokeLinecap="round"></circle>
-                </svg>
-                <div className="absolute text-center">
-                  <div className="font-['JetBrains_Mono'] text-3xl font-bold text-[#00e639]">{memoryUsage}%</div>
-                  <div className="font-['JetBrains_Mono'] text-[10px] text-[#b9cacb] uppercase tracking-wider mt-0.5">MEMORY</div>
-                </div>
-              </div>
-            </div>
-          </section>
-
           {/* Repository Activity Log */}
           <section className="glass-panel rounded-xl overflow-hidden">
             <div className="terminal-header px-md py-sm flex items-center gap-sm">
@@ -262,31 +174,6 @@ export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
           <section className="glass-panel rounded-xl overflow-hidden h-48 relative shadow-lg">
             <img alt="Data Streams" className="w-full h-full object-cover opacity-60 grayscale hover:grayscale-0 transition-all duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvYRhf8y8JCVLfIrdwDBpiT9Q1KYBeR2jTCEKQSBp_8u6O00IwqP0EYXfZNlZgUAZBcXWsNFiinUqJKNRdJkPIUQDwOXBNVAt4ZxAc4WQKsHwfF6YVioUCLV39gkeKpTpAm7ys65wwy7BgpZwp4akVmpEcRAyeWpF5ogW0Bz5UDgREvWOTXjWnRGia3UqtB3iEB_J-f_xF2dtbIdkj0AzeuaJoKOKsehRNMnjSImRmvWp4kZInN5r1Tbel9aiUj6BNUTrbCC10EQ"/>
             <div className="absolute inset-0 bg-gradient-to-t from-[#131318] to-transparent pointer-events-none"></div>
-            <div className="absolute bottom-md left-md">
-              <span className="font-['JetBrains_Mono'] text-[10px] bg-[#e1fdff]/20 text-[#e1fdff] px-sm py-xs font-bold rounded">STREAM_ID: ALPHA_7</span>
-            </div>
-          </section>
-        </div>
-
-        {/* Live Debug Console Log (Bottom) */}
-        <div className="col-span-12">
-          <section className="glass-panel rounded-xl overflow-hidden h-48 flex flex-col shadow-inner">
-            <div className="terminal-header px-md py-sm flex justify-between items-center">
-              <div className="flex items-center gap-sm">
-                <span className="material-symbols-outlined text-[#00e639] text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>terminal</span>
-                <span className="font-['JetBrains_Mono'] text-xs text-[#00e639] font-bold">SYSTEM_LOG_CONSOLE</span>
-              </div>
-              <div className="flex gap-md font-['JetBrains_Mono'] text-[10px] text-[#b9cacb]">
-                <span>AUTO_SCROLL: ON</span>
-                <span className="material-symbols-outlined text-sm text-[#b9cacb] cursor-pointer">unfold_more</span>
-              </div>
-            </div>
-            <div className="p-md font-['JetBrains_Mono'] text-xs text-[#00e639] overflow-y-auto space-y-1 matrix-text flex-1">
-              {consoleLogs.map((log, idx) => (
-                <div key={idx}>{log}</div>
-              ))}
-              <div ref={consoleEndRef} />
-            </div>
           </section>
         </div>
 
@@ -295,12 +182,7 @@ export default function ThemeIT1ProfilePage({ userId }: { userId?: string }) {
       {/* Cyberpunk Footer */}
       <footer className="flex justify-between items-center px-lg py-sm w-full mt-auto border-t border-[#e4ffdb]/20 bg-[#0e0e13] font-['JetBrains_Mono'] text-xs text-[#b9cacb]">
         <div className="text-[#00e639] font-semibold">
-          © 2026 CYBER-ARCHIVE // DATA_STREAM_ACTIVE
-        </div>
-        <div className="hidden sm:flex gap-lg text-[#00530e]">
-          <span className="hover:text-[#e4ffdb] cursor-pointer transition-colors">PACKET_LOGS</span>
-          <span>LATENCY: 24MS</span>
-          <span className="font-bold text-[#e4ffdb]">ENCRYPTION: AES-256</span>
+          © 2026 CYBER-ARCHIVE
         </div>
       </footer>
 
