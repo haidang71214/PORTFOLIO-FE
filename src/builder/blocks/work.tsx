@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import type { LayeredScene, PictureLayer } from "../layers";
+import { LAYERED_ART, type LayeredScene, type PictureLayer } from "../layers";
 import type { ProjectData } from "../types";
 import { embedUrl, isImageSrc, isPicture, list, str, strings } from "../utils";
 import { LayeredPicture } from "./layered";
@@ -283,7 +283,9 @@ export const LayeredArt: BlockView = ({ p, v }) => {
   // Chưa có ảnh thì cho xem tranh mẫu, trang công khai thì ẩn
   const { mode } = useRender();
   if (!scene.layers.length && mode === "public") return null;
-  const picture = scene.layers.length ? (
+  // Một tranh có sẵn đã tách lớp thì dùng luôn các lớp của nó
+  const whole = scene.layers.length === 1 && LAYERED_ART[scene.layers[0].src] ? scene.layers[0].src : "";
+  const picture = whole ? <Pic src={whole} className="pf-diorama" /> : scene.layers.length ? (
     <span className="pf-pic pf-art pf-diorama" style={{ aspectRatio: `${scene.width} / ${scene.height}` }}>
       <span>
         {scene.layers.map(({ src }, index) => (

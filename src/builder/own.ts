@@ -1,6 +1,6 @@
 import { blockType, type DataSource, type Field } from "./catalog";
 import type { Block, Item, PortfolioData } from "./types";
-import { list } from "./utils";
+import { embedUrl, isImageSrc, isPicture, list, str, strings } from "./utils";
 
 // Khối có dữ liệu hồ sơ: chưa sửa gì thì lấy từ hồ sơ. Người dùng sửa ngay trong khối thì cả danh sách
 // được chép vào props.own của khối đó, từ đấy hồ sơ và khối đi riêng.
@@ -73,8 +73,18 @@ export function blockData(block: Block, data: PortfolioData): PortfolioData {
   return source && hasOwn(block) ? { ...data, [source]: ownRows(block, source) } : data;
 }
 
-/** Khối lấy danh sách từ hồ sơ hoặc tự nhập mà vẫn chưa có gì */
+/** Khối sống nhờ ảnh, video hay file. Thiếu thứ đó thì trang công khai không vẽ gì */
+const LACKS: Record<string, (props: Block["props"]) => boolean> = {
+  gallery: (props) => !strings(props, "images").some(isPicture),
+  beforeafter: (props) => !str(props, "before") || !str(props, "after"),
+  layers: (props) => !list(props).some((item) => isImageSrc(item.image)),
+  video: (props) => !list(props).some((item) => embedUrl(item.url ?? "")),
+  showreel: (props) => !embedUrl(str(props, "url")),
+};
+
+/** Khối chưa có gì để người xem thấy, nên menu cũng không dẫn tới nó */
 export function isBare(block: Block, data: PortfolioData): boolean {
+  if (LACKS[block.type]?.(block.props)) return true;
   const source = blockType(block.type)?.source;
   return !!source && !blockData(block, data)[source].length;
 }

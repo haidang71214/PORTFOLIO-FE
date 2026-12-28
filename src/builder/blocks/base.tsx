@@ -75,6 +75,30 @@ export function ScenePicture({ design, className = "", label }: { design: Design
   );
 }
 
+/** Bề rộng thật cần tải: ảnh bị cắt cho vừa khung thì phần hiện ra được phóng theo cạnh dài hơn */
+const widthNeeded = (picture: HTMLImageElement) => {
+  const { clientWidth, clientHeight, naturalWidth, naturalHeight } = picture;
+  if (!naturalHeight || getComputedStyle(picture).objectFit !== "cover") return clientWidth;
+  return Math.ceil(Math.max(clientWidth, clientHeight * naturalWidth / naturalHeight));
+};
+
+/** Trình duyệt chọn bản ảnh theo bề ngang khung nên khung cao sẽ nhận bản quá nhỏ và bị mờ. Đo lại rồi xin bản lớn hơn */
+function sharpen(picture: HTMLImageElement | null) {
+  if (!picture?.srcset) return;
+  let asked = 0;
+  const check = () => {
+    const width = widthNeeded(picture);
+    if (width <= Math.max(asked, picture.clientWidth)) return;
+    asked = width;
+    picture.sizes = `${width}px`;
+  };
+  if (picture.complete) check();
+  picture.addEventListener("load", check);
+  const observer = new ResizeObserver(check);
+  observer.observe(picture);
+  return () => { picture.removeEventListener("load", check); observer.disconnect(); };
+}
+
 export function Pic({ src, alt = "", className = "", label }: { src?: string | null; alt?: string; className?: string; label?: string }) {
   const t = useT();
   const { mode, still, components } = useRender();
@@ -86,7 +110,7 @@ export function Pic({ src, alt = "", className = "", label }: { src?: string | n
     const layered = moving && !art ? LAYERED_ART[src] : undefined;
     const scene = moving && !layered ? sceneFor(src, art) : undefined;
     // eslint-disable-next-line @next/next/no-img-element
-    const picture = <img className={scene || layered || frame ? "" : `pf-pic ${className}`} {...(mode === "thumb" ? { src: pictureAt(src, 480) } : layered ? { src: pictureAt(src, 960) } : { ...pictureSet(src), src })} alt={alt} loading={mode === "public" && !still ? "lazy" : undefined} draggable={false} />;
+    const picture = <img ref={sharpen} className={scene || layered || frame ? "" : `pf-pic ${className}`} {...(mode === "thumb" ? { src: pictureAt(src, 480) } : layered ? { src: pictureAt(src, 960) } : { ...pictureSet(src), src })} alt={alt} loading={mode === "public" && !still ? "lazy" : undefined} draggable={false} />;
     if (!scene && !layered && !frame) return picture;
     return (
       <span className={`pf-pic pf-art ${frame ? `pf-frame-${frame}` : ""} ${className}`}>
