@@ -123,7 +123,9 @@ export const demoProps = (type: string): BlockProps | undefined => SHOWN[type];
 const SHOWN_FOR: Record<string, Record<string, BlockProps>> = {
   bep: { gallery: { images: ["xe-hang-dau-ngo", "trai-cay-mien-tay", "bep-mua", "quan-pho"].map(art) } },
   "nhiep-anh": { gallery: { images: ["sau-con-mua", "nguoi-tren-song", "dem-long-den", "vuon-san-thuong", "nha-kinh-binh-minh", "kinh-te"].map(art) } },
+  "kinh-te": { casestudy: { title: "Ba cửa hàng, một cuốn sổ", image: art("so-sach-chu-tiem"), problem: "Mỗi cửa hàng ghi sổ một kiểu, cuối tháng không ai biết lãi hay lỗ.", solution: "Gộp về một bảng theo dõi, mỗi ngày nhập đúng năm con số.", result: "Chủ tiệm tự đọc được dòng tiền trong mười phút." } },
   "kien-truc": {
+    moodboard: { images: ["nha-kinh-binh-minh", "nha-pho-co", "day-nha-pho", "vuon-san-thuong", "san-benh-vien"].map(art) },
     gallery: { images: ["nha-pho-co", "nha-kinh-binh-minh", "day-nha-pho", "nha-ong"].map(art) },
     beforeafter: { before: art("so-phac-thao"), after: art("nha-pho-co") },
     casestudy: { title: "Nhà ống có vườn", image: art("nha-ong"), problem: "Nhà dài và hẹp, phòng giữa tối cả ngày.", solution: "Mở giếng trời ở giữa, trồng cây suốt ba tầng.", result: "Ban ngày không phải bật đèn, mùa hè mát hơn." },

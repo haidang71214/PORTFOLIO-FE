@@ -129,6 +129,8 @@
 .pf-hero-cover { max-width: none; padding: 0; position: relative; min-height: clamp(520px, 62cqi, 860px); align-items: end; isolation: isolate; color: #fff; }
 .pf-hero-cover > .pf-pic { position: absolute; inset: 0; height: 100%; border-radius: 0; z-index: -2; background: #2b2f33; }
 .pf-hero-cover::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.42) 38%, rgb(0 0 0 / 0) 68%); }
+/* Chức danh và câu giới thiệu cỡ nhỏ cần thêm bóng khi tranh sáng */
+.pf-hero-cover .pf-hero-copy p { text-shadow: 0 1px 10px rgb(0 0 0 / 0.75); }
 .pf-hero-cover .pf-hero-copy { width: 100%; padding: 48px var(--pf-pad) clamp(32px, 5cqi, 64px); }
 .pf-hero-cover .pf-h1 { font-size: clamp(48px, 11cqi, 160px); line-height: 1; letter-spacing: -0.04em; text-shadow: 0 0.02em 0.4em rgb(0 0 0 / 0.55); }
 .pf-hero-card > div { display: grid; overflow: clip; background: var(--pf-soft); border-radius: calc(var(--pf-radius) * 1.6); }
@@ -506,6 +508,8 @@
   .pf-collage { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .pf-footer-cols { display: grid; grid-template-columns: 2fr 1fr 1fr; }
 }
+/* Điện thoại: chữ của bìa leo cao hơn nên nền tối phải lên theo, và nút email không được rớt mất chữ cuối */
+@container pf (max-width: 719px) { .pf-hero-cover::before { background: linear-gradient(to top, rgb(0 0 0 / 0.86), rgb(0 0 0 / 0.6) 42%, rgb(0 0 0 / 0) 78%); } .pf-btn[href^="mailto:"] { padding-inline: 14px; } }
 /* Menu dài trên điện thoại: mép phải mờ dần để thấy là kéo ngang được */
 @container pf (max-width: 719px) { .pf-menu ul { padding-right: 32px; mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); } }
 @container pf (max-width: 719px) { .pf-menu-bar { flex-direction: column; align-items: flex-start; } .pf-menu-pill strong { display: none; } }
