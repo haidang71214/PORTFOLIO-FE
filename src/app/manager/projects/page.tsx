@@ -12,6 +12,7 @@ import {
   useRemoveProjectImageMutation, useSetProjectTechMutation, useUpdateProjectMutation, type Project, type ProjectDetail,
 } from "@/store/queries/projects";
 import { errorMessage } from "@/utils/errorMessage";
+import { fullUrl } from "@/utils/links";
 import { useT } from "@/i18n";
 
 const LINKS = [["demo_url", "Link xem thử"], ["github_url_fe", "Mã nguồn giao diện"], ["github_url_be", "Mã nguồn máy chủ"]] as const;
@@ -42,7 +43,8 @@ function ProjectForm({ project, order, onClose }: { project?: ProjectDetail; ord
     setProblem("");
     let id = project?.id;
     try {
-      const input = { ...form, title: form.title.trim(), ...(cover && { image: cover }) };
+      const links = Object.fromEntries(LINKS.map(([key]) => [key, fullUrl(form[key].trim())]));
+      const input = { ...form, ...links, title: form.title.trim(), ...(cover && { image: cover }) };
       if (id) await update({ id, ...input }).unwrap();
       else id = (await create({ ...input, order_index: order, is_active: true }).unwrap()).id;
     } catch (error) {
@@ -82,7 +84,7 @@ function ProjectForm({ project, order, onClose }: { project?: ProjectDetail; ord
             <li className="st-drop"><ImagePlus size={20} aria-hidden="true" />{t("Thêm ảnh")}<input type="file" name="images" aria-label={t("Thêm ảnh khác")} multiple accept="image/*" onChange={(event) => { const files = [...event.target.files ?? []].filter(okImage); setAdded((old) => [...old, ...files]); event.target.value = ""; }} /></li>
           </ul>
         </div>
-        {LINKS.map(([key, label]) => <label key={key} className="st-field"><span>{t(label)}</span><input className="st-input" name={key} inputMode="url" value={form[key]} onChange={set(key)} placeholder="https://" /></label>)}
+        {LINKS.map(([key, label]) => <label key={key} className="st-field"><span>{t(label)}</span><input className="st-input" name={key} inputMode="url" maxLength={255} value={form[key]} onChange={set(key)} placeholder="https://" /></label>)}
         {stacks.length > 0 && (
           <div className="st-field"><span>{t("Công nghệ")}</span>
             <div className="st-chips">{stacks.map((item) => <button key={item.id} type="button" aria-pressed={tech.includes(item.id)} onClick={() => setTech((old) => old.includes(item.id) ? old.filter((one) => one !== item.id) : [...old, item.id])}>{item.name}</button>)}</div>

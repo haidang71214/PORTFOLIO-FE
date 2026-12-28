@@ -34,7 +34,7 @@ export function useCollection(id: CollectionId, userId: string): Source {
     case "skills": return {
       rows: skills.data?.map(skillRow), error: skills.error, remove: (one) => deleteSkill(one).unwrap(),
       save: (one, v) => {
-        const body = { name: v.name, category: v.category, level: v.level ? Number(v.level) : one ? null : undefined };
+        const body = { name: v.name, category: v.category, level: v.level ? Number(v.level) : null };
         return one ? updateSkill({ skillId: one, body }).unwrap() : createSkill(body).unwrap();
       },
     };
