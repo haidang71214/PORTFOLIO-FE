@@ -35,5 +35,13 @@ export function translateAll<T>(value: T, t: Translate): T {
 export const translateProps = <T extends { props: unknown }>(blocks: T[], t: Translate): T[] =>
   blocks.map((block) => ({ ...block, props: translateAll(block.props, t) }));
 
-/** Từ bản dịch tìm lại câu tiếng Việt gốc */
-export const backwards = (dict: Dict = {}) => new Map(Object.entries(dict).map(([vi, text]) => [text, vi]));
+/** Từ bản dịch tìm lại câu tiếng Việt gốc. Hai câu dịch ra giống nhau ("Kỹ năng", "kỹ năng") thì lấy câu viết hoa, vì đó là tiêu đề */
+export function backwards(dict: Dict = {}): Map<string, string> {
+  const found = new Map<string, string>();
+  const isTitle = (text: string) => text[0] !== text[0]?.toLowerCase();
+  for (const [vi, text] of Object.entries(dict)) {
+    const old = found.get(text);
+    if (old === undefined || (!isTitle(old) && isTitle(vi))) found.set(text, vi);
+  }
+  return found;
+}

@@ -63,7 +63,7 @@ test("loại khối nào cũng có chuyển động riêng", () => {
 test("đổi ngôn ngữ trang thì chữ đổi, mã khối giữ nguyên", () => {
   for (const dict of [en, zh]) {
     const back = backwards(dict);
-    const [block] = translateProps([{ id: "a1", type: "experience", variant: "research", props: { title: dict["Kinh nghiệm"], own: [{ name: "Tự viết" }] } }], (text) => back.get(text) ?? text);
-    assert.deepEqual(block, { id: "a1", type: "experience", variant: "research", props: { title: "Kinh nghiệm", own: [{ name: "Tự viết" }] } });
+    const [block] = translateProps([{ id: "a1", type: "experience", variant: "research", props: { title: dict["Kỹ năng"], own: [{ name: "Tự viết" }] } }], (text) => back.get(text) ?? text);
+    assert.deepEqual(block, { id: "a1", type: "experience", variant: "research", props: { title: "Kỹ năng", own: [{ name: "Tự viết" }] } });
   }
 });
