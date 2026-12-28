@@ -319,7 +319,11 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
     setTour(id);
     tourSteps.find((step) => step.id === id)?.enter?.();
   }
-  const closeTour = () => { setOwnerDraft({}); setTour(""); };
+  const closeTour = () => {
+    setOwnerDraft({});
+    setTour("");
+    document.querySelector<HTMLElement>(".ed-help")?.focus({ preventScroll: true });
+  };
   const startTour = () => {
     if (tour) return closeTour();
     const fromStart = picking || !doc.blocks.length;

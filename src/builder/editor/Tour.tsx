@@ -77,7 +77,9 @@ export function Tour({ step, index, total, next, onBack, onNext, onClose }: {
     return () => cancelAnimationFrame(timer);
   }, [step.target]);
 
-  useEffect(() => { card.current?.focus({ preventScroll: true }); }, [step.id]);
+  // Thẻ chưa có chỗ thì đang ẩn, focus vào lúc đó không ăn
+  const placed = !!spot;
+  useEffect(() => { if (placed) card.current?.focus({ preventScroll: true }); }, [placed, step.id]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
