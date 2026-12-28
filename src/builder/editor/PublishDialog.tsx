@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, useLayoutEffect } from "react";
 import { Check, Copy, ExternalLink, Loader2, X } from "@/components/site/icons";
 import { toast } from "sonner";
 import { isLocal, useSiteAddress } from "@/utils/siteAddress";
@@ -14,7 +14,8 @@ import { useT } from "@/i18n";
 export function Dialog({ title, onClose, children, className = "" }: { title: string; onClose: () => void; children: React.ReactNode; className?: string }) {
   const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // Đóng trước khi thẻ bị gỡ, để focus về lại nút đã mở nó
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => dialog?.close();

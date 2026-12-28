@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { useT } from "@/i18n";
 
@@ -8,7 +8,8 @@ import { useT } from "@/i18n";
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // Phải đóng trước khi thẻ bị gỡ khỏi trang, trình duyệt mới trả focus về nút đã mở nó
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     // Mở ra là gõ được ngay, thay vì đứng ở nút đóng. Máy cảm ứng thì không, để bàn phím không che khung
