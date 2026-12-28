@@ -32,16 +32,13 @@ export interface BlockType {
   defaults: BlockProps;
 }
 
-export const GROUPS = [
-  { id: "mo-dau", name: "Mở đầu" },
-  { id: "nghe-nghiep", name: "Nghề nghiệp" },
-  { id: "san-pham", name: "Sản phẩm" },
-  { id: "uy-tin", name: "Uy tín" },
-  { id: "theo-nganh", name: "Theo ngành" },
-  { id: "noi-dung", name: "Nội dung" },
-  { id: "lien-he", name: "Liên hệ" },
-  { id: "bo-cuc", name: "Bố cục" },
-] as const;
+/** Bốn ngăn của kho khối, mỗi ngăn gom vài nhóm (group) của các loại khối */
+export const SHELVES: { id: string; name: string; groups: string[] }[] = [
+  { id: "ve-ban", name: "Về bạn", groups: ["mo-dau", "nghe-nghiep", "uy-tin"] },
+  { id: "san-pham", name: "Sản phẩm", groups: ["san-pham"] },
+  { id: "theo-nganh", name: "Theo ngành", groups: ["theo-nganh"] },
+  { id: "noi-dung", name: "Nội dung", groups: ["noi-dung", "lien-he", "bo-cuc"] },
+];
 
 // "id:Tên" là mẫu thường, "id*:Tên" là mẫu có chuyển động
 const variants = (...items: string[]): Variant[] =>
