@@ -2328,6 +2328,11 @@ const dict: Dict = {
   "Bấm một lần là thêm cả cụm. Màu và chữ theo trang của bạn, nội dung bạn tự điền.": "点一下即可添加整组。颜色和字体随您的页面，内容由您填写。",
   "Từ mẫu {}": "来自模板 {}",
   "Đã thêm {} khối": "已添加 {} 个区块",
+  "Chọn nghề của bạn trên kệ.": "在书架上选择您的职业。",
+  "Báo chí và hình ảnh": "新闻与影像",
+  "Dạy học và chăm sóc": "教学与照护",
+  "Làm bằng tay": "手作",
+  "Đi và vui": "出行与活动",
 };
 
 export default dict;

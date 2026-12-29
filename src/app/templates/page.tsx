@@ -8,6 +8,7 @@ import { allTemplates, templateWords } from "@/builder/templates";
 import { TemplateCard } from "@/components/site/Preview";
 import { useGetAllTemplatesQuery } from "@/store/queries/templates";
 import { useLocale, useT } from "@/i18n";
+import { JobShelf } from "./JobShelf";
 
 /** Bỏ dấu để gõ "lap trinh" vẫn ra "Lập trình" */
 const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
@@ -24,6 +25,8 @@ export default function TemplatesPage() {
   const all = useMemo(() => allTemplates(data), [data]);
   const shown = all.filter((item) =>
     (!job || item.profession === job) && (!look || styleId(item.doc.theme.style) === look) && plain(`${item.name} ${item.hint} ${Object.values(templateWords(item, lang, t)).join(" ")}`).includes(plain(words.trim())));
+  const counts = useMemo(() => all.reduce<Record<string, number>>((sum, { profession = "" }) => ({ ...sum, [profession]: (sum[profession] ?? 0) + 1 }), {}), [all]);
+  const jobName = t(PROFESSIONS.find((item) => item.id === job)?.name ?? "Mọi nghề");
   // Đổi điều kiện lọc thì xem lại từ đầu
   const filter = [job, look, words].join("|");
   const [more, setMore] = useState({ filter, count: PER_PAGE });
@@ -33,20 +36,19 @@ export default function TemplatesPage() {
   return (
     <div className="st">
       <div className="st-wrap st-page">
-        <header><h1>{t("Kho mẫu")}</h1><p className="st-lead">{t("Mở mẫu ra xem như trang thật, thử với hồ sơ của bạn rồi mới dùng.")}</p></header>
-        <div className="st-filter">
-          <div className="st-filter-top">
-            <label className="st-field"><span>{t("Tìm mẫu")}</span>
-              <span className="st-search"><Search size={18} aria-hidden="true" /><input className="st-input" type="search" value={words} onChange={(event) => setWords(event.target.value)} placeholder={t("Tên nghề, kiểu trang")} /></span></label>
-            <label className="st-field"><span>{t("Phong cách")}</span>
-              <select className="st-input" value={look} onChange={(event) => setLook(event.target.value)}><option value="">{t("Tất cả")}</option>{ART_STYLES.map((style) => <option key={style.id} value={style.id}>{t(style.name)}</option>)}</select></label>
+        <header className="st-kho">
+          <div><h1>{t("Kho mẫu")}</h1><p className="st-lead">{t("Chọn nghề của bạn trên kệ.")}</p></div>
+          <div className="st-kho-find">
+            <label className="st-search"><Search size={18} aria-hidden="true" /><input className="st-input" type="search" aria-label={t("Tìm mẫu")} value={words} onChange={(event) => setWords(event.target.value)} placeholder={t("Tìm mẫu")} /></label>
+            <label className="st-kho-look"><span>{t("Phong cách")}</span>
+              <select value={look} onChange={(event) => setLook(event.target.value)}><option value="">{t("Tất cả")}</option>{ART_STYLES.map((style) => <option key={style.id} value={style.id}>{t(style.name)}</option>)}</select></label>
           </div>
-          <div className="st-chips" role="group" aria-label={t("Nghề")}>
-            <button type="button" aria-pressed={!job} onClick={() => setJob("")}>{t("Mọi nghề")}</button>
-            {PROFESSIONS.map((item) => <button key={item.id} type="button" aria-pressed={job === item.id} onClick={() => setJob(item.id)}>{t(item.name)}</button>)}
-          </div>
+        </header>
+        <JobShelf job={job} counts={counts} onPick={setJob} />
+        <div className="st-kho-count">
+          <p role="status"><b>{jobName}</b> {t("{} mẫu", shown.length)}</p>
+          {filter !== "||" && <button type="button" className="st-link" onClick={clear}>{t("Xem tất cả mẫu")}</button>}
         </div>
-        <p className="st-muted" role="status">{t("{} mẫu", shown.length)}</p>
         {shown.length
           ? <>
             <ul className="st-tpls">{shown.slice(0, count).map((item) => <li key={item.id}><TemplateCard item={item} /></li>)}</ul>
