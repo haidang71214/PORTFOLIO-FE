@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, useLayoutEffect } from "react";
 import { Check, Copy, ExternalLink, Loader2, X } from "@/components/site/icons";
 import { toast } from "sonner";
 import { isLocal, useSiteAddress } from "@/utils/siteAddress";
@@ -14,7 +14,8 @@ import { useT } from "@/i18n";
 export function Dialog({ title, onClose, children, className = "" }: { title: string; onClose: () => void; children: React.ReactNode; className?: string }) {
   const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // Đóng trước khi thẻ bị gỡ, để focus về lại nút đã mở nó
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => dialog?.close();
@@ -69,7 +70,7 @@ export function PublishDialog({ page, empty, sample, onPublish, onClose, onCopie
   };
 
   return (
-    <Dialog title={live ? t("Portfolio đang công khai") : t("Xuất bản portfolio")} onClose={onClose}>
+    <Dialog title={!live ? t("Xuất bản portfolio") : page.isPublic ? t("Portfolio đang công khai") : t("Link đang tắt")} onClose={onClose}>
       <div className="ed-field">
         <label className="ed-label" htmlFor="ed-slug">{t("Tên link")}</label>
         <div className="ed-slug"><span>/p/</span><input id="ed-slug" value={slug} onChange={(event) => setSlug(event.target.value.toLowerCase())} spellCheck={false} />
@@ -83,7 +84,7 @@ export function PublishDialog({ page, empty, sample, onPublish, onClose, onCopie
         <label className="ed-check"><input type="checkbox" checked={page.isPublic} disabled={busy} onChange={(event) => { const isPublic = event.target.checked; run(() => saveSettings({ isPublic }).unwrap(), isPublic ? t("Link đã bật") : t("Link đã tắt, người ngoài không mở được")); }} />{t("Ai có link cũng xem được")}</label>
         {page.isPublic && <Takeaway slug={page.slug} link={link} local={local} />}
       </>}
-      {empty.length > 0 && <p className="ed-note">{t("Người xem chưa thấy {} {} vì hồ sơ của bạn chưa có dữ liệu cho phần đó.", empty.length > 1 ? t("các khối") : t("khối"), empty.join(", "))}</p>}
+      {empty.length > 0 && <p className="ed-note">{t("Người xem chưa thấy {} {} vì phần đó chưa có mục nào.", empty.length > 1 ? t("các khối") : t("khối"), empty.join(", "))}</p>}
       {sample.length > 0 && <p className="ed-note">{t("Còn câu mẫu ở: {}. Người xem sẽ đọc thấy, bạn thay bằng nội dung của mình nhé.", sample.join(", "))}</p>}
       {local && <p className="ed-hint">{t("Web đang chạy trên máy này, nên link chỉ mở được ở máy này cho tới khi đưa web lên mạng.")}</p>}
       {problem && <p className="ed-warn" role="alert">{problem}</p>}

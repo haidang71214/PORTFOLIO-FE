@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { ArrowDown, ArrowUp, BringToFront, Copy, EyeOff, GripVertical, SendToBack, Trash2 } from "@/components/site/icons";
 import { blockType } from "../catalog";
-import { CANVAS, canvasHeight, readingOrder } from "../layout";
+import { CANVAS, canvasHeight, heightsOf, readingOrder } from "../layout";
 import { BlockContent, PageFrame, placed } from "../PageView";
 import type { Block, BlockPosition, CustomComponent, PageDoc, PortfolioData } from "../types";
 import { useT } from "@/i18n";
@@ -22,6 +22,10 @@ export interface CanvasActions {
 }
 
 const SNAP = 7;
+/** Thứ bấm được trong khối: nút lùi tiếp, câu hỏi gập mở, thanh trượt */
+const CONTROL = "button, summary, input, select, textarea, label, video, audio, iframe, [role=button], [role=tab]";
+/** Chỗ tự nghe kéo vuốt. Ở trang tự do, kéo tại đây là vuốt ảnh chứ không dời khối */
+const SWIPES = ".pf-dragrow, .pf-flow, .pf-deck-card, .pf-turn-stage, .pfm-peek, .pfm-desk figure";
 
 /** Vị trí gần thẳng hàng với khối khác hoặc giữa trang thì hút vào, kèm đường gióng */
 function snap(pos: BlockPosition, others: BlockPosition[]) {
@@ -74,7 +78,7 @@ export function Canvas({ doc, data, components, device, selected, dropAt, frameR
 
   // Nội dung đổi thì khối cao thấp khác đi, chiều cao trang tự do phải theo kịp
   const report = useRef(actions.measured);
-  useEffect(() => { report.current = actions.measured; });
+  useLayoutEffect(() => { report.current = actions.measured; });
   useEffect(() => {
     const frame = frameRef.current;
     if (!free || !frame) return;
@@ -82,9 +86,29 @@ export function Canvas({ doc, data, components, device, selected, dropAt, frameR
     frame.querySelectorAll("[data-block]").forEach((element) => observer.observe(element));
     return () => observer.disconnect();
   }, [free, frameRef, shown.length]);
+  // Thêm, dời hay hiện lại khối có thể làm chồng nhau dù không khối nào đổi chiều cao
+  useLayoutEffect(() => { if (free && frameRef.current) report.current(heightsIn(frameRef.current)); }, [free, frameRef, doc.blocks]);
+
+  /** Khối vừa bị nhấn khi chưa chọn, kèm chỗ nhấn */
+  const pressed = useRef<{ id: string; x: number; y: number } | null>(null);
+  // Khối chưa chọn thì nội dung chưa nhận chuột. Cú bấm đầu vừa chọn khối vừa bấm luôn nút nằm dưới con trỏ
+  const click = (event: React.MouseEvent<HTMLElement>, block: Block) => {
+    event.stopPropagation();
+    actions.select(block.id);
+    const from = pressed.current;
+    pressed.current = null;
+    if (from?.id !== block.id || Math.hypot(event.clientX - from.x, event.clientY - from.y) > 4) return;
+    const under = [...event.currentTarget.querySelectorAll<HTMLElement>(`.pf-block :is(${CONTROL})`)].filter((control) => {
+      const box = control.getBoundingClientRect();
+      return from.x >= box.left && from.x <= box.right && from.y >= box.top && from.y <= box.bottom
+        && control.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    });
+    under.at(-1)?.click();
+  };
 
   const drag = (event: React.PointerEvent<HTMLElement>, block: Block, edge?: "left" | "right") => {
     if (!free || !block.pos || event.button !== 0) return;
+    if (!edge && (event.target as HTMLElement).closest(`.pf-block :is(${CONTROL}, ${SWIPES})`)) return;
     event.preventDefault();
     event.stopPropagation();
     actions.select(block.id);
@@ -141,9 +165,11 @@ export function Canvas({ doc, data, components, device, selected, dropAt, frameR
     const on = selected === block.id;
     return (
       <div key={block.id} data-block={block.id} className={`ed-block ${on ? "is-on" : ""} ${moving ? "is-moving" : ""}`} style={style}
-        onClick={(event) => { event.stopPropagation(); actions.select(block.id); }} onPointerDown={(event) => drag(event, block)}>
+        onPointerDownCapture={(event) => { pressed.current = on ? null : { id: block.id, x: event.clientX, y: event.clientY }; }} onClick={(event) => click(event, block)} onPointerDown={(event) => drag(event, block)}>
         <button type="button" className="ed-pick" aria-pressed={on} aria-label={t("Sửa khối {}", t(blockType(block.type)?.name ?? ""))} />
-        <div className={`pf-block pf-t-${block.type}`} inert><BlockContent block={block} mode="edit" /></div>
+        {/* Đang ghép trang thì link không dẫn đi đâu, để khỏi mất chỗ đang sửa */}
+        <div className={`pf-block pf-t-${block.type}`} inert={!on} onDragStart={(event) => event.preventDefault()} onSubmit={(event) => event.preventDefault()}
+          onClickCapture={(event) => { if ((event.target as HTMLElement).closest("a[href]")) event.preventDefault(); }}><BlockContent block={block} mode="edit" /></div>
         {on && !moving && tools(block, index)}
         {on && free && <><i className="ed-edge ed-edge-l" onPointerDown={(event) => drag(event, block, "left")} /><i className="ed-edge ed-edge-r" onPointerDown={(event) => drag(event, block, "right")} /></>}
         {dropAt === index && <span className="ed-drop" />}
@@ -171,6 +197,4 @@ export function Canvas({ doc, data, components, device, selected, dropAt, frameR
 }
 
 /** Chiều cao từng khối, tính trên khổ trang chứ không phải cỡ đang thu nhỏ */
-export function heightsIn(frame: HTMLElement): Record<string, number> {
-  return Object.fromEntries([...frame.querySelectorAll<HTMLElement>("[data-block]")].map((element) => [element.dataset.block, element.offsetHeight]));
-}
+export const heightsIn = (frame: HTMLElement) => heightsOf(frame.querySelectorAll<HTMLElement>("[data-block]"), (element) => element.dataset.block);

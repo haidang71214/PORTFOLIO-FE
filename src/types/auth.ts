@@ -40,6 +40,17 @@ export interface RegisterRequest {
   major: "it" | "journalist" | "designer" | "economics" | "other";
   role: "admin" | "user";
   images?: File;           // Optional file upload
+  code?: string;           // Mã trong email, bỏ trống khi server không cần mã
+}
+
+// Request: POST /auth/register-code
+export interface RegisterCodeRequest {
+  email: string;
+}
+
+// Response: máy phát triển chưa cài email thì codeNeeded là false
+export interface RegisterCodeResponse {
+  codeNeeded: boolean;
 }
 
 // Response: POST /auth/register => AuthUser

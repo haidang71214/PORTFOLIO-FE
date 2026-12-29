@@ -1,4 +1,5 @@
 import { blockType } from "../catalog";
+import { isBare } from "../own";
 import type { Block, PageDoc, PortfolioData } from "../types";
 import { str } from "../utils";
 
@@ -36,7 +37,7 @@ const BOARD = town("pho-nghe/bang-go", 259, 271, 1);
 
 /** Khối quen thuộc có hẳn một nơi hợp với nó trong phố */
 const OWN: Record<string, Landmark> = {
-  gallery: GALLERY, layers: GALLERY, moodboard: GALLERY, projects: WORKSHOP, process: WORKSHOP, techstack: WORKSHOP, articles: BOOKS, text: BOOKS, research: BOOKS,
+  gallery: GALLERY, layers: GALLERY, moodboard: GALLERY, screens: WORKSHOP, interview: TEA, route: GATE, projects: WORKSHOP, process: WORKSHOP, techstack: WORKSHOP, articles: BOOKS, text: BOOKS, research: BOOKS,
   education: SCHOOL, certificates: SCHOOL, experience: GATE, services: TEA, faq: TEA, awards: LANTERNS, games: LANTERNS, testimonials: BOARD, quote: BOARD, contact: POSTBOX,
 };
 
@@ -59,7 +60,7 @@ export function layoutTown(doc: PageDoc, data: PortfolioData, nameOf: (text: str
   const seen: Record<string, number> = {};
   const places: Place[] = doc.blocks.filter((block) => {
     const type = blockType(block.type);
-    return type && !block.hidden && !SKIP.has(block.type) && (!type.source || data[type.source].length > 0);
+    return type && !block.hidden && !SKIP.has(block.type) && !isBare(block, data);
   }).map((block, index) => {
     const { group, name } = blockType(block.type)!;
     const kinds = LANDMARKS[group] ?? [LOW, TALL];

@@ -98,7 +98,7 @@ export default function ThemeJor1ProfilePage({ userId }: ThemeJor1ProfilePagePro
   const mappedSkills = skills && skills.length > 0
     ? skills.map((s, index) => ({
         label: s.name,
-        percent: s.level ?? 80,
+        percent: s.level,
         colSpan: index === skills.length - 1 && skills.length % 2 !== 0 ? ("2" as const) : ("1" as const)
       }))
     : isDemo ? DEFAULT_SKILLS : [];
@@ -108,7 +108,7 @@ export default function ThemeJor1ProfilePage({ userId }: ThemeJor1ProfilePagePro
         org: e.company_name,
         period: `${e.start_date ? e.start_date.slice(0, 7) : ""} — ${e.end_date ? e.end_date.slice(0, 7) : t("Hiện tại")}`,
         desc: e.description || "",
-        tags: ["#Experience"],
+        tags: [] as string[],
         rotate: idx % 2 === 0 ? "-rotate-1" : "rotate-1",
         washibottom: idx % 2 !== 0,
       }))
@@ -271,22 +271,8 @@ export default function ThemeJor1ProfilePage({ userId }: ThemeJor1ProfilePagePro
             The Ledger
           </p>
           <p className="font-['Source_Serif_4'] text-sm text-[#45474c]">
-            © 2024–2026 {displayName} Journal. All rights reserved. Hand-pressed in Saigon.
+            © 2026 {displayName}
           </p>
-        </div>
-        <div className="flex gap-6">
-          <a
-            href="#"
-            className="font-['Source_Serif_4'] text-sm text-[#45474c] hover:text-[#b52426] transition-colors"
-          >
-            Editorial Ethics
-          </a>
-          <a
-            href="#"
-            className="font-['Source_Serif_4'] text-sm text-[#45474c] hover:text-[#b52426] transition-colors"
-          >
-            Contact Bureau
-          </a>
         </div>
       </footer>
     </div>

@@ -4,6 +4,7 @@
 export const authEndpoint = {
   LOGIN: "/auth/login",
   REGISTER: "/auth/register",
+  REGISTER_CODE: "/auth/register-code",
   FORGOT_PASSWORD: "/auth/forgotPass",
   RESET_PASSWORD: "/auth/reset-pass",
   LOGOUT: "/auth/logout",

@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "test": "node --test scripts/builder.test.mjs"
   },
   "dependencies": {
     "@heroui/navbar": "^2.2.25",

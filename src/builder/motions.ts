@@ -174,6 +174,14 @@ const MOTIONS = {
       s.play(button, { transform: ["none", "rotate(-2.4deg) scale(1.05)", "rotate(2.4deg) scale(1.05)", "none", "none"], offset: [0, 0.05, 0.1, 0.16, 1] }, { duration: 5200, delay: 1600 + index * 260, iterations: Infinity, easing: "ease-in-out" });
     });
   },
+  /** Tên trang trượt vào, các mục của menu thả xuống từng cái, rồi lâu lâu gợn nhẹ */
+  menu: (s) => {
+    const name = all(s.root, "nav > strong");
+    const links = all(s.root, "nav li, nav > button");
+    name.forEach((element) => s.play(element, { transform: ["translateX(-36px)", "none"], opacity: [0, 1] }, { duration: 700, easing: OUT }));
+    links.forEach((element, index) => s.play(element, { transform: ["translateY(-30px)", "none"], opacity: [0, 1] }, { duration: 620, delay: 160 + index * 90, easing: SPRING }));
+    ripple(s, links.length ? links : name, 5, 2400);
+  },
   /** Đường kẻ chạy từ trái sang phải */
   line: (s) => (Array.from(s.root.children) as HTMLElement[]).filter(visible).forEach((element) => s.play(element, { clipPath: ["inset(0 100% 0 0)", "inset(0 0 0 0)"] }, { duration: 1400, easing: OUT })),
   /** Cả hình bồng bềnh */
@@ -208,6 +216,10 @@ const BY_TYPE: Record<string, [motion: keyof typeof MOTIONS, says: string]> = {
   techstack: ["wave", "Làn sóng chạy qua các công nghệ."],
   code: ["type", "Code được gõ ra từng dòng."],
   articles: ["flip", "Bài viết lật mở như trang sách."],
+  chart: ["read", "Chữ hiện dần theo dòng đọc."],
+  interview: ["speak", "Lời nhận xét bật ra so le hai bên."],
+  route: ["trail", "Từng chặng nối nhau hiện ra."],
+  screens: ["doors", "Ảnh mở ra từ giữa sang hai bên."],
   research: ["unfold", "Từng mục gấp mở ra."],
   moodboard: ["scatter", "Từng mảnh rơi xuống bàn."],
   showreel: ["doors", "Khung phim mở ra từ giữa sang hai bên."],
@@ -222,6 +234,7 @@ const BY_TYPE: Record<string, [motion: keyof typeof MOTIONS, says: string]> = {
   contact: ["beckon", "Các cách liên hệ nảy lên, lâu lâu lắc nhẹ."],
   social: ["beckon", "Các nút nảy lên, lâu lâu lắc nhẹ."],
   cv: ["beckon", "Nút lâu lâu lắc nhẹ mời bấm."],
+  menu: ["menu", "Tên trang trượt vào, từng mục thả xuống."],
   divider: ["line", "Dải kẻ chạy từ trái sang phải."],
   footer: ["read", "Chữ hiện dần theo dòng đọc."],
   custom: ["drift", "Hình hiện ra rồi bồng bềnh."],
@@ -248,12 +261,21 @@ export function playMotion(type: string, root: HTMLElement): () => void {
   const words = outer(all(root, "p, blockquote, h3")).filter((word) => !found.some((item) => item.contains(word))).slice(0, 14);
   const motion = BY_TYPE[type]?.[0] ?? "read";
   // Chỉ có một mục thì chính các dòng chữ của nó chuyển động
-  const items = found.length || motion === "read" || motion === "curtain" ? found : words;
+  const rows = outer(all(root, "li, tr, article, details, dl > div")).filter((row) => !row.contains(title[0] ?? null)).slice(0, 40);
+  const items = found.length || motion === "read" || motion === "curtain" ? found : words.length ? words : rows;
   let running = true;
+  const moved = new Set<Element>();
   const stage: Stage = {
     root, title, items, pictures, words,
     // Cộng thêm vào dáng có sẵn của phần tử, nên ảnh đang nghiêng vẫn nghiêng
     play: (element, frames, options) => {
+      moved.add(element);
+      // Chữ nằm trong dòng thì trình duyệt bỏ qua transform
+      if (frames.transform && element instanceof HTMLElement && getComputedStyle(element).display === "inline") {
+        const { display, maxWidth } = element.style;
+        Object.assign(element.style, { display: "inline-block", maxWidth: "100%" });
+        restore.push(() => Object.assign(element.style, { display, maxWidth }));
+      }
       const { transform, transformOrigin, ...rest } = frames;
       const { offset, ...others } = rest;
       const timing: KeyframeAnimationOptions = { fill: options.iterations === Infinity ? "none" : "backwards", ...options };
@@ -289,6 +311,11 @@ export function playMotion(type: string, root: HTMLElement): () => void {
     },
   };
   MOTIONS[motion](stage);
+  // Mẫu không có ảnh hay đoạn văn mà chuyển động này cần thì các dòng của nó gấp mở ra, để nút bật lên luôn thấy khác
+  if (![...moved].some((element) => !title.includes(element as HTMLElement))) {
+    const rest = [found, rows, outer(all(root, "p, h3, a, button, strong, span")).slice(0, 14)].find((group) => group.length) ?? [];
+    MOTIONS.unfold({ ...stage, title: [], items: rest });
+  }
   // Ra khỏi màn hình thì nghỉ
   const observer = new IntersectionObserver(([entry]) => animations.forEach((animation) => {
     if (animation.playState === "finished") return;

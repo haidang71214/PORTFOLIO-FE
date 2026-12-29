@@ -18,19 +18,18 @@ import type { GetProfileResponse } from "@/types";
 import { COLLECTIONS, type Collection, type DataField, type Row, type Values } from "./collections";
 import { useCollection } from "./useCollection";
 import { errorMessage } from "@/utils/errorMessage";
+import { fullUrl } from "@/utils/links";
 import { useT } from "@/i18n";
 
 const INFO: DataField[] = [
-  { key: "title", label: "Nghề hoặc chức danh", placeholder: "Nhà thiết kế nhân vật", half: true },
-  { key: "location", label: "Đang ở", placeholder: "Đà Nẵng", half: true },
+  { key: "title", label: "Nghề hoặc chức danh", max: 191, placeholder: "Nhà thiết kế nhân vật", half: true },
+  { key: "location", label: "Đang ở", max: 150, placeholder: "Đà Nẵng", half: true },
   { key: "bio", label: "Giới thiệu ngắn", kind: "area", placeholder: "Bạn làm gì, cho ai, và điều gì khiến bạn thích việc đó" },
   { key: "website", label: "Website", kind: "url" },
   { key: "github", label: "GitHub", kind: "url", half: true },
   { key: "linkedin", label: "LinkedIn", kind: "url", half: true },
 ];
 
-/** Người dùng hay chép link thiếu https:// */
-const fullUrl = (value: string) => value && !/^[a-z]+:/i.test(value) ? `https://${value}` : value;
 const clean = (fields: DataField[], values: Values): Values =>
   Object.fromEntries(fields.filter((field) => field.kind !== "image").map((field) => [field.key, field.kind === "url" ? fullUrl((values[field.key] ?? "").trim()) : (values[field.key] ?? "").trim()]));
 
@@ -46,6 +45,7 @@ function DataForm({ fields, start, picture, submit, onSave }: { fields: DataFiel
     const missing = fields.find((field) => field.required && !ready[field.key]);
     if (missing) return setProblem(t("Bạn chưa điền {}", t(missing.label).toLowerCase()));
     if (ready.end_date && ready.end_date < ready.start_date) return setProblem(t("Ngày kết thúc phải sau ngày bắt đầu"));
+    if (ready.expiration_date && ready.expiration_date < ready.issue_date) return setProblem(t("Ngày hết hạn phải sau ngày cấp"));
     setBusy(true);
     setProblem("");
     try {
@@ -58,7 +58,7 @@ function DataForm({ fields, start, picture, submit, onSave }: { fields: DataFiel
   return (
     <form className="st-form st-pair" onSubmit={send} noValidate>
       {fields.map((field) => {
-        const input = { className: "st-input", name: field.key, value: values[field.key] ?? "", placeholder: (field.placeholder && t(field.placeholder)) ?? (field.kind === "url" ? "https://" : undefined), onChange: (event: { target: { value: string } }) => setValues((old) => ({ ...old, [field.key]: event.target.value })) };
+        const input = { className: "st-input", name: field.key, maxLength: field.max, value: values[field.key] ?? "", placeholder: (field.placeholder && t(field.placeholder)) ?? (field.kind === "url" ? "https://" : undefined), onChange: (event: { target: { value: string } }) => setValues((old) => ({ ...old, [field.key]: event.target.value })) };
         if (field.kind === "image") return (
           <div key={field.key} className="st-field"><span>{t(field.label)}</span>
             <div className="st-pics">
@@ -71,7 +71,7 @@ function DataForm({ fields, start, picture, submit, onSave }: { fields: DataFiel
         return (
           <label key={field.key} className={`st-field ${field.half ? "is-half" : ""}`}><span>{t(field.label)}</span>
             {field.kind === "area" ? <textarea {...input} rows={4} />
-              : field.kind === "select" ? <select {...input}><option value="">{t("Không chọn")}</option>{field.options!.map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}</select>
+              : field.kind === "select" ? <select className={input.className} name={input.name} value={input.value} onChange={input.onChange}><option value="">{t("Không chọn")}</option>{field.options!.map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}</select>
                 : <input {...input} type={field.kind === "date" ? "date" : field.kind === "number" ? "number" : "text"} inputMode={field.kind === "url" ? "url" : undefined} {...(field.kind === "number" && { min: 0, max: 100 })} />}
           </label>
         );
@@ -134,10 +134,10 @@ function CollectionSection({ collection, userId }: { collection: Collection; use
 /** Trang kiểu cũ /portfolio/:id vẫn chạy cho ai đã gửi link đó đi */
 function OldThemes({ userId, current }: { userId: string; current: string }) {
   const t = useT();
-  const { data = [] } = useGetAllTemplatesQuery();
+  const { data } = useGetAllTemplatesQuery();
   const { data: owned = [] } = useGetOwnedTemplatesQuery();
   const [change, { isLoading }] = useChangeMyThemeMutation();
-  const themes = data.filter((item) => item.is_active && !templateDoc(item));
+  const themes = (data ?? []).filter((item) => item.is_active && !templateDoc(item));
   const apply = async (id: string) => {
     try {
       await change({ theme_id: id }).unwrap();
@@ -150,6 +150,7 @@ function OldThemes({ userId, current }: { userId: string; current: string }) {
     <section className="st-section">
       <div className="st-between"><div><h2>{t("Trang kiểu cũ")}</h2><p className="st-lead">{t("Trang này có bố cục cố định. Muốn tự ghép khối, hãy dùng ")}<Link href="/manager/builder" className="st-link">{t("trình ghép")}</Link>.</p></div>
         <Link href={`/portfolio/${userId}`} target="_blank" className="st-btn">{t("Mở trang cũ")}</Link></div>
+      {data && !themes.length && <p className="st-muted">{t("Hiện chưa có giao diện kiểu cũ nào để chọn.")}</p>}
       <ul className="st-list">
         {themes.map((item) => {
           const mine = owned.find((one) => one.id === item.id);

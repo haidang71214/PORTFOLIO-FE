@@ -2,7 +2,7 @@ import { ART_MOTIONS, FRAME_MOTIONS } from "./scenes";
 import type { BlockProps } from "./types";
 import { MORE_VARIANTS } from "./catalog-more";
 
-export type FieldKind = "text" | "textarea" | "url" | "image" | "images" | "select" | "list" | "strings" | "component" | "code";
+export type FieldKind = "text" | "textarea" | "url" | "image" | "images" | "select" | "list" | "strings" | "component" | "code" | "date" | "percent";
 
 export interface Field {
   key: string;
@@ -25,23 +25,20 @@ export interface BlockType {
   id: string;
   name: string;
   group: string;
-  /** Lấy dữ liệu từ hồ sơ, sửa một chỗ là đổi khắp nơi */
+  /** Có sẵn dữ liệu từ hồ sơ, người dùng sửa ngay trong khối cũng được (own.ts) */
   source?: DataSource;
   variants: Variant[];
   fields: Field[];
   defaults: BlockProps;
 }
 
-export const GROUPS = [
-  { id: "mo-dau", name: "Mở đầu" },
-  { id: "nghe-nghiep", name: "Nghề nghiệp" },
-  { id: "san-pham", name: "Sản phẩm" },
-  { id: "uy-tin", name: "Uy tín" },
-  { id: "theo-nganh", name: "Theo ngành" },
-  { id: "noi-dung", name: "Nội dung" },
-  { id: "lien-he", name: "Liên hệ" },
-  { id: "bo-cuc", name: "Bố cục" },
-] as const;
+/** Bốn ngăn của kho khối, mỗi ngăn gom vài nhóm (group) của các loại khối */
+export const SHELVES: { id: string; name: string; groups: string[] }[] = [
+  { id: "ve-ban", name: "Về bạn", groups: ["mo-dau", "nghe-nghiep", "uy-tin"] },
+  { id: "san-pham", name: "Sản phẩm", groups: ["san-pham"] },
+  { id: "theo-nganh", name: "Theo ngành", groups: ["theo-nganh"] },
+  { id: "noi-dung", name: "Nội dung", groups: ["noi-dung", "lien-he", "bo-cuc"] },
+];
 
 // "id:Tên" là mẫu thường, "id*:Tên" là mẫu có chuyển động
 const variants = (...items: string[]): Variant[] =>
@@ -138,6 +135,12 @@ const BASE_TYPES: BlockType[] = [
     defaults: { title: "Tên dự án", image: "", problem: "Khách hàng gặp khó khăn gì?", solution: "Bạn đã làm gì để giải quyết?", result: "Sau đó mọi thứ thay đổi ra sao?" },
   },
   {
+    id: "screens", name: "Màn hình sản phẩm", group: "san-pham",
+    variants: variants("tour*:Điện thoại tự lật màn", "trio*:Ba điện thoại", "desk*:Máy tính và điện thoại", "long*:Trang web tự cuộn", "wall*:Bức tường màn hình"),
+    fields: [TITLE, area("body", "Lời giới thiệu"), items("Màn hình", image("image", "Ảnh chụp màn hình"), text("name", "Tên màn hình"), text("body", "Mô tả ngắn"))],
+    defaults: { title: "Tên sản phẩm", body: "", items: [{ image: "", name: "", body: "" }] },
+  },
+  {
     id: "video", name: "Video", group: "san-pham",
     variants: variants("wide:Khổ rộng", "split:Kèm lời giới thiệu", "cards:Nhiều video"),
     fields: [TITLE, area("body", "Lời giới thiệu"), items("Video", text("name", "Tên video"), url("url", "Link YouTube hoặc Vimeo"))],
@@ -210,6 +213,24 @@ const BASE_TYPES: BlockType[] = [
     variants: variants("list:Danh mục", "cards:Thẻ", "abstract:Kèm tóm tắt"),
     fields: [TITLE],
     defaults: { title: "Nghiên cứu" },
+  },
+  {
+    id: "chart", name: "Biểu đồ", group: "theo-nganh",
+    variants: variants("line*:Đường tăng giảm", "columns*:Cột đứng", "race*:Thanh đua theo thời gian", "heat*:Bản đồ nóng lạnh", "slope*:Đầu kỳ và cuối kỳ", "waffle*:Một trăm ô", "jars*:Hũ đầy dần", "coins*:Chồng xu"),
+    fields: [TITLE, area("body", "Biểu đồ này nói điều gì"), text("labels", "Các mốc, cách nhau bằng dấu phẩy", "Ví dụ: Th1, Th2, Th3"), text("unit", "Đơn vị"), items("Dòng số liệu", text("name", "Tên"), text("values", "Các số, cách nhau bằng dấu phẩy", "Số lẻ viết 4.5. Hũ, chồng xu và một trăm ô chỉ dùng số cuối")), text("source", "Nguồn số liệu")],
+    defaults: { title: "Tiêu đề biểu đồ", body: "", labels: "Th1, Th2, Th3, Th4, Th5, Th6", unit: "%", source: "", items: [{ name: "Mục thứ nhất", values: "18, 24, 22, 35, 41, 56" }, { name: "Mục thứ hai", values: "30, 28, 33, 31, 36, 38" }, { name: "Mục thứ ba", values: "12, 15, 21, 20, 26, 29" }] },
+  },
+  {
+    id: "interview", name: "Phỏng vấn", group: "theo-nganh",
+    variants: variants("portrait:Chân dung bên câu trả lời", "transcript:Bản ghi hỏi đáp", "tape*:Băng ghi âm", "subtitles*:Phụ đề trên ảnh"),
+    fields: [TITLE, text("name", "Người trả lời"), text("role", "Họ là ai"), image("image", "Ảnh"), items("Câu hỏi", text("q", "Câu hỏi"), area("a", "Trả lời"))],
+    defaults: { title: "Trò chuyện", name: "Tên người trả lời", role: "", image: "", items: [{ q: "Viết câu hỏi thứ nhất", a: "Viết câu trả lời của họ." }, { q: "Viết câu hỏi thứ hai", a: "Viết câu trả lời của họ." }] },
+  },
+  {
+    id: "route", name: "Chuyến đi", group: "theo-nganh",
+    variants: variants("map*:Bản đồ đường đi", "days:Từng ngày", "passes:Cuống vé"),
+    fields: [TITLE, area("body", "Lời dẫn"), items("Chặng", text("name", "Nơi đến"), text("time", "Khi nào"), area("body", "Chuyện ở đó"), image("image", "Ảnh"))],
+    defaults: { title: "Chuyến đi", body: "", items: [{ name: "Tên nơi đến", time: "Ngày 1", body: "Viết chuyện xảy ra ở chặng này.", image: "" }, { name: "Tên nơi đến", time: "Ngày 2", body: "Viết chuyện xảy ra ở chặng này.", image: "" }] },
   },
   {
     id: "moodboard", name: "Bảng ý tưởng", group: "theo-nganh",

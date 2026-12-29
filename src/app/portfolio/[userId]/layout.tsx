@@ -8,6 +8,7 @@ import ThemeIT1Layout from "@/app/ThemesPortfolioCommon/IT/ThemeIT1/layout";
 import { Loader2, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useT } from "@/i18n";
+import { useAppSelector } from "@/utils/redux";
 
 export default function PortfolioDynamicLayout({
   children,
@@ -19,6 +20,7 @@ export default function PortfolioDynamicLayout({
   const searchParams = useSearchParams();
   const userId = (params?.userId as string) || "";
   const queryThemeId = searchParams.get("themeId");
+  const isOwner = useAppSelector((state) => state.auth.user?.id) === userId;
 
   const { data: profileData, isLoading: profileLoading, isError: missing } = useGetProfileQuery(userId, { skip: !userId });
 
@@ -33,8 +35,9 @@ export default function PortfolioDynamicLayout({
   const pf = profileData as any;
   const portfolio = pf?.data ?? pf;
   
-  // Resolve theme ID: either query param themeId or the user's active theme_id
-  const activeThemeId = queryThemeId || portfolio?.theme_id || null;
+  // Trang không có hoặc đang tắt thì không vẽ giao diện nào, kể cả khi link kèm themeId.
+  // Riêng chủ trang chưa có hồ sơ vẫn xem thử được giao diện
+  const activeThemeId = missing && !isOwner ? null : queryThemeId || portfolio?.theme_id || null;
 
   // The Inkwell Journalist template ID
   const INKWELL_ID = "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d";

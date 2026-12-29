@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Printer } from "lucide-react";
 import { PageView } from "@/builder/PageView";
-import { avoidPageBreaks, CANVAS } from "@/builder/layout";
+import { avoidPageBreaks, CANVAS, fromTop } from "@/builder/layout";
 import { themeVars } from "@/builder/theme";
-import type { PublicPage } from "@/builder/types";
+import type { Block, PublicPage } from "@/builder/types";
 import { useT } from "@/i18n";
 import type { Locale } from "@/i18n/core";
 import { pageTranslate } from "@/i18n/page-words";
@@ -16,6 +16,7 @@ import "./print.css";
 /** Khổ giấy trong print.css */
 const PAPER = 1280;
 const SHEET = 1810;
+const splitPages = (blocks: Block[]) => avoidPageBreaks(fromTop(blocks), SHEET * (CANVAS / PAPER));
 
 /** Bản đứng yên của portfolio, chia trang sẵn để trình duyệt lưu thành PDF */
 export function PrintSheet({ page, address, lang }: { page: PublicPage; address: string; lang: Locale }) {
@@ -26,7 +27,7 @@ export function PrintSheet({ page, address, lang }: { page: PublicPage; address:
   const [zoom, setZoom] = useState(1);
   const doc = useMemo(() => {
     const blocks = page.doc.blocks.filter((block) => block.type !== "menu" && !block.hidden);
-    return { ...page.doc, blocks: page.doc.mode === "free" ? avoidPageBreaks(blocks, SHEET * (CANVAS / PAPER)) : blocks };
+    return { ...page.doc, blocks };
   }, [page]);
   const link = page.domain ? `https://${page.domain}` : address && !isLocal(address) ? `${address}/p/${page.slug}` : "";
   const qr = useMemo(() => link ? makeQr(link) : null, [link]);
@@ -55,7 +56,7 @@ export function PrintSheet({ page, address, lang }: { page: PublicPage; address:
         <button type="button" className="st-btn st-main" disabled={!ready} onClick={() => window.print()}><Printer size={18} />{ready ? t("Lưu thành PDF") : t("Đang tải ảnh")}</button>
       </div>
       <div className="pdf-paper" ref={paper} style={{ zoom }}>
-        <PageView doc={doc} data={page.data} still />
+        <PageView doc={doc} data={page.data} still arrange={splitPages} />
         {qr && <div className="pdf-end">
           <svg viewBox={`0 0 ${qr.size} ${qr.size}`} shapeRendering="crispEdges" aria-hidden="true"><path fill="#fff" d={`M0 0h${qr.size}v${qr.size}H0z`} /><path fill="#1d1a3d" d={qr.path} /></svg>
           <p>{say("Quét mã hoặc mở link để xem bản đầy đủ, có chuyển động.")}<br /><a href={link}>{link.replace(/^https?:\/\//, "")}</a></p>

@@ -11,6 +11,7 @@
 .pf-still :is(.pf-marquee, .pf-dragrow, .pf-spot-list, .pf-vbars, .pf-lineup) { overflow: visible; }
 .pf-still .pf-marquee-track { width: auto; } .pf-still :is(.pf-marquee-set, .pf-dragrow, .pf-spot-list) { flex-wrap: wrap; min-width: 0; }
 .pf-still .pf-marquee-set { flex: 1; row-gap: 20px; }
+.pf-still :is(button.pf-btn, .pf-steps) { display: none; }
 .pf-still .pf-stack article { position: relative; top: 0; }
 .pf-still .pf-diorama-full .pf-diorama { max-height: 860px; }
 

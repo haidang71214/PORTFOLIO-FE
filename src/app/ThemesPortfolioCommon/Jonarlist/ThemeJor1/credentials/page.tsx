@@ -83,7 +83,7 @@ export default function CredentialsPage() {
         icon: "verified",
         title: c.name,
         subtitle: `${c.organization || ""} ${c.issue_date ? `· ${c.issue_date.slice(0, 7)}` : ""}`,
-        stamp: c.credential_id || "VERIFIED",
+        stamp: c.credential_id || "",
         imageUrl: c.image_url,
         credentialUrl: c.credential_url || "#",
         rotate: index % 2 === 0 ? "rotate-[1.5deg]" : "-rotate-[1.5deg]",
@@ -94,7 +94,7 @@ export default function CredentialsPage() {
   const mappedTimeline = hasLiveExps
     ? expList
         .map((e) => ({
-          year: e.start_date ? e.start_date.substring(0, 4) : "2026",
+          year: e.start_date ? e.start_date.substring(0, 4) : "",
           event: t("{} tại {}", e.position, e.company_name),
         }))
         .sort((a, b) => b.year.localeCompare(a.year))
@@ -166,12 +166,12 @@ export default function CredentialsPage() {
               )}
 
               {/* Ink stamp */}
-              <div
+              {cred.stamp && <div
                 className="mt-auto border-[3px] double border-[#b52426] text-[#b52426] px-4 py-1 font-['Bricolage_Grotesque'] text-sm font-black uppercase tracking-[0.2em] opacity-75"
                 style={{ transform: "rotate(-15deg)" }}
               >
                 {cred.stamp}
-              </div>
+              </div>}
             </div>
           ))}
         </div>
@@ -221,51 +221,12 @@ export default function CredentialsPage() {
         </div>
       </section>
 
-      {/* ── PRESS QUOTE ── */}
-      <section className="relative">
-        {/* Washi decoration */}
-        <div
-          className="absolute -top-4 left-8 w-28 h-6 -rotate-[8deg]"
-          style={{ background: "rgba(181, 36, 38, 0.2)" }}
-        />
-        <blockquote
-          className="bg-[#fcf8ed] p-10 md:p-14 shadow-[6px_6px_0_0_rgba(0,0,0,0.08)] -rotate-1"
-          style={{
-            clipPath: "polygon(0% 2%, 100% 0%, 100% 98%, 0% 100%)",
-          }}
-        >
-          <span className="material-symbols-outlined text-[#b52426] text-[48px] opacity-30 block mb-4">
-            format_quote
-          </span>
-          <p className="font-['Playfair_Display'] text-[22px] md:text-[28px] italic text-[#030813] leading-relaxed">
-            "Journalism is not just a job. It is the ink that writes the first draft of history."
-          </p>
-        </blockquote>
-      </section>
-
       {/* ── FOOTER ── */}
       <footer className="bg-[#d4e4fc] rounded-t-[40px] mt-10 border-t-4 border-double border-[#030813]/20 px-10 py-10 flex flex-col md:flex-row justify-between items-center gap-6">
         <div className="text-center md:text-left">
           <p className="font-['Bricolage_Grotesque'] text-[#b52426] mb-1">
             The Ledger
           </p>
-          <p className="font-['Source_Serif_4'] text-sm text-[#45474c]">
-            © 2026 Handwritten Newsroom. All rights reserved.
-          </p>
-        </div>
-        <div className="flex gap-6">
-          <a
-            href="#"
-            className="font-['Source_Serif_4'] text-sm text-[#45474c] hover:text-[#b52426] transition-colors"
-          >
-            Editorial Ethics
-          </a>
-          <a
-            href="#"
-            className="font-['Source_Serif_4'] text-sm text-[#45474c] hover:text-[#b52426] transition-colors"
-          >
-            Contact Bureau
-          </a>
         </div>
       </footer>
     </div>

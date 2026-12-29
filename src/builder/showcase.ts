@@ -10,6 +10,8 @@ export interface Showcase {
   hint: string;
   face: string;
   owner: [name: string, title: string, bio: string, place: string];
+  /** Tranh lấy từ kho chung: bìa trước, rồi tới từng tác phẩm. Bỏ trống thì dùng bộ tranh vẽ riêng cho mẫu */
+  pictures?: string[];
   /** Bốn tác phẩm, tranh lấy theo thứ tự ở /art/tac-pham */
   works: [title: string, body: string][];
   skills: string[];
@@ -152,7 +154,7 @@ export const SHOWCASE: Showcase[] = [
     ],
     blocks: [
       ["menu", "bar"], ["hero", "cover", { image: "@0" }],
-      ["games", "feature", {}, { items: [{ name: "Phi Hành Đoàn~The Airship Crew~飞艇船员", image: "@0", role: "Vẽ ý tưởng chính~Lead concept art~首席概念设计", platform: "PC", year: "2026", url: "" }, { name: "Thần Rừng~Forest Guardian~森林守护者", image: "@2", role: "Trùm và bối cảnh~Bosses and environments~首领与场景", platform: "PC", year: "2025", url: "" }, { name: "Làng Nấm~Mushroom Village~蘑菇村", image: "@3", role: "Thiết kế thế giới~World design~世界设计", platform: "Điện thoại~Mobile~手机", year: "2024", url: "" }] }],
+      ["games", "flow", {}, { items: [{ name: "Phi Hành Đoàn~The Airship Crew~飞艇船员", image: "@4", role: "Vẽ ý tưởng chính~Lead concept art~首席概念设计", platform: "PC", year: "2026", url: "" }, { name: "Thần Rừng~Forest Guardian~森林守护者", image: "@2", role: "Trùm và bối cảnh~Bosses and environments~首领与场景", platform: "PC", year: "2025", url: "" }, { name: "Làng Nấm~Mushroom Village~蘑菇村", image: "@3", role: "Thiết kế thế giới~World design~世界设计", platform: "Điện thoại~Mobile~手机", year: "2024", url: "" }] }],
       ["character", "sheet", {}, { title: "Thuyền trưởng Hoả~Captain Hoa~火船长", role: "Nhân vật chính~Lead character~主角", body: "Mười bảy tuổi, lái con tàu của bà để lại. Áo choàng đỏ để cả đoàn luôn nhìn thấy cô giữa mây.~Seventeen, flying the ship her grandmother left her. The red cloak keeps her visible to the crew through any cloud.~十七岁，驾驶外婆留下的飞艇。红斗篷让船员在云中也能看见她。", items: [{ image: "@1", name: "Bên bánh lái~At the wheel~掌舵" }, { image: "@4", name: "Bọ đèn~Lantern beetle~提灯甲虫" }, { image: "@2", name: "Gặp thần rừng~Meeting the guardian~遇见守护者" }] }],
       ["gallery", "coverflow", { title: "Thế giới~The world~世界" }, { images: ["@3", "@2", "@0", "@1", "@4"] }],
       ["experience", "draw"],

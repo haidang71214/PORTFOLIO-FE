@@ -25,8 +25,7 @@ function ThemeIT1Nav({ userId }: { userId: string }) {
 
         <nav className="flex-grow space-y-sm">
           {[
-            { label: "Terminal", icon: "terminal", path: "" },
-            { label: "Settings", icon: "settings", path: "/settings" }
+            { label: "Terminal", icon: "terminal", path: "" }
           ].map((item) => {
             const active = item.path === ""
               ? pathname === `/portfolio/${userId}`
@@ -58,17 +57,6 @@ function ThemeIT1Nav({ userId }: { userId: string }) {
             Back to Manager
           </Link>
         )}
-
-        <div className="space-y-sm mt-auto pt-lg border-t border-[#e1fdff]/10">
-          <div className="font-['JetBrains_Mono'] text-xs text-[#b9cacb] flex items-center gap-md px-md py-sm">
-            <span className="material-symbols-outlined text-lg">network_check</span>
-            <span>LATENCY: 24MS</span>
-          </div>
-          <div className="font-['JetBrains_Mono'] text-xs text-[#b9cacb] flex items-center gap-md px-md py-sm">
-            <span className="material-symbols-outlined text-lg">lock</span>
-            <span className="font-bold text-[#72ff70]">AES-256</span>
-          </div>
-        </div>
       </aside>
 
       {/* TopNavBar for Mobile */}
@@ -79,8 +67,7 @@ function ThemeIT1Nav({ userId }: { userId: string }) {
         </div>
         <div className="flex items-center gap-md">
           {[
-            { icon: "terminal", path: "" },
-            { icon: "settings", path: "/settings" }
+            { icon: "terminal", path: "" }
           ].map((item) => {
             const active = item.path === ""
               ? pathname === `/portfolio/${userId}`

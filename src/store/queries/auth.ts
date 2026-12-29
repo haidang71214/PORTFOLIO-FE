@@ -8,6 +8,8 @@ import {
   LoginRequest,
   LoginResponse,
   LogoutResponse,
+  RegisterCodeRequest,
+  RegisterCodeResponse,
   RegisterRequest,
   RegisterResponse,
   ResetPasswordRequest,
@@ -33,6 +35,17 @@ export const authApi = baseApi.injectEndpoints({
       invalidatesTags: ["User", "Profile"],
     }),
 
+    // ─── POST /auth/register-code ───────────────────────
+    // Request: { email }
+    // Response: { codeNeeded } — true là mã đã gửi tới email
+    registerCode: builder.mutation<RegisterCodeResponse, RegisterCodeRequest>({
+      query: (params) => ({
+        url: authEndpoint.REGISTER_CODE,
+        method: "POST",
+        body: params,
+      }),
+    }),
+
     // ─── POST /auth/register ────────────────────────────
     // Request: multipart/form-data (có thể upload ảnh)
     // Response: AuthUser
@@ -44,6 +57,7 @@ export const authApi = baseApi.injectEndpoints({
         formData.append("pass", params.pass);
         formData.append("major", params.major);
         formData.append("role", params.role);
+        if (params.code) formData.append("code", params.code);
         if (params.images) {
           formData.append("images", params.images);
         }
@@ -196,6 +210,7 @@ export const authApi = baseApi.injectEndpoints({
 
 export const {
   useLoginMutation,
+  useRegisterCodeMutation,
   useRegisterMutation,
   useForgotPasswordMutation,
   useResetPasswordMutation,

@@ -19,7 +19,6 @@ import { useSiteAddress } from "@/utils/siteAddress";
 import "./desk.css";
 
 /** Bản nháp đã sửa sau lần xuất bản cuối. Xuất bản cũng ghi giờ sửa, nên chừa vài giây */
-const hasNews = (page: EditorPage) => !!page.publishedAt && Date.parse(page.updatedAt) - Date.parse(page.publishedAt) > 5000;
 
 function PageCard({ page, data, components }: { page: EditorPage; data: PortfolioData; components: Record<string, CustomComponent> }) {
   const t = useT();
@@ -58,12 +57,12 @@ function LinkCard({ page }: { page: EditorPage }) {
   return (
     <div className="dk-link">
       <h2>{t("Portfolio đang công khai")}</h2>
-      <p className="st-lead">{t("Xuất bản ngày {}.", new Date(page.publishedAt!).toLocaleDateString(tag))} {hasNews(page) && t("Bạn đã sửa thêm sau đó, người xem chưa thấy bản mới.")}</p>
+      <p className="st-lead">{t("Xuất bản ngày {}.", new Date(page.publishedAt!).toLocaleDateString(tag))} {page.hasNews && t("Bạn đã sửa thêm sau đó, người xem chưa thấy bản mới.")}</p>
       <p className="dk-address">{link.replace(/^https?:\/\//, "")}</p>
       <div className="st-row">
         <button type="button" className="st-btn st-main" onClick={copy}>{copied ? <Check size={17} /> : <Copy size={17} />}{copied ? t("Đã chép") : t("Chép link")}</button>
         <a href={link} target="_blank" rel="noopener" className="st-btn"><ArrowUpRight size={17} />{t("Mở trang")}</a>
-        {hasNews(page) && <Link href="/manager/builder" className="st-btn">{t("Xuất bản bản mới")}</Link>}
+        {page.hasNews && <Link href="/manager/builder" className="st-btn">{t("Xuất bản bản mới")}</Link>}
       </div>
     </div>
   );

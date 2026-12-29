@@ -124,6 +124,7 @@ input[type="color"]::-webkit-color-swatch { border: 0; }
 .ed-image-now { position: relative; }
 .ed-image-now img { width: 100%; height: 130px; object-fit: cover; border-radius: var(--ed-radius); background: var(--ed-soft); display: block; }
 .ed-image-now .ed-icon { position: absolute; top: 6px; right: 6px; background: var(--ed-paper); }
+.ed-percent { display: flex; align-items: center; gap: 10px; } .ed-percent input { flex: 1; min-width: 0; accent-color: var(--ed-accent); } .ed-percent output { min-width: 3ch; text-align: right; font-weight: 600; }
 .ed-images { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
 .ed-images img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 7px; display: block; }
 .ed-images span { display: flex; justify-content: center; }
@@ -152,9 +153,10 @@ input[type="color"]::-webkit-color-swatch { border: 0; }
 .ed-block { position: relative; }
 .ed-pick { position: absolute; inset: 0; z-index: 40; width: 100%; border: 0; background: none; cursor: pointer; padding: 0; }
 .ed .ed-pick:focus-visible { outline-offset: -3px; }
-.ed-block.is-on > .ed-pick { box-shadow: inset 0 0 0 3px var(--ed-accent); }
+.ed-block.is-on > .ed-pick { box-shadow: inset 0 0 0 3px var(--ed-accent); pointer-events: none; }
+.ed-block > .pf-block { user-select: none; } .ed-block > .pf-block :is(input, textarea) { user-select: auto; }
 @media (hover: hover) and (pointer: fine) { .ed-block:not(.is-on) > .ed-pick:hover { box-shadow: inset 0 0 0 2px rgb(217 51 26 / 0.5); } }
-.pf-canvas .ed-block > .ed-pick { cursor: move; touch-action: none; }
+.pf-canvas .ed-block > :is(.ed-pick, .pf-block) { cursor: move; touch-action: none; }
 .ed-block.is-on { z-index: 45; }
 .ed-tools { position: absolute; z-index: 50; top: 8px; right: 8px; display: flex; background: var(--ed-bar); border-radius: var(--ed-radius); padding: 3px; font-family: var(--font-sans); box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.5); }
 .ed-tools button { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 7px; background: none; color: #fff; cursor: pointer; }
@@ -234,9 +236,18 @@ input[type="color"]::-webkit-color-swatch { border: 0; }
 .ed-swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ed-paper), 0 0 0 4px var(--ed-accent); }
 .ed-swatches .is-none { background: linear-gradient(to top right, transparent 47%, #c22 47%, #c22 53%, transparent 53%), #fff; }
 
+/* ── Chỉ từng bước: khoét sáng nút thật, thẻ lời nằm cạnh ── */
+.ed-tour-spot { position: fixed; z-index: 90; pointer-events: none; border-radius: 12px; outline: 2px solid var(--ed-accent); box-shadow: 0 0 0 200vmax rgb(16 18 23 / 0.45); }
+.ed-tour-spot.is-lost { inset: 50% auto auto 50%; outline: 0; }
+.ed-tour { position: fixed; z-index: 95; width: min(320px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); overflow-y: auto; display: grid; gap: 8px; padding: 12px 16px 16px; background: var(--ed-paper); color: var(--ed-ink); border-radius: 14px; box-shadow: 0 18px 44px -12px rgb(0 0 0 / 0.5); outline: none; }
+.ed-tour-head { display: flex; align-items: center; justify-content: space-between; color: var(--ed-muted); }
+.ed-tour h2 { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.ed-tour-end { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
 /* ── Màn hình hẹp: bảng thành tấm kéo lên từ dưới ── */
-@media (max-width: 1240px) { .ed-top .ed-btn:not(.ed-main) span { display: none; } .ed-panel, .ed-side-end, .ed-guide { width: 288px; } }
+@media (max-width: 1240px) { .ed-top .ed-btn:not(.ed-main, .ed-help) span { display: none; } .ed-panel, .ed-side-end, .ed-guide { width: 288px; } }
 @media (max-width: 899px) {
+  .ed-top .ed-help span { display: none; }
   .ed-top { flex-wrap: wrap; gap: 6px 8px; padding: 7px 10px; }
   .ed-status { min-width: 0; } .ed-status span { display: none; }
   .ed-top .ed-icon { width: 38px; height: 38px; }
@@ -296,10 +307,16 @@ input[type="color"]::-webkit-color-swatch { border: 0; }
 .ed-switch input::before { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 200ms var(--ed-ease); } .ed-switch input:checked { background: var(--ed-accent); } .ed-switch input:checked::before { transform: translateX(18px); }
 @media (prefers-reduced-motion: reduce) { .ed-switch input, .ed-switch input::before { transition: none; } }
 
-/* Lọc kho khối và nhảy tới từng loại */
-.ed-filters { display: grid; gap: 4px; }
-.ed-jump { flex: none; position: sticky; top: -8px; z-index: 3; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 14px 4px 7px; margin-top: -7px; background: var(--ed-paper); }
-.ed-jump button { flex: none; min-height: 34px; padding: 4px 10px; border: 0; border-radius: 9px; background: var(--ed-soft); color: var(--ed-ink); font: inherit; font-size: 13px; cursor: pointer; }
-.ed-jump button:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: -2px; }
-.ed-jump span { color: var(--ed-muted); }
-[data-section] { scroll-margin-top: 56px; }
+/* Kho khối: hai cột thẻ nhỏ, chọn loại rồi mới tới mẫu */
+.ed-filters { display: grid; gap: 6px; } .ed-filters .ed-switch { font-weight: 600; font-size: 13.5px; }
+.ed-panel .ed-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ed-panel .ed-cards > li { display: grid; }
+.ed-panel .ed-sections { grid-template-columns: minmax(0, 1fr); }
+.ed-thumb-tall { height: calc(var(--fit) * 1240px); } .ed-thumb-tall .ed-thumb-in > .pf { align-content: start; }
+.ed-thumb-tall .ed-thumb-in:has(.pf-t-menu, .pf-t-divider, .pf-t-cv, .pf-t-social) { width: 1040px; zoom: var(--fit); }
+.ed-panel .ed-card { position: relative; display: flex; flex-direction: column; }
+.ed-panel .ed-card > .ed-thumb { flex: none; width: 100%; }
+.ed-panel .ed-card > span:last-child { flex: 1; align-items: center; gap: 6px; padding: 7px 9px; font-size: 12.5px; line-height: 1.3; }
+.ed-panel .ed-card small { color: var(--ed-muted); font-size: 12px; font-weight: 500; } .ed-panel .ed-card span > span > small { display: block; }
+.ed-panel .ed-card em { position: absolute; top: 6px; right: 6px; padding: 1px 7px; border-radius: 99px; background: var(--ed-bar); color: #fff; font-size: 11px; }
+.ed-kind-head { display: grid; justify-items: start; gap: 4px; } .ed-kind-head h3 { font-size: 18px; font-weight: 700; margin-top: 10px !important; }

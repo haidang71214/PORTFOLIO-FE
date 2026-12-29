@@ -177,6 +177,8 @@ export interface EditorPage {
   version: number;
   draft: PageDoc;
   publishedAt: string | null;
+  /** Bản nháp đã khác bản người xem đang thấy */
+  hasNews: boolean;
   updatedAt: string;
 }
 

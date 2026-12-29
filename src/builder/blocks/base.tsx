@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { type CSSProperties, createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { ImageIcon } from "lucide-react";
 import type { Block, CustomComponent, Design, PortfolioData } from "../types";
 import { sceneFor } from "../scenes";
@@ -16,6 +16,8 @@ export interface RenderContext {
   /** public: người ngoài xem, edit: trong trình ghép, thumb: ảnh xem thử đứng yên */
   mode: "public" | "edit" | "thumb";
   data: PortfolioData;
+  /** Hồ sơ cộng phần người dùng nhập thẳng trên trang, cho khối CV */
+  page: PortfolioData;
   components: Record<string, CustomComponent>;
   nav: { id: string; label: string }[];
   /** Bản in: mọi thứ đứng yên và hiện đủ */
@@ -49,14 +51,14 @@ export function Section({ title, narrow, className = "", children }: { title?: s
   );
 }
 
-/** Khối lấy dữ liệu hồ sơ mà hồ sơ còn trống */
+/** Khối danh sách chưa có mục nào. Trong trình ghép, bấm vào khối là bảng nhập mở ra */
 export function Empty({ title, what }: { title?: string; what: string }) {
   const t = useT();
   const { mode } = useRender();
   if (mode === "public") return null;
   return (
     <Section title={title}>
-      <p className="pf-empty">{t("Hồ sơ của bạn chưa có {}. Thêm trong phần Dữ liệu hồ sơ, khối này sẽ tự hiện.", what)}</p>
+      <p className="pf-empty">{t("Chưa có {}. Bấm vào khối này để nhập ngay tại đây.", what)}<span>{t("Thêm {}", what)}</span></p>
     </Section>
   );
 }
@@ -73,6 +75,30 @@ export function ScenePicture({ design, className = "", label }: { design: Design
   );
 }
 
+/** Bề rộng thật cần tải: ảnh bị cắt cho vừa khung thì phần hiện ra được phóng theo cạnh dài hơn */
+const widthNeeded = (picture: HTMLImageElement) => {
+  const { clientWidth, clientHeight, naturalWidth, naturalHeight } = picture;
+  if (!naturalHeight || getComputedStyle(picture).objectFit !== "cover") return clientWidth;
+  return Math.ceil(Math.max(clientWidth, clientHeight * naturalWidth / naturalHeight));
+};
+
+/** Trình duyệt chọn bản ảnh theo bề ngang khung nên khung cao sẽ nhận bản quá nhỏ và bị mờ. Đo lại rồi xin bản lớn hơn */
+function sharpen(picture: HTMLImageElement | null) {
+  if (!picture?.srcset) return;
+  let asked = 0;
+  const check = () => {
+    const width = widthNeeded(picture);
+    if (width <= Math.max(asked, picture.clientWidth)) return;
+    asked = width;
+    picture.sizes = `${width}px`;
+  };
+  if (picture.complete) check();
+  picture.addEventListener("load", check);
+  const observer = new ResizeObserver(check);
+  observer.observe(picture);
+  return () => { picture.removeEventListener("load", check); observer.disconnect(); };
+}
+
 export function Pic({ src, alt = "", className = "", label }: { src?: string | null; alt?: string; className?: string; label?: string }) {
   const t = useT();
   const { mode, still, components } = useRender();
@@ -84,7 +110,7 @@ export function Pic({ src, alt = "", className = "", label }: { src?: string | n
     const layered = moving && !art ? LAYERED_ART[src] : undefined;
     const scene = moving && !layered ? sceneFor(src, art) : undefined;
     // eslint-disable-next-line @next/next/no-img-element
-    const picture = <img className={scene || layered || frame ? "" : `pf-pic ${className}`} {...(mode === "thumb" ? { src: pictureAt(src, 480) } : layered ? { src: pictureAt(src, 960) } : { ...pictureSet(src), src })} alt={alt} loading={mode === "public" && !still ? "lazy" : undefined} draggable={false} />;
+    const picture = <img ref={sharpen} className={scene || layered || frame ? "" : `pf-pic ${className}`} {...(mode === "thumb" ? { src: pictureAt(src, 480) } : layered ? { src: pictureAt(src, 960) } : { ...pictureSet(src), src })} alt={alt} loading={mode === "public" && !still ? "lazy" : undefined} draggable={false} />;
     if (!scene && !layered && !frame) return picture;
     return (
       <span className={`pf-pic pf-art ${frame ? `pf-frame-${frame}` : ""} ${className}`}>
@@ -134,6 +160,13 @@ export const splitList = (value?: string) => (value ?? "").split(",").map((item)
 
 // ── Chuyển động ───────────────────────────────────────────────────────
 const REDUCED = "(prefers-reduced-motion: reduce)";
+const watchReduced = (notify: () => void) => {
+  const query = window.matchMedia(REDUCED);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
+/** Máy người đang xem có bật giảm chuyển động không */
+export const useReduced = () => useSyncExternalStore(watchReduced, () => window.matchMedia(REDUCED).matches, () => false);
 
 /** Có nên cho chuyển động không: tắt với ảnh xem thử và người chọn giảm chuyển động */
 export function useMotion(): boolean {

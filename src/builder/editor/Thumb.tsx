@@ -4,6 +4,8 @@ import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "reac
 import { BlockContent, PageFrame } from "../PageView";
 import { newBlock } from "../professions";
 import { SAMPLE_DATA } from "../sample";
+import type { Section } from "../sections";
+import { localTemplate } from "../templates";
 import type { BlockProps, CustomComponent, PageTheme, PortfolioData } from "../types";
 import { translateAll, useLocale, useTranslator } from "@/i18n";
 import { pageLang } from "../theme";
@@ -27,6 +29,22 @@ export function WhenNear({ children, className = "" }: { children: ReactNode; cl
   }, []);
   return <span ref={ref} className={className}>{near && children}</span>;
 }
+
+/** Ảnh xem thử của một cụm khối, giữ nội dung ví dụ của mẫu nhưng mặc màu của trang */
+export const SectionThumb = memo(function SectionThumb({ section, theme }: { section: Section; theme: PageTheme }) {
+  const lang = pageLang(theme);
+  const translate = useTranslator(lang);
+  const shown = useMemo(() => localTemplate(section.template, lang, translate), [section, lang, translate]);
+  return (
+    <WhenNear className="ed-thumb ed-thumb-tall">
+      <span className="ed-thumb-in" inert aria-hidden="true">
+        <PageFrame theme={theme} data={shown.data} components={NO_COMPONENTS} mode="thumb">
+          {section.at.map((index) => <div key={index} className={`pf-block pf-t-${shown.demo.blocks[index].type}`}><BlockContent block={shown.demo.blocks[index]} mode="thumb" /></div>)}
+        </PageFrame>
+      </span>
+    </WhenNear>
+  );
+});
 
 /** Ảnh xem thử của một mẫu, vẽ bằng chính khối thật với dữ liệu ví dụ */
 export const Thumb = memo(function Thumb({ type, variant, theme: lookOf, props, data = SAMPLE_DATA, components = NO_COMPONENTS }: {

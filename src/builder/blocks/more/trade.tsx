@@ -105,14 +105,22 @@ const withNumbers = (View: (props: { items: Achievement[]; title: string }) => R
 };
 
 const Digits = ({ text }: { text: string }) => <><span className="pf-sr">{text}</span><span aria-hidden="true" className="pfm-digits">{[...text].map((char, index) => /\d/.test(char) ? <i key={index} style={vars({ "--n": Number(char), "--i": index })}><b>{Array.from({ length: 10 }, (_, digit) => <span key={digit}>{digit}</span>)}</b></i> : <span key={index}>{char}</span>)}</span></>;
-const Odometer = withNumbers(({ items, title }) => <Section title={title}><Stage as="ul" className="pfm-odometer">{items.map((item) => <li key={item.id}><strong><Digits text={figure(item)} /></strong><h3>{item.title}</h3><p className="pf-muted">{where(item)}</p></li>)}</Stage></Section>);
+/** Đơn vị dài như "người đọc" đứng cỡ nhỏ cạnh con số, để không đè sang ô bên */
+const Unit = ({ item }: { item: Achievement }) => item.metric_unit ? item.metric_unit === "%" ? <>%</> : <small className="pfm-unit"> {item.metric_unit}</small> : null;
+const Odometer = withNumbers(({ items, title }) => <Section title={title}><Stage as="ul" className="pfm-odometer">{items.map((item) => <li key={item.id}><strong><Digits text={String(item.metric_value ?? "")} /><Unit item={item} /></strong><h3>{item.title}</h3><p className="pf-muted">{where(item)}</p></li>)}</Stage></Section>);
 
-const Rings = withNumbers(({ items, title }) => <Section title={title}><Stage as="ul" className="pfm-rings">{items.map((item, index) => <li key={item.id} style={vars({ "--i": index })}><div><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" />{item.metric_unit === "%" && <circle cx="60" cy="60" r="52" pathLength={100} strokeDasharray={`${Math.min(100, amount(item))} 100`} />}</svg><strong>{figure(item)}</strong></div><h3>{item.title}</h3><p className="pf-muted">{where(item)}</p></li>)}</Stage></Section>);
+const Rings = withNumbers(({ items, title }) => <Section title={title}><Stage as="ul" className="pfm-rings">{items.map((item, index) => <li key={item.id} style={vars({ "--i": index })}><div><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" />{item.metric_unit === "%" && <circle cx="60" cy="60" r="52" pathLength={100} strokeDasharray={`${Math.min(100, amount(item))} 100`} />}</svg><strong>{item.metric_value}<Unit item={item} /></strong></div><h3>{item.title}</h3><p className="pf-muted">{where(item)}</p></li>)}</Stage></Section>);
 
-const GiantNumbers = withNumbers(({ items, title }) => <Section title={title}><ul className="pfm-giantnum">{items.map((item) => <li key={item.id}><strong>{figure(item)}</strong><div><h3>{item.title}</h3>{item.description && <p>{item.description}</p>}<p className="pf-muted">{where(item)}</p></div></li>)}</ul></Section>);
+const GiantNumbers = withNumbers(({ items, title }) => <Section title={title}><ul className="pfm-giantnum">{items.map((item) => <li key={item.id}><strong>{item.metric_value}<Unit item={item} /></strong><div><h3>{item.title}</h3>{item.description && <p>{item.description}</p>}<p className="pf-muted">{where(item)}</p></div></li>)}</ul></Section>);
 
 const Others = ({ items }: { items: Achievement[] }) => items.length > 0 && <ul className="pf-stats pf-gap-top">{items.map((item) => <li key={item.id}><strong>{figure(item)}</strong><span>{item.title}</span></li>)}</ul>;
-const Balloons = withNumbers(({ items, title }) => { const { same, others, most } = comparable(items); return <Section title={title}><Stage as="ul" className="pfm-balloons">{same.slice(0, 7).map((item, index) => <li key={item.id} style={vars({ "--i": index, "--up": amount(item) / most })}><div><strong>{figure(item)}</strong><i aria-hidden="true" /></div><h3>{item.title}</h3></li>)}</Stage><Others items={others} /></Section>; });
+const Balloons = withNumbers(({ items, title }) => {
+  const units = comparable(items);
+  // Mỗi số một đơn vị thì không so được: thả hết lên cùng một độ cao thay vì chỉ một quả đứng lẻ
+  const { same, others } = units.same.length > 1 ? units : { same: items, others: [] };
+  const height = (item: Achievement) => units.same.length > 1 ? amount(item) / units.most : 0.75;
+  return <Section title={title}><Stage as="ul" className="pfm-balloons">{same.slice(0, 7).map((item, index) => <li key={item.id} style={vars({ "--i": index, "--up": height(item) })}><div><strong>{item.metric_value}<Unit item={item} /></strong><i aria-hidden="true" /></div><h3>{item.title}</h3></li>)}</Stage><Others items={others} /></Section>;
+});
 
 const Peaks = withNumbers(({ items, title }) => {
   const { same, others, most } = comparable(items);

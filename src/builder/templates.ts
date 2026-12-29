@@ -1,3 +1,5 @@
+import { FOCUS_SHOWCASE } from "./showcase-focus";
+import { REDO_SHOWCASE } from "./showcase-redo";
 import type { ThemeTemplate } from "@/types";
 import { templateDoc } from "@/utils/blockTemplate";
 import { PROFESSIONS, newBlock, profession, starterBlocks } from "./professions";
@@ -8,7 +10,7 @@ import { THIRD_SHOWCASE } from "./showcase-third";
 import { FOURTH_SHOWCASE } from "./showcase-fourth";
 import { FIFTH_SHOWCASE } from "./showcase-fifth";
 import { ART_STYLES } from "./styles";
-import type { BlockProps, PageDoc, PortfolioData } from "./types";
+import type { BlockProps, Item, PageDoc, PortfolioData } from "./types";
 import { uid } from "./utils";
 import { translateAll, type Locale, type Translate } from "@/i18n/core";
 
@@ -47,19 +49,19 @@ const BIOS: Record<string, string> = {
 };
 /** Dự án ví dụ theo nghề: [tên, mô tả, tranh] */
 const WORKS: Record<string, [title: string, description: string, picture: string][]> = {
-  "thiet-ke": [["Tiệm sách Mở", "Bộ nhận diện ba màu cho một tiệm sách trong ngõ.", "ap-phich-but-chi"], ["Lịch Tết sơn mài", "Mười hai tháng, mười hai cảnh quê.", "son-mai"], ["Chợ hoa cuối năm", "Áp phích cho phiên chợ của khu phố.", "marketing"]],
+  "thiet-ke": [["Tiệm sách Mở", "Bộ nhận diện ba màu cho một tiệm sách trong ngõ.", "tiem-sach-mo"], ["Lịch Tết sơn mài", "Mười hai tháng, mười hai cảnh quê.", "lich-son-mai"], ["Chợ hoa cuối năm", "Áp phích cho phiên chợ của khu phố.", "marketing"]],
   "lam-game": [["Người gác rừng", "Game phiêu lưu, vẽ bối cảnh và nhân vật chính.", "rung-dem"], ["Giao hàng mái nhà", "Pixel art và thiết kế màn chơi.", "pixel-giao-hang"], ["Hành tinh san hô", "Thiết kế thế giới và phương tiện.", "hanh-tinh"]],
   "hoat-hinh": [["Xuống dốc", "Phim ngắn, diễn hoạt và vẽ nền.", "xuong-doc"], ["Chiều phố Hội", "Cảnh nền ghép từ nhiều lớp.", "pho-hoi-an"], ["Đôi hạc", "Hoạt cảnh theo lối tranh sơn mài.", "son-mai"]],
   "bao-chi": [["Người ở lại trên sông", "Loạt phóng sự ảnh về chợ nổi.", "nha-bao-cho-noi"], ["Hàng rong", "Ký hoạ và lời kể của người bán.", "so-phac-thao"], ["Phố cũ", "Chuyện những căn nhà trăm tuổi.", "pho-hoi-an"]],
-  "kinh-te": [["Bảng theo dõi dòng tiền", "Gộp số liệu ba cửa hàng về một chỗ.", "kinh-te"], ["Khảo sát giá thuê", "So giá mặt bằng theo từng tuyến phố.", "pho-hoi-an"], ["Sổ tay cho chủ tiệm", "Hướng dẫn đọc báo cáo trong mười phút.", "sinh-vien"]],
-  "marketing": [["Mùa hoa tháng Chạp", "Chiến dịch mở bán cho một vườn hoa.", "marketing"], ["Tuần lễ sách", "Áp phích và nội dung mạng xã hội.", "ap-phich-but-chi"], ["Phố đi bộ", "Sự kiện cuối tuần cho các hàng quán.", "pho-hoi-an"]],
-  "nhiep-anh": [["Đầu nguồn", "Bộ ảnh phong cảnh vùng cao.", "nhiep-anh"], ["Sau cơn mưa", "Phim ngắn về một thị trấn dốc.", "xuong-doc"], ["Trên sông", "Chân dung người đi chợ sớm.", "nha-bao-cho-noi"]],
-  "kien-truc": [["Nhà ống có vườn", "Giếng trời và cây xanh suốt ba tầng.", "nha-ong"], ["Sân bệnh viện", "Khoảng xanh cho người chờ khám.", "san-benh-vien"], ["Nhà phố cổ", "Sửa lại mặt tiền, giữ mái ngói cũ.", "pho-hoi-an"]],
-  "giao-vien": [["Sách dựng hình", "Cả lớp cùng làm một cuốn sách biết đứng lên.", "lop-hoc"], ["Vẽ để nhớ", "Học từ vựng qua ký hoạ.", "so-phac-thao"], ["Câu lạc bộ đọc sách", "Mỗi tuần một cuốn, đọc cùng nhau.", "sinh-vien"]],
-  "y-te": [["Góc vườn trị liệu", "Giờ đi dạo cho người bệnh lớn tuổi.", "san-benh-vien"], ["Sổ tay chăm sóc tại nhà", "Viết cho người thân, dễ hiểu và có hình.", "so-phac-thao"], ["Khám lưu động", "Những chuyến đi về vùng sông nước.", "nha-bao-cho-noi"]],
-  "luat": [["Sổ tay thuê nhà", "Giải thích hợp đồng bằng lời thường.", "luat"], ["Tư vấn cho hộ kinh doanh", "Buổi hỏi đáp mỗi tháng.", "pho-hoi-an"], ["Quyền của người giao hàng", "Tài liệu ngắn cho lao động tự do.", "pixel-giao-hang"]],
-  "bep": [["Thực đơn mùa mưa", "Tám món ấm bụng cho quán nhỏ.", "dau-bep"], ["Xe hàng đầu ngõ", "Món ăn sáng bán từ chiếc xe cũ.", "pho-hoi-an"], ["Trái cây miền Tây", "Món tráng miệng theo mùa.", "nha-bao-cho-noi"]],
-  "sinh-vien": [["Đồ án tốt nghiệp", "Làm cùng ba bạn trong một học kỳ.", "sinh-vien"], ["Áp phích câu lạc bộ", "Bộ áp phích cho ngày hội trường.", "ap-phich-but-chi"], ["Mùa hè tình nguyện", "Ghi lại một tháng ở vùng cao.", "nhiep-anh"]],
+  "kinh-te": [["Bảng theo dõi dòng tiền", "Gộp số liệu ba cửa hàng về một chỗ.", "kinh-te"], ["Khảo sát giá thuê", "So giá mặt bằng theo từng tuyến phố.", "day-nha-pho"], ["Sổ tay cho chủ tiệm", "Hướng dẫn đọc báo cáo trong mười phút.", "so-sach-chu-tiem"]],
+  "marketing": [["Mùa hoa tháng Chạp", "Chiến dịch mở bán cho một vườn hoa.", "marketing"], ["Tuần lễ sách", "Áp phích và nội dung mạng xã hội.", "ap-phich-but-chi"], ["Phố đi bộ", "Sự kiện cuối tuần cho các hàng quán.", "pho-di-bo"]],
+  "nhiep-anh": [["Đầu nguồn", "Bộ ảnh phong cảnh vùng cao.", "nhiep-anh"], ["Sau cơn mưa", "Phim ngắn về một thị trấn dốc.", "sau-con-mua"], ["Trên sông", "Chân dung người đi chợ sớm.", "nguoi-tren-song"]],
+  "kien-truc": [["Nhà ống có vườn", "Giếng trời và cây xanh suốt ba tầng.", "nha-ong"], ["Sân bệnh viện", "Khoảng xanh cho người chờ khám.", "san-benh-vien"], ["Nhà phố cổ", "Sửa lại mặt tiền, giữ mái ngói cũ.", "nha-pho-co"]],
+  "giao-vien": [["Sách dựng hình", "Cả lớp cùng làm một cuốn sách biết đứng lên.", "lop-hoc"], ["Vẽ để nhớ", "Học từ vựng qua ký hoạ.", "so-phac-thao"], ["Câu lạc bộ đọc sách", "Mỗi tuần một cuốn, đọc cùng nhau.", "cau-lac-bo-doc-sach"]],
+  "y-te": [["Góc vườn trị liệu", "Giờ đi dạo cho người bệnh lớn tuổi.", "san-benh-vien"], ["Sổ tay chăm sóc tại nhà", "Viết cho người thân, dễ hiểu và có hình.", "so-phac-thao"], ["Khám lưu động", "Những chuyến đi về vùng sông nước.", "kham-luu-dong"]],
+  "luat": [["Sổ tay thuê nhà", "Giải thích hợp đồng bằng lời thường.", "luat"], ["Tư vấn cho hộ kinh doanh", "Buổi hỏi đáp mỗi tháng.", "pho-hoi-an"], ["Quyền của người giao hàng", "Tài liệu ngắn cho lao động tự do.", "giao-hang-dem-mua"]],
+  "bep": [["Thực đơn mùa mưa", "Tám món ấm bụng cho quán nhỏ.", "dau-bep"], ["Xe hàng đầu ngõ", "Món ăn sáng bán từ chiếc xe cũ.", "xe-hang-dau-ngo"], ["Trái cây miền Tây", "Món tráng miệng theo mùa.", "trai-cay-mien-tay"]],
+  "sinh-vien": [["Đồ án tốt nghiệp", "Làm cùng ba bạn trong một học kỳ.", "sinh-vien"], ["Áp phích câu lạc bộ", "Bộ áp phích cho ngày hội trường.", "ap-phich-but-chi"], ["Mùa hè tình nguyện", "Ghi lại một tháng ở vùng cao.", "mua-he-tinh-nguyen"]],
 };
 /** Hồ sơ ví dụ gốc là của lập trình viên, nghề khác thì đổi sang nội dung dùng chung */
 const GENERAL: Partial<PortfolioData> = {
@@ -90,7 +92,12 @@ const sampleFor = (title: string, job = "", name = PEOPLE[job]?.[0] ?? SAMPLE_DA
 const art = (name: string) => `/art/${name}.webp`;
 const pic = (name: string, label: string, body = "") => ({ image: art(name), name: label, body });
 const DRAWN = ["rua-dam-lay", "xuong-doc", "pixel-giao-hang", "son-mai", "hanh-tinh", "ap-phich-but-chi"].map(art);
+const shot = (name: string) => `/art/man-hinh/${name}.webp`;
 const SHOWN: Record<string, BlockProps> = {
+  chart: { title: "Ba quán, sáu tháng", body: "Quán đầu ngõ đi lên từ khi đổi giờ mở cửa. Hai quán còn lại chưa đổi.", labels: "Th1, Th2, Th3, Th4, Th5, Th6", unit: "%", source: "Số liệu ví dụ", items: [{ name: "Quán đầu ngõ", values: "18, 24, 29, 41, 52, 68" }, { name: "Quán bến sông", values: "34, 31, 36, 33, 38, 42" }, { name: "Quán góc chợ", values: "12, 15, 21, 20, 26, 29" }] },
+  screens: { title: "Giao hàng đêm mưa", body: "App cho người giao hàng, đọc được bằng một cái liếc khi đang dừng đèn đỏ.", items: [{ image: shot("giao-1"), name: "Đường đi", body: "Chỉ hiện khúc rẽ kế tiếp." }, { image: shot("giao-2"), name: "Đơn mới", body: "Nhìn món là biết túi nặng hay nhẹ." }, { image: shot("giao-3"), name: "Tiền hôm nay", body: "Một con số lớn ở ngay trên cùng." }, { image: shot("giao-4"), name: "Báo mưa", body: "Nhắc giờ tạnh để đi tiếp." }] },
+  route: { title: "Ba ngày dọc con sông", body: "Đi bằng thuyền, ngủ nhờ nhà người quen.", items: [{ name: "Chợ nổi", time: "Ngày 1, 5 giờ sáng", body: "Ghe dưa hấu tới trước, ghe cà phê tới sau.", image: art("cho-noi") }, { name: "Xóm vườn cam", time: "Ngày 2, buổi trưa", body: "Ăn cơm cùng nhà chú Bảy rồi đi hái cam.", image: art("vuon-cam") }, { name: "Bến cuối", time: "Ngày 3, chiều muộn", body: "Người lái đò kể chuyện mùa nước lớn.", image: art("nguoi-tren-song") }] },
+  interview: { title: "Bà Tư bán hàng trên sông", name: "Bà Tư", role: "Bán hàng trên chợ nổi bốn mươi năm", image: art("nguoi-tren-song"), items: [{ q: "Sao bà chưa lên bờ?", a: "Trên bờ ngủ không quen. Không nghe tiếng nước vỗ thì tôi thức tới sáng." }, { q: "Ngày nào bán được nhất?", a: "Ngày mưa. Khách ít mà ai cũng mua nhiều, vì họ thương người ngồi mưa." }, { q: "Bà muốn kể gì cho người trẻ?", a: "Cứ đi chậm. Con nước nào rồi cũng quay lại." }] },
   games: { items: [
     { name: "Người gác rừng", image: art("rung-dem"), role: "Vẽ bối cảnh và nhân vật chính", platform: "PC", year: "2026", url: "" },
     { name: "Giao hàng mái nhà", image: art("pixel-giao-hang"), role: "Pixel art, thiết kế màn chơi", platform: "Điện thoại", year: "2025", url: "" },
@@ -104,32 +111,35 @@ const SHOWN: Record<string, BlockProps> = {
   gallery: { images: DRAWN },
   moodboard: { images: DRAWN.slice(0, 5) },
   casestudy: { title: "Tiệm sách Mở", image: art("ap-phich-but-chi"), problem: "Tiệm nằm trong ngõ, người đi ngoài phố không biết có tiệm.", solution: "Một bộ áp phích chỉ dùng ba màu, dán ở mỗi góc rẽ để dẫn vào ngõ.", result: "Khách lạ bắt đầu tự tìm được đường vào tiệm." },
-  layers: { title: "Chiều phố Hội, ghép từ chín lớp." },
+  layers: { title: "Chiều phố Hội, ghép từ chín lớp.", items: [{ image: art("pho-hoi-an"), idle: "" }] },
   beforeafter: { before: art("so-phac-thao"), after: art("xuong-doc") },
   testimonials: { items: [{ quote: "Làm việc rõ ràng, có gì vướng là nói ngay.", name: "Hoài An", role: "Chủ tiệm sách" }, { quote: "Bản đầu tiên đã đúng thứ chúng tôi cần.", name: "Quốc Bảo", role: "Trưởng nhóm" }, { quote: "Hỏi kỹ trước khi làm nên ít phải sửa.", name: "Thuỳ Dung", role: "Khách hàng" }] },
   services: { items: [{ name: "Tư vấn ban đầu", body: "Nghe nhu cầu và gợi ý hướng làm.", price: "" }, { name: "Làm trọn gói", body: "Từ ý tưởng tới bản giao cuối cùng.", price: "" }, { name: "Đồng hành", body: "Hỗ trợ đều đặn sau khi xong việc.", price: "" }] },
   awards: { items: [{ name: "Tác phẩm được yêu thích", by: "Hội trẻ địa phương", year: "2025" }, { name: "Giải nhì cuộc thi tay nghề", by: "Trường nghề", year: "2023" }] },
   education: { items: [{ name: "Đại học Sông Xanh", degree: "Tốt nghiệp loại giỏi", time: "2020 đến 2024", body: "Đồ án cuối khoá làm cùng ba bạn." }, { name: "Khoá học buổi tối", degree: "Chứng nhận hoàn thành", time: "2023", body: "" }] },
   quote: { quote: "Làm chậm một chút để người đọc hiểu nhanh hơn.", name: "" },
+  text: { title: "Tôi bắt đầu từ đâu", body: "Tôi đi cùng người trong chuyện vài ngày trước khi viết dòng đầu tiên.\nBản nháp nào cũng được đọc to một lần, chỗ nào vấp thì sửa." },
+  faq: { items: [{ q: "Bạn bắt đầu được khi nào?", a: "Thường là trong vòng hai tuần. Việc gấp thì nhắn trước, tôi sẽ xếp lại lịch." }, { q: "Bạn có làm từ xa không?", a: "Có. Tôi gặp trực tiếp buổi đầu nếu tiện, sau đó trao đổi qua gọi hình." }] },
+  logos: { items: ["Tiệm sách Mở", "Vườn hoa Tháng Chạp", "Nhà hát Bến Sông", "Quán Hiên"].map((name) => ({ name, image: "", url: "" })) },
 };
 /** Nội dung ví dụ để xem thử một khối */
 export const demoProps = (type: string): BlockProps | undefined => SHOWN[type];
 
 /** Vài nghề cần tranh ví dụ riêng cho đúng việc */
 const SHOWN_FOR: Record<string, Record<string, BlockProps>> = {
-  bep: { gallery: { images: ["dau-bep", "pho-hoi-an", "nha-bao-cho-noi", "so-phac-thao"].map(art) } },
-  "nhiep-anh": { gallery: { images: ["nhiep-anh", "dem-long-den", "pho-hoi-an", "nha-bao-cho-noi", "xuong-doc", "kinh-te"].map(art) } },
+  // Bìa đã dùng tranh Người gác rừng nên game đó xếp sau
+  "lam-game": { games: { items: [2, 3, 0, 1].map((at) => (SHOWN.games.items as Item[])[at]) } },
+  bep: { gallery: { images: ["xe-hang-dau-ngo", "trai-cay-mien-tay", "bep-mua", "quan-pho"].map(art) } },
+  "nhiep-anh": { gallery: { images: ["sau-con-mua", "nguoi-tren-song", "dem-long-den", "vuon-san-thuong", "nha-kinh-binh-minh", "kinh-te"].map(art) } },
   "kien-truc": {
-    gallery: { images: ["nha-ong", "pho-hoi-an", "san-benh-vien", "luat"].map(art) },
-    beforeafter: { before: art("so-phac-thao"), after: art("pho-hoi-an") },
+    moodboard: { images: ["nha-kinh-binh-minh", "nha-pho-co", "day-nha-pho", "vuon-san-thuong", "san-benh-vien"].map(art) },
+    gallery: { images: ["nha-pho-co", "nha-kinh-binh-minh", "day-nha-pho", "nha-ong"].map(art) },
+    beforeafter: { before: art("so-phac-thao"), after: art("nha-pho-co") },
     casestudy: { title: "Nhà ống có vườn", image: art("nha-ong"), problem: "Nhà dài và hẹp, phòng giữa tối cả ngày.", solution: "Mở giếng trời ở giữa, trồng cây suốt ba tầng.", result: "Ban ngày không phải bật đèn, mùa hè mát hơn." },
   },
-  "giao-vien": { gallery: { images: ["lop-hoc", "so-phac-thao", "sinh-vien", "pho-hoi-an"].map(art) } },
-  "sinh-vien": { gallery: { images: ["sinh-vien", "ap-phich-but-chi", "pho-hoi-an"].map(art) } },
-  "bao-chi": { gallery: { images: ["nha-bao-cho-noi", "so-phac-thao", "pho-hoi-an", "dem-long-den"].map(art) } },
 };
 
-const NO_ART_COVER: Record<string, string> = { "nhiep-anh": "xuong-doc", "kinh-te": "nha-ong", "giao-vien": "pho-hoi-an", luat: "nha-bao-cho-noi", "sinh-vien": "so-phac-thao" };
+const NO_ART_COVER: Record<string, string> = { "nhiep-anh": "xuong-doc" };
 const demoOf = (doc: PageDoc): PageDoc => ({ ...doc, blocks: doc.blocks.map((block) => {
   const cover = NO_ART_COVER[doc.theme.profession ?? ""];
   const props = { ...block.props, ...SHOWN[block.type], ...SHOWN_FOR[doc.theme.profession ?? ""]?.[block.type] };
@@ -140,15 +150,14 @@ const demoOf = (doc: PageDoc): PageDoc => ({ ...doc, blocks: doc.blocks.map((blo
 /** Mẫu thứ hai của từng nghề: [phong cách, kiểu ảnh bìa, tranh] */
 const SECOND_LOOK: Record<string, [style: string, hero: string, image?: string]> = {
   "lap-trinh": ["pixel", "cover", "pixel-giao-hang"], "thiet-ke": ["phong-tranh", "split", "ap-phich-but-chi"], "lam-game": ["pixel", "cover", "pixel-giao-hang"],
-  "hoat-hinh": ["phac-thao", "split", "so-phac-thao"], "bao-chi": ["ap-phich", "rise"], "kinh-te": ["tap-chi", "left"], marketing: ["hoat-hinh", "shapes"],
-  "nhiep-anh": ["rung-dem", "cover", "rung-dem"], "kien-truc": ["ap-phich", "split", "nha-ong"],
+  "hoat-hinh": ["phac-thao", "split", "so-phac-thao"], "kien-truc": ["ap-phich", "split", "nha-ong"],
 };
 const lookName = (theme: PageDoc["theme"]) => ART_STYLES.find((style) => style.id === theme.style)?.name ?? "";
 
 /** Dựng một mẫu trong showcase.ts: giữ tiếng Việt làm bản gốc, để riêng hai bản dịch */
 function showcase(item: Showcase): PageTemplate {
   const words: NonNullable<PageTemplate["words"]> = {};
-  const picture = (at: number) => art(at ? `tac-pham/${item.id}-${at}` : item.id);
+  const picture = (at: number) => art(item.pictures ? item.pictures[at] : at ? `tac-pham/${item.id}-${at}` : item.id);
   const read: Translate = (line) => {
     if (/^@\d$/.test(line)) return picture(Number(line[1]));
     const [vi, en, zh] = line.split("~");
@@ -180,7 +189,7 @@ function showcase(item: Showcase): PageTemplate {
 }
 
 /** Nghề đã có trang dựng riêng làm mẫu chính thì không cần thêm mẫu tự ghép */
-const LED_BY_SHOWCASE = new Set(["du-lich", "the-thao", "nong-nghiep", "lam-dep", "thu-y", "su-kien", "am-nhac", "nghien-cuu", "ky-su", "thu-cong", "thoi-trang"]);
+const LED_BY_SHOWCASE = new Set(["du-lich", "the-thao", "nong-nghiep", "lam-dep", "thu-y", "su-kien", "am-nhac", "nghien-cuu", "ky-su", "thu-cong", "thoi-trang", "kinh-te", "bao-chi", "y-te", "luat", "giao-vien", "sinh-vien"]);
 
 const first: Omit<PageTemplate, "demo">[] = PROFESSIONS.filter((item) => !LED_BY_SHOWCASE.has(item.id)).map((item) => ({
   id: item.id,
@@ -207,7 +216,7 @@ const second: Omit<PageTemplate, "demo">[] = PROFESSIONS.flatMap((item) => {
 /** Mẫu miễn phí đi kèm app */
 const fixedIds = (doc: PageDoc): PageDoc => ({ ...doc, blocks: doc.blocks.map((block, index) => ({ ...block, id: `mau-${index}` })) });
 // Id cố định để trang dựng trên server và trên trình duyệt khớp nhau, docFrom sẽ đổi id khi có người dùng mẫu
-export const BUILT_IN: PageTemplate[] = [...[...FIFTH_SHOWCASE, ...FOURTH_SHOWCASE, ...THIRD_SHOWCASE, ...SHOWCASE, ...MORE_SHOWCASE].map(showcase), ...[...first, ...second].map((item) => ({ ...item, demo: demoOf(item.doc) }))]
+export const BUILT_IN: PageTemplate[] = [...[...FOCUS_SHOWCASE, ...REDO_SHOWCASE, ...FIFTH_SHOWCASE, ...FOURTH_SHOWCASE, ...THIRD_SHOWCASE, ...SHOWCASE, ...MORE_SHOWCASE].map(showcase), ...[...first, ...second].map((item) => ({ ...item, demo: demoOf(item.doc) }))]
   .map((item) => ({ ...item, doc: fixedIds(item.doc), demo: fixedIds(item.demo) }));
 export const styleOf = (item: PageTemplate) => lookName(item.doc.theme);
 

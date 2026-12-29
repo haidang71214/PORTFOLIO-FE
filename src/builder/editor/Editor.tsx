@@ -5,22 +5,25 @@ import Link from "next/link";
 import { Check, CloudOff, Eye, Layers, LayoutGrid, LifeBuoy, Loader2, Monitor, Palette, PenTool, Redo2, Smartphone, Undo2, X } from "@/components/site/icons";
 import { toast } from "sonner";
 import { useGetMyComponentsQuery } from "@/store/queries/builder";
-import { blockType } from "../catalog";
-import { CANVAS, canvasHeight, toFree, toGuided } from "../layout";
+import { blockType, fieldsOf } from "../catalog";
+import { CANVAS, canvasHeight, settle, toFree, toGuided } from "../layout";
 import { PageView } from "../PageView";
 import { PROFESSIONS, firstProps, newBlock, starterBlocks } from "../professions";
+import { BLOCK_WORDS, TEMPLATE_WORDS } from "../phrases";
 import { emptyBlocks, sampleBlocks } from "../review";
+import { sectionBlocks, type Section } from "../sections";
 import { docFrom, localTemplate, templateWords, type PageTemplate } from "../templates";
 import type { Block, EditorPage, PageDoc, PageTheme, PortfolioData } from "../types";
 import { uid } from "../utils";
 import { Canvas, heightsIn, type CanvasActions, type Device } from "./Canvas";
 import { CatalogPanel, type Picked } from "./CatalogPanel";
-import { GuideDock, ProfessionPicker, type GuideStep, type Owner } from "./Guide";
+import { GuideDock, OwnerForm, ProfessionPicker, type GuideStep, type Owner } from "./Guide";
 import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
 import { MinePanel } from "./MinePanel";
 import { Dialog, PublishDialog } from "./PublishDialog";
 import { ThemePanel } from "./ThemePanel";
+import { Tour, type TourStep } from "./Tour";
 import { useEditor } from "./useEditor";
 import { retranslate, translateAll, useLocale, useT, useTranslator, type Locale } from "@/i18n";
 import { pageLang } from "../theme";
@@ -53,6 +56,9 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
   const [ownerDraft, setOwnerDraft] = useState<Partial<Owner>>({});
   const [firstSlug] = useState(page.slug);
   const [guide, setGuideNow] = useState<GuideMemory>(() => readGuide(page.slug));
+  /** Bước đang được chỉ, bỏ trống là chưa bấm Hướng dẫn */
+  const [tour, setTour] = useState("");
+  const [tourFromStart, setTourFromStart] = useState(false);
   const locale = useLocale();
   const [picking, setPicking] = useState(!template && !doc.blocks.length && !page.publishedAt && !guide.skipped);
   const [drag, setDrag] = useState<{ label: string; x: number; y: number; at: number | null } | null>(null);
@@ -99,27 +105,21 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
     if (window.innerWidth < 900) setSelected("");
     setPanel(panel === id ? null : id);
   };
-  const toggleGuide = () => {
-    const covered = window.innerWidth < 900 && (!!panel || !!selected);
-    if (covered) {
-      setPanel(null);
-      setSelected("");
-    }
-    setGuide({ on: covered || !guide.on });
-  };
 
   // ── Thay đổi trang ────────────────────────────────────────────────
-  const insert = useCallback((block: Block, at?: number) => {
-    change((now) => {
+  const insert = useCallback((added: Block | Block[], at?: number) => {
+    const all = [added].flat();
+    change((start) => all.reduce((now, block, index) => {
       const blocks = [...now.blocks];
       // Khối mới nằm trước chân trang, trừ khi người dùng chỉ rõ chỗ
       const last = blocks.at(-1)?.type === "footer" && block.type !== "footer" ? blocks.length - 1 : blocks.length;
       const placedBlock = now.mode === "free" && !block.pos
         ? { ...block, pos: { x: 0, y: canvasHeight(blocks), w: CANVAS, h: 320, z: Math.min(blocks.length + 1, 999) } }
         : block;
-      blocks.splice(block.type === "menu" && at === undefined ? 0 : at ?? last, 0, placedBlock);
+      blocks.splice(block.type === "menu" && at === undefined ? 0 : at === undefined ? last : at + index, 0, placedBlock);
       return { ...now, theme: { ...now.theme, lang }, blocks };
-    });
+    }, start));
+    const [block] = all;
     setSelected(block.id);
     setGuide({ changed: true });
     requestAnimationFrame(() => frame.current?.querySelector(`[data-block="${block.id}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
@@ -129,6 +129,12 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
     if (wasDragged.current) return;
     if (doc.blocks.length >= 80) return void toast.error(t("Trang có tối đa 80 khối"));
     insert(fresh(picked.type, picked.variant));
+    if (window.innerWidth < 900) setPanel(null);
+  };
+  const addSection = (section: Section) => {
+    if (doc.blocks.length + section.at.length > 80) return void toast.error(t("Trang có tối đa 80 khối"));
+    insert(sectionBlocks(localTemplate(section.template, lang, inPage), section.at));
+    toast(t("Đã thêm {} khối", section.at.length), { action: { label: t("Hoàn tác"), onClick: undo } });
     if (window.innerWidth < 900) setPanel(null);
   };
   const remove = useCallback((id: string) => {
@@ -150,13 +156,13 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
     const from = doc.blocks.findIndex((block) => block.id === id);
     if (from < 0 || doc.blocks.length >= 80) return;
     const source = structuredClone(doc.blocks[from]);
-    insert({ ...source, id: uid(), ...(source.pos && { pos: { ...source.pos, x: source.pos.x + 24, y: source.pos.y + 24 } }) }, from + 1);
+    insert({ ...source, id: uid(), ...(source.pos && { pos: { ...source.pos, y: source.pos.y + source.pos.h } }) }, from + 1);
   }, [doc.blocks, insert]);
   const hide = useCallback((id: string) => patchBlock(id, (block) => ({ ...block, hidden: !block.hidden })), [patchBlock]);
   const setTheme = (patch: PageTheme, tag?: string) => change((now) => ({ ...now, theme: { ...now.theme, ...patch } }), tag);
   const setLang = async (next: Locale) => {
     // Câu ví dụ còn nguyên thì đổi theo, câu người dùng đã sửa thì giữ
-    const blocks = await retranslate(doc.blocks, lang, next);
+    const blocks = await retranslate(doc.blocks, lang, next, TEMPLATE_WORDS, BLOCK_WORDS);
     change((now) => ({ ...now, theme: { ...now.theme, lang: next }, blocks: now.blocks.map((block) => blocks.find((item) => item.id === block.id) ?? block) }));
   };
   const order = (ids: string[], tag?: string) => change((now) => ({ ...now, blocks: ids.map((id) => now.blocks.find((block) => block.id === id)!) }), tag);
@@ -228,8 +234,8 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
       return { ...now, blocks: now.blocks.map((block) => block.pos ? { ...block, pos: { ...block.pos, z: sorted.indexOf(block.id) + 1 } } : block) };
     }),
     measured: (heights) => change((now) => {
-      const stale = now.blocks.some((block) => block.pos && heights[block.id] && Math.abs(heights[block.id] - block.pos.h) > 1);
-      return stale ? { ...now, blocks: now.blocks.map((block) => block.pos && heights[block.id] ? { ...block, pos: { ...block.pos, h: heights[block.id] } } : block) } : now;
+      const blocks = settle(now.blocks, heights);
+      return blocks === now.blocks ? now : { ...now, blocks };
     }, "measure"),
   };
 
@@ -259,7 +265,7 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
       if (key === "delete" || key === "backspace") { event.preventDefault(); remove(selected); return; }
       const step = event.shiftKey ? 10 : 1;
       const way = { arrowup: [0, -step], arrowdown: [0, step], arrowleft: [-step, 0], arrowright: [step, 0] }[key];
-      if (way && free && !target.closest(".ed-side")) {
+      if (way && free && !target.closest(".ed-side, .pf-block")) {
         event.preventDefault();
         patchBlock(selected, (block) => block.pos ? { ...block, pos: { ...block.pos, x: Math.min(CANVAS, Math.max(-600, block.pos.x + way[0])), y: Math.max(0, block.pos.y + way[1]) } } : block, `nudge-${selected}`);
       }
@@ -273,7 +279,8 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
     const item = PROFESSIONS.find((one) => one.id === id)!;
     change((now) => ({ ...now, mode: "guided", theme: { ...item.theme, profession: id, lang: locale }, blocks: translateAll(starterBlocks(item), t) }));
     setPicking(false);
-    setGuide({ on: true });
+    if (tour) goTour("info");
+    else setGuide({ on: true });
   };
   const applyTemplate = useCallback((item: PageTemplate, isNew: boolean) => {
     change(() => docFrom(localTemplate(item, locale, t)));
@@ -296,10 +303,62 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
     { id: "send", name: t("Xuất bản và chép link"), hint: t("Xuất bản xong, chép link rồi gửi đi."), done: !!page.publishedAt && !!guide.copied, action: { label: t("Xuất bản"), run: () => setPublishing(true) } },
   ];
 
+  // ── Chỉ từng bước trên nút thật, chỉ chạy khi bấm Hướng dẫn ───────
+  const visible = doc.blocks.filter((block) => !block.hidden);
+  const editable = visible.find((block) => block.type === "hero") ?? visible[0];
+  const listed = visible.find((block) => blockType(block.type)!.source || fieldsOf(blockType(block.type)!).some((field) => field.kind === "list"));
+  const showBlock = (block?: Block) => { setPanel(null); setSelected(block?.id ?? ""); };
+  const showPanel = (id: Panel | null) => { setSelected(""); setPanel(id); };
+  const saveOwner = () => { setOwnerDraft({}); onDataChange(); };
+  const tourSteps: (TourStep & { skip?: boolean; enter?: () => void })[] = [
+    { id: "job", target: ".ed-start li button", name: t("Chọn nghề của bạn"), text: t("Bấm vào nghề gần với bạn nhất để có ngay một trang mẫu. Sau này vẫn đổi lại được."), skip: !tourFromStart },
+    { id: "info", target: ".ed-main-area", name: t("Giới thiệu bản thân"), text: t("Điền tên, nghề và vài câu về bạn. Trang mẫu đổi theo khi bạn gõ."), enter: () => showPanel(null), body: <OwnerForm owner={profile.owner} onType={(draft) => setOwnerDraft((old) => ({ ...old, ...draft }))} onDone={() => { saveOwner(); goTour("add"); }} /> },
+    { id: "add", target: ".ed-panel", name: t("Thêm khối"), text: t("Trang được ghép từ nhiều khối, mỗi khối là một phần như giới thiệu, dự án, liên hệ. Chọn một loại khối, rồi bấm vào kiểu bạn thích để thêm vào trang."), enter: () => showPanel("add") },
+    { id: "edit", target: ".ed-side-end", name: t("Sửa một khối"), text: t("Bấm vào khối nào trên trang thì bảng này hiện ra. Đổi chữ, ảnh và kiểu của khối đó ở đây."), skip: !editable, enter: () => showBlock(editable) },
+    { id: "list", target: ".ed-side-end .ed-list", name: t("Sửa danh sách trong khối"), text: t("Khối này có nhiều mục. Bấm tên mục để mở ra sửa, mũi tên để đổi thứ tự, thùng rác để xoá, Thêm mục để có mục mới."), skip: !listed, enter: () => showBlock(listed) },
+    { id: "move", target: ".ed-tools", name: t("Sắp xếp các khối"), text: t("Thanh này nằm trên khối đang chọn, dùng để đổi chỗ, nhân đôi, ẩn hoặc xoá khối. Lỡ tay thì bấm Hoàn tác ở thanh trên."), skip: !editable, enter: () => showBlock(editable) },
+    { id: "draw", target: ".ed-panel", name: t("Tự vẽ khối riêng"), text: t("Không có khối vừa ý thì bấm Vẽ mới, Ghép cảnh, hoặc tải hình của bạn lên."), enter: () => showPanel("mine") },
+    { id: "theme", target: ".ed-panel", name: t("Đổi màu và chữ"), text: t("Chọn màu, phông chữ và ngôn ngữ ở đây. Cả trang đổi theo cùng lúc."), enter: () => showPanel("theme") },
+    { id: "phone", target: "[data-tour=device]", name: t("Xem trên điện thoại"), text: t("Bấm hình điện thoại để xem trang trên màn hình nhỏ, vì nhà tuyển dụng hay mở link bằng điện thoại. Bấm hình máy tính để quay lại."), enter: () => showPanel(null) },
+    { id: "preview", target: "[data-tour=preview]", name: t("Xem thử cả trang"), text: t("Bấm vào đây để xem trang đúng như người khác sẽ thấy."), enter: () => showPanel(null) },
+    { id: "publish", target: "[data-tour=publish]", name: t("Xuất bản và gửi link"), text: t("Ưng ý rồi thì bấm Xuất bản, chép link và gửi đi. Sau này sửa gì, bấm Xuất bản lần nữa thì người xem mới thấy."), enter: () => showPanel(null) },
+  ];
+  function goTour(id: string) {
+    setOwnerDraft({});
+    setTour(id);
+    tourSteps.find((step) => step.id === id)?.enter?.();
+  }
+  const closeTour = () => {
+    setOwnerDraft({});
+    setTour("");
+    document.querySelector<HTMLElement>(".ed-help")?.focus({ preventScroll: true });
+  };
+  const startTour = () => {
+    if (tour) return closeTour();
+    const fromStart = picking || !doc.blocks.length;
+    setGuide({ on: false });
+    setTourFromStart(fromStart);
+    setPicking(fromStart);
+    if (fromStart) setTour("job");
+    else goTour("info");
+  };
+  // Lúc còn chọn nghề, trang chưa có khối nào nên cứ đếm đủ các bước. Khối vừa bị xoá thì vẫn giữ bước đang xem
+  const shownSteps = tourSteps.filter((step) => picking || !step.skip || step.id === tour);
+  const tourAt = shownSteps.findIndex((step) => step.id === tour);
+  const tourStep = shownSteps[tourAt];
+  const tourBack = shownSteps[tourAt - 1];
+  const tourNext = shownSteps[tourAt + 1];
+  const tourCard = tourStep && (
+    <Tour key={tour} step={tourStep} index={tourAt} total={shownSteps.length} onClose={closeTour}
+      next={tour === "job" ? undefined : !tourNext ? t("Xong") : tour === "info" ? t("Bỏ qua bước này") : t("Tiếp theo")}
+      onBack={tourBack && tourBack.id !== "job" ? () => goTour(tourBack.id) : undefined}
+      onNext={() => tourNext ? goTour(tourNext.id) : closeTour()} />
+  );
+
   const status = { saved: [t("Đã lưu"), Check], dirty: [t("Đang lưu"), Loader2], saving: [t("Đang lưu"), Loader2], error: [t("Chưa lưu được"), CloudOff], conflict: [t("Có bản mới hơn"), CloudOff] }[editor.state] as [string, typeof Check];
   const [statusText, StatusIcon] = status;
 
-  if (picking) return <ProfessionPicker major={profile.owner.major} onPick={pickProfession} onSkip={() => { setPicking(false); setGuide({ skipped: true }); }} />;
+  if (picking) return <ProfessionPicker major={profile.owner.major} onPick={pickProfession} onSkip={() => { setPicking(false); setGuide({ skipped: true }); if (tour) goTour("info"); }} onHelp={startTour}>{tourCard}</ProfessionPicker>;
 
   if (preview) return (
     <div className="ed-preview">
@@ -317,7 +376,7 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
           <button type="button" aria-pressed={!free} onClick={() => switchMode("guided")} title={t("Khối tự xếp thẳng hàng")}>{t("Có hướng dẫn")}</button>
           <button type="button" aria-pressed={free} onClick={() => switchMode("free")} title={t("Đặt khối ở bất kỳ đâu")}>{t("Tự do")}</button>
         </div>
-        <div className="ed-segment" role="group" aria-label={t("Khổ xem")}>
+        <div className="ed-segment" data-tour="device" role="group" aria-label={t("Khổ xem")}>
           <button type="button" aria-label={t("Khổ máy tính")} aria-pressed={device === "desktop"} onClick={() => setDevice("desktop")}><Monitor size={17} /></button>
           <button type="button" aria-label={t("Khổ điện thoại")} aria-pressed={device === "phone"} onClick={() => setDevice("phone")}><Smartphone size={17} /></button>
         </div>
@@ -325,9 +384,9 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
           <button type="button" className="ed-icon" aria-label={t("Hoàn tác")} title={t("Hoàn tác")} disabled={!editor.canUndo} onClick={undo}><Undo2 size={18} /></button>
           <button type="button" className="ed-icon" aria-label={t("Làm lại")} title={t("Làm lại")} disabled={!editor.canRedo} onClick={redo}><Redo2 size={18} /></button>
           <span className="ed-prefs"><LanguagePicker className="ed-icon" /><ThemeToggle className="ed-icon" /></span>
-          <button type="button" className="ed-btn ed-help" aria-pressed={guide.on} onClick={toggleGuide}><LifeBuoy size={16} /><span>{t("Hướng dẫn")}</span></button>
-          <button type="button" className="ed-btn" onClick={() => setPreview(true)}><Eye size={16} /><span>{t("Xem thử")}</span></button>
-          <button type="button" className="ed-btn ed-main" onClick={() => setPublishing(true)}>{t("Xuất bản")}</button>
+          <button type="button" className="ed-btn ed-help" aria-pressed={!!tour} onClick={startTour}><LifeBuoy size={16} /><span>{t("Hướng dẫn")}</span></button>
+          <button type="button" className="ed-btn" data-tour="preview" onClick={() => setPreview(true)}><Eye size={16} /><span>{t("Xem thử")}</span></button>
+          <button type="button" className="ed-btn ed-main" data-tour="publish" onClick={() => setPublishing(true)}>{t("Xuất bản")}</button>
         </div>
       </header>
       {(editor.state === "conflict" || editor.state === "error") && (
@@ -340,7 +399,7 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
         {panel && (
           <div className="ed-panel ed-side">
             <header><h2>{t(PANELS.find(([id]) => id === panel)![1])}</h2><button type="button" className="ed-icon" aria-label={t("Đóng bảng")} onClick={() => setPanel(null)}><X size={18} /></button></header>
-            {panel === "add" && <CatalogPanel theme={pageTheme} used={doc.blocks.map((block) => `${block.type}/${block.variant}`).join(" ")} onAdd={add} onGrab={grabNew} onProfession={(id) => setTheme({ profession: id })} />}
+            {panel === "add" && <CatalogPanel theme={pageTheme} used={doc.blocks.map((block) => `${block.type}/${block.variant}`).join(" ")} onAdd={add} onAddSection={addSection} onGrab={grabNew} onProfession={(id) => setTheme({ profession: id })} />}
             {panel === "layers" && <LayersPanel blocks={doc.blocks} selected={selected} onSelect={(id) => { setSelected(id); frame.current?.querySelector(`[data-block="${id}"]`)?.scrollIntoView({ block: "center" }); }} onOrder={order} onHide={hide} onRemove={remove} />}
             {panel === "theme" && <ThemePanel theme={pageTheme} onChange={setTheme} onLang={setLang} />}
             {panel === "mine" && <MinePanel components={mine} theme={doc.theme} used={new Set(doc.blocks.map((block) => String(block.props.componentId ?? "")))} onAdd={(id) => insert(newBlock("custom", mine.find((item) => item.id === id)?.design?.scene ? "full" : "medium", { componentId: id }))} />}
@@ -357,8 +416,9 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
               onProp={(key, value) => patchBlock(current.id, (block) => ({ ...block, props: { ...block.props, [key]: value } }), `${current.id}-${key}`)} />
           </div>
         )}
-        {guide.on && !current && <GuideDock steps={steps} owner={profile.owner} onType={(draft) => setOwnerDraft((old) => ({ ...old, ...draft }))} onOwnerSaved={() => { setOwnerDraft({}); onDataChange(); }} onClose={() => setGuide({ on: false })} />}
+        {guide.on && !current && !tour && <GuideDock steps={steps} owner={profile.owner} onType={(draft) => setOwnerDraft((old) => ({ ...old, ...draft }))} onOwnerSaved={saveOwner} onClose={() => setGuide({ on: false })} />}
       </div>
+      {tourCard}
       {drag && <div className="ed-ghost" style={{ transform: `translate(${drag.x + 12}px, ${drag.y + 8}px)` }}>{drag.label}</div>}
       {template && !blank && (
         <Dialog title={t("Dùng mẫu {}?", templateWords(template, locale, t).name)} onClose={onTemplateDone}>

@@ -6,7 +6,7 @@ import { BlockContent, PageFrame } from "../PageView";
 import type { PublicPage } from "../types";
 import { portfolioFonts } from "../fonts";
 import { HOUSE_FOOT, ROAD, TOWN_H, layoutTown, type Place } from "./places";
-import { TILE, TILES } from "./town";
+import { TILE, TILES } from "./townTiles";
 import type { Locale } from "@/i18n/core";
 import { pageTranslate } from "@/i18n/page-words";
 import "./town.css";

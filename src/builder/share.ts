@@ -1,3 +1,4 @@
+import { pageData } from "./own";
 import { firstProps } from "./professions";
 import type { PageDoc, PortfolioData } from "./types";
 import { str } from "./utils";
@@ -9,7 +10,7 @@ const CLOUD = /^(https:\/\/res\.cloudinary\.com\/[\w-]+\/image\/upload\/)(.+)$/;
 /** Ảnh hiện ra khi dán link vào Zalo, Facebook: ảnh bìa, không có thì ảnh dự án đầu, rồi tới tranh của nghề */
 function pictureOf(doc: PageDoc, data: PortfolioData) {
   const hero = doc.blocks.find((block) => block.type === "hero" && !block.hidden);
-  const choices = [hero && str(hero.props, "image"), ...data.projects.map((item) => item.thumbnail), firstProps("hero", doc.theme.profession).image];
+  const choices = [hero && str(hero.props, "image"), ...pageData(doc.blocks, data).projects.map((item) => item.thumbnail), firstProps("hero", doc.theme.profession).image];
   return choices.find((item): item is string => typeof item === "string" && (ART.test(item) || CLOUD.test(item))) ?? LANTERNS;
 }
 

@@ -30,18 +30,11 @@ function NavbarContent() {
   const t = useT();
   const { time: festival } = useFestival();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const bar = useRef<HTMLElement>(null);
   const [logout] = useLogoutMutation();
   useGetMeQuery(undefined, { skip: !webStorageClient.getToken() });
 
   useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
@@ -66,9 +59,11 @@ function NavbarContent() {
   const current = (href: string) => (href === "/" || href === "/manager" ? pathname === href : pathname?.startsWith(href)) ? "page" as const : undefined;
 
   return (
-    <header ref={bar} className={`st-nav ${scrolled ? "is-scrolled" : ""}`}>
+    <header ref={bar} className="st-nav">
       <div className="st-wrap st-nav-in">
-        <Link href="/" className="st-brand">DenDen
+        <Link href="/" className="st-brand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/art/web/long-den.webp" alt="" width={30} height={59} className="st-lamp" />DenDen
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {festival && <img src={`/art/le-hoi/${SCENES[festival.id].charm}.webp`} alt="" className="fe-charm" />}
         </Link>
@@ -82,7 +77,7 @@ function NavbarContent() {
               {user.images_url ? <img src={user.images_url} alt="" /> : user.username.slice(0, 1).toUpperCase()}
             </button>
           ) : <>
-            <button type="button" className="st-btn st-small st-wide" onClick={openLogin}>{t("Đăng nhập")}</button>
+            <button type="button" className="st-nav-login st-wide" onClick={openLogin}>{t("Đăng nhập")}</button>
             <button type="button" className="st-btn st-small st-main" onClick={openRegister}>{t("Đăng ký")}</button>
           </>}
           <button type="button" className="st-btn st-icon st-burger" aria-label={t("Mở menu")} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />}</button>

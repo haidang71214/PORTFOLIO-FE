@@ -52,7 +52,7 @@ const Stars = withSkills(({ skills, title }) => {
   return (
     <Section className="pf-bleed pfm-stars" title={title}><Stage>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength={1} d={`M${dots.map((dot) => `${dot.x} ${dot.y}`).join("L")}`} /></svg>
-      <ul>{dots.map((dot, index) => <li key={dot.skill.id} style={vars({ "--x": `${dot.x}%`, "--y": `${dot.y}%`, "--size": `${dot.size}px`, "--i": index })}><i />{dot.skill.name}</li>)}</ul>
+      <ul>{dots.map((dot, index) => <li key={dot.skill.id} style={vars({ "--x": `${dot.x}%`, "--y": `${dot.y}%`, "--size": `${dot.size}px`, "--i": index })}><i /><span>{dot.skill.name}</span></li>)}</ul>
     </Stage></Section>
   );
 });
