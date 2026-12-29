@@ -6,6 +6,8 @@ import zh from "../src/i18n/zh.ts";
 import { between, translateProps } from "../src/i18n/core.ts";
 import { avoidPageBreaks, canvasHeight, fromTop, settle, toFree } from "../src/builder/layout.ts";
 
+const read = (file) => readFileSync(new URL(`../src/builder/${file}`, import.meta.url), "utf8");
+
 const at = (id, y, h, x = 0, w = 1200) => ({ id, type: "text", variant: "a", props: {}, pos: { x, y, w, h, z: 1 } });
 const tops = (blocks) => Object.fromEntries(blocks.map(({ id, pos }) => [id, pos.y]));
 const noOverlap = (blocks) => {
@@ -61,7 +63,6 @@ test("bản in chia trang sau khi đo lại vẫn không đè nhau", () => {
 });
 
 test("loại khối nào cũng có chuyển động riêng", () => {
-  const read = (file) => readFileSync(new URL(`../src/builder/${file}`, import.meta.url), "utf8");
   const motions = read("motions.ts").split("const BY_TYPE")[1].split("\n};")[0];
   const known = new Set([...motions.matchAll(/^ {2}(\w+): \[/gm)].map(([, id]) => id));
   const types = [...read("catalog.ts").split("BlockType[] = [")[1].matchAll(/^ {4}id: "([\w-]+)"|^ {2}\{ id: "([\w-]+)"/gm)].map(([, a, b]) => a ?? b);
@@ -103,4 +104,10 @@ test("bản in bỏ khoảng trống của menu trên đầu trang", () => {
   assert.deepEqual(tops(fromTop([at("a", 76, 100), at("b", 200, 50)])), { a: 0, b: 124 });
   const blocks = page();
   assert.equal(fromTop(blocks), blocks);
+});
+
+test("trích dẫn trong mẫu không để trống, vì khối trống thì không hiện ra", () => {
+  for (const file of ["showcase", "showcase-more", "showcase-third", "showcase-fourth", "showcase-fifth", "showcase-focus", "showcase-redo"]) {
+    assert.doesNotMatch(read(`${file}.ts`), /\["quote", "\w+", \{ quote: ""/, file);
+  }
 });
