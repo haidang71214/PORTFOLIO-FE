@@ -79,6 +79,7 @@ const LACKS: Record<string, (props: Block["props"]) => boolean> = {
   beforeafter: (props) => !str(props, "before") || !str(props, "after"),
   layers: (props) => !list(props).some((item) => isImageSrc(item.image)),
   video: (props) => !list(props).some((item) => embedUrl(item.url ?? "")),
+  screens: (props) => !list(props).some((item) => isPicture(item.image)),
   showreel: (props) => !embedUrl(str(props, "url")),
 };
 

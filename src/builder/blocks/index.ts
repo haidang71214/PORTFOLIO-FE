@@ -13,6 +13,7 @@ import { PROOF } from "./more/proof";
 import { CLOSING } from "./more/closing";
 import { TRADE } from "./more/trade";
 import { WORK } from "./more/work";
+import { STORY } from "./more/story";
 import type { Looks } from "./more/kit";
 
 const BLOCK_VIEWS: Record<string, BlockView> = {
@@ -29,7 +30,7 @@ const BLOCK_VIEWS: Record<string, BlockView> = {
 };
 
 /** Mẫu có cách dựng riêng, các mẫu còn lại dùng khung chung của loại khối */
-const MORE_VIEWS: Record<string, Looks> = { ...OPENING, ...CAREER, ...WORK, ...PROOF, ...TRADE, ...CLOSING };
+const MORE_VIEWS: Record<string, Looks> = { ...OPENING, ...CAREER, ...WORK, ...PROOF, ...TRADE, ...CLOSING, ...STORY };
 
 // Tên có sẵn trong mọi object, như constructor, không phải là khối
 const pick = <T,>(from: Record<string, T> | undefined, key: string) => from && Object.hasOwn(from, key) ? from[key] : undefined;

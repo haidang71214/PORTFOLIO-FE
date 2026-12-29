@@ -4,11 +4,12 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Search, Sparkles } from "@/components/site/icons";
 import { BLOCK_TYPES, SHELVES, blockType, type BlockType, type Variant } from "../catalog";
 import { PROFESSIONS, firstProps, suggestedFor } from "../professions";
-import { demoProps } from "../templates";
+import { partNames, sectionsFor, type Section } from "../sections";
+import { demoProps, templateWords } from "../templates";
 import { TRAITS, hasTrait } from "../traits";
 import type { PageTheme } from "../types";
-import { Thumb } from "./Thumb";
-import { useT } from "@/i18n";
+import { SectionThumb, Thumb } from "./Thumb";
+import { useLocale, useT } from "@/i18n";
 
 export interface Picked { type: string; variant: string }
 
@@ -19,15 +20,17 @@ const MANY = 8;
 const ONCE = ["menu", "hero", "footer"];
 
 /** Chọn loại khối trước, rồi mới chọn mẫu của loại đó, để mỗi lúc chỉ phải nhìn một ít */
-export function CatalogPanel({ used, theme, onAdd, onGrab, onProfession }: {
+export function CatalogPanel({ used, theme, onAdd, onAddSection, onGrab, onProfession }: {
   theme: PageTheme;
   /** Các mẫu đang có trên trang, dạng "loại/mẫu" */
   used: string;
   onAdd: (picked: Picked) => void;
+  onAddSection: (section: Section) => void;
   onGrab: (event: React.PointerEvent, picked: Picked, label: string) => void;
   onProfession: (id: string) => void;
 }) {
   const t = useT();
+  const locale = useLocale();
   const profession = PROFESSIONS.find((item) => item.id === theme.profession);
   const [group, setGroup] = useState<string>(profession ? "goi-y" : SHELVES[0].id);
   const [open, setOpen] = useState("");
@@ -139,6 +142,7 @@ export function CatalogPanel({ used, theme, onAdd, onGrab, onProfession }: {
       <label className="ed-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("Tìm khối, ví dụ: dự án")} aria-label={t("Tìm khối")} /></label>
       <div className="ed-groups" role="group" aria-label={t("Nhóm khối")}>
         <button type="button" aria-pressed={group === "goi-y" && !words} onClick={() => show("goi-y")}><Sparkles size={14} />{t("Gợi ý")}</button>
+        <button type="button" aria-pressed={group === "cum" && !words} onClick={() => show("cum")}>{t("Cụm từ mẫu đẹp")}</button>
         {SHELVES.map((item) => <button key={item.id} type="button" aria-pressed={group === item.id && !words} onClick={() => show(item.id)}>{t(item.name)}</button>)}
       </div>
       {words ? (
@@ -158,6 +162,20 @@ export function CatalogPanel({ used, theme, onAdd, onGrab, onProfession }: {
           {suggested.picks.length > 0 && <section><h3 className="ed-h3">{t("Bấm để thêm ngay")}</h3>{cards(suggested.picks, true)}</section>}
           {suggested.types.length > 0 && <section><h3 className="ed-h3">{t("Loại khối nghề này hay dùng")}</h3>{kinds(suggested.types)}</section>}
         </>
+      ) : group === "cum" ? (
+        <section>
+          <p className="ed-hint">{t("Bấm một lần là thêm cả cụm. Màu và chữ theo trang của bạn, nội dung bạn tự điền.")}</p>
+          <ul className="ed-cards ed-sections">
+            {sectionsFor(theme.profession).map((section) => (
+              <li key={section.id}>
+                <button type="button" className="ed-card" onClick={() => onAddSection(section)}>
+                  <SectionThumb section={section} theme={theme} />
+                  <span><span>{partNames(section).map((name) => t(name)).join(", ")}<small>{t("Từ mẫu {}", templateWords(section.template, locale, t).name)}</small></span></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : kinds(BLOCK_TYPES.filter((type) => SHELVES.find((shelf) => shelf.id === group)?.groups.includes(type.group)))}
     </div>
   );

@@ -11,6 +11,7 @@ import { PageView } from "../PageView";
 import { PROFESSIONS, firstProps, newBlock, starterBlocks } from "../professions";
 import { BLOCK_WORDS, TEMPLATE_WORDS } from "../phrases";
 import { emptyBlocks, sampleBlocks } from "../review";
+import { sectionBlocks, type Section } from "../sections";
 import { docFrom, localTemplate, templateWords, type PageTemplate } from "../templates";
 import type { Block, EditorPage, PageDoc, PageTheme, PortfolioData } from "../types";
 import { uid } from "../utils";
@@ -106,17 +107,19 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
   };
 
   // ── Thay đổi trang ────────────────────────────────────────────────
-  const insert = useCallback((block: Block, at?: number) => {
-    change((now) => {
+  const insert = useCallback((added: Block | Block[], at?: number) => {
+    const all = [added].flat();
+    change((start) => all.reduce((now, block, index) => {
       const blocks = [...now.blocks];
       // Khối mới nằm trước chân trang, trừ khi người dùng chỉ rõ chỗ
       const last = blocks.at(-1)?.type === "footer" && block.type !== "footer" ? blocks.length - 1 : blocks.length;
       const placedBlock = now.mode === "free" && !block.pos
         ? { ...block, pos: { x: 0, y: canvasHeight(blocks), w: CANVAS, h: 320, z: Math.min(blocks.length + 1, 999) } }
         : block;
-      blocks.splice(block.type === "menu" && at === undefined ? 0 : at ?? last, 0, placedBlock);
+      blocks.splice(block.type === "menu" && at === undefined ? 0 : at === undefined ? last : at + index, 0, placedBlock);
       return { ...now, theme: { ...now.theme, lang }, blocks };
-    });
+    }, start));
+    const [block] = all;
     setSelected(block.id);
     setGuide({ changed: true });
     requestAnimationFrame(() => frame.current?.querySelector(`[data-block="${block.id}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
@@ -126,6 +129,12 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
     if (wasDragged.current) return;
     if (doc.blocks.length >= 80) return void toast.error(t("Trang có tối đa 80 khối"));
     insert(fresh(picked.type, picked.variant));
+    if (window.innerWidth < 900) setPanel(null);
+  };
+  const addSection = (section: Section) => {
+    if (doc.blocks.length + section.at.length > 80) return void toast.error(t("Trang có tối đa 80 khối"));
+    insert(sectionBlocks(localTemplate(section.template, lang, inPage), section.at));
+    toast(t("Đã thêm {} khối", section.at.length), { action: { label: t("Hoàn tác"), onClick: undo } });
     if (window.innerWidth < 900) setPanel(null);
   };
   const remove = useCallback((id: string) => {
@@ -390,7 +399,7 @@ export function Editor({ page, data: profile, template, focus, onTemplateDone, o
         {panel && (
           <div className="ed-panel ed-side">
             <header><h2>{t(PANELS.find(([id]) => id === panel)![1])}</h2><button type="button" className="ed-icon" aria-label={t("Đóng bảng")} onClick={() => setPanel(null)}><X size={18} /></button></header>
-            {panel === "add" && <CatalogPanel theme={pageTheme} used={doc.blocks.map((block) => `${block.type}/${block.variant}`).join(" ")} onAdd={add} onGrab={grabNew} onProfession={(id) => setTheme({ profession: id })} />}
+            {panel === "add" && <CatalogPanel theme={pageTheme} used={doc.blocks.map((block) => `${block.type}/${block.variant}`).join(" ")} onAdd={add} onAddSection={addSection} onGrab={grabNew} onProfession={(id) => setTheme({ profession: id })} />}
             {panel === "layers" && <LayersPanel blocks={doc.blocks} selected={selected} onSelect={(id) => { setSelected(id); frame.current?.querySelector(`[data-block="${id}"]`)?.scrollIntoView({ block: "center" }); }} onOrder={order} onHide={hide} onRemove={remove} />}
             {panel === "theme" && <ThemePanel theme={pageTheme} onChange={setTheme} onLang={setLang} />}
             {panel === "mine" && <MinePanel components={mine} theme={doc.theme} used={new Set(doc.blocks.map((block) => String(block.props.componentId ?? "")))} onAdd={(id) => insert(newBlock("custom", mine.find((item) => item.id === id)?.design?.scene ? "full" : "medium", { componentId: id }))} />}

@@ -12,9 +12,9 @@ export interface Task {
 }
 
 /** Câu nhắc trong khối mới, người dùng phải thay bằng nội dung của mình */
-const PLACEHOLDER = /^(Tên (trường|giải|game|cảnh|nhân vật|dự án|người nói)$|Tiêu đề$|Ngành học$|Nơi trao$|Chức danh$|Phần bạn làm$|Dịch vụ thứ|Khách nhận được gì|Viết |Dán lời|Lời ngắn và|Nhân vật là ai|Chuyện gì xảy ra|Khung tiếp theo|Đối tác \d|Khách hàng gặp|Bạn đã làm gì|Sau đó mọi thứ|Câu nói bạn)/;
+const PLACEHOLDER = /^(Tên (trường|sản phẩm|nơi đến|người trả lời|giải|game|cảnh|nhân vật|dự án|người nói)$|Tiêu đề( biểu đồ)?$|Ngành học$|Nơi trao$|Chức danh$|Phần bạn làm$|Dịch vụ thứ|Khách nhận được gì|Viết |Dán lời|Lời ngắn và|Nhân vật là ai|Chuyện gì xảy ra|Khung tiếp theo|Đối tác \d|Khách hàng gặp|Bạn đã làm gì|Sau đó mọi thứ|Câu nói bạn)/;
 /** Những khối mà ví dụ có sẵn trông như thật, để nguyên là nói sai về mình */
-const LOOKS_REAL = new Set(["stats", "techstack", "table"]);
+const LOOKS_REAL = new Set(["stats", "techstack", "table", "chart"]);
 
 const strings = (value: unknown): string[] =>
   typeof value === "string" ? [value] : Array.isArray(value) ? value.flatMap(strings) : value && typeof value === "object" ? Object.values(value).flatMap(strings) : [];

@@ -3,6 +3,7 @@
 import { Component, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "./blocks.css";
 import "./more.css";
+import "./story.css";
 import "./styles.css";
 import { blockType } from "./catalog";
 import { portfolioFonts } from "./fonts";

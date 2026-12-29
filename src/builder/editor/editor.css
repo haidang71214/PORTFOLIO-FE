@@ -311,6 +311,9 @@ input[type="color"]::-webkit-color-swatch { border: 0; }
 .ed-filters { display: grid; gap: 6px; } .ed-filters .ed-switch { font-weight: 600; font-size: 13.5px; }
 .ed-panel .ed-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .ed-panel .ed-cards > li { display: grid; }
+.ed-panel .ed-sections { grid-template-columns: minmax(0, 1fr); }
+.ed-thumb-tall { height: calc(var(--fit) * 1240px); } .ed-thumb-tall .ed-thumb-in > .pf { align-content: start; }
+.ed-thumb-tall .ed-thumb-in:has(.pf-t-menu, .pf-t-divider, .pf-t-cv, .pf-t-social) { width: 1040px; zoom: var(--fit); }
 .ed-panel .ed-card { position: relative; display: flex; flex-direction: column; }
 .ed-panel .ed-card > .ed-thumb { flex: none; width: 100%; }
 .ed-panel .ed-card > span:last-child { flex: 1; align-items: center; gap: 6px; padding: 7px 9px; font-size: 12.5px; line-height: 1.3; }

@@ -37,7 +37,7 @@ const BOARD = town("pho-nghe/bang-go", 259, 271, 1);
 
 /** Khối quen thuộc có hẳn một nơi hợp với nó trong phố */
 const OWN: Record<string, Landmark> = {
-  gallery: GALLERY, layers: GALLERY, moodboard: GALLERY, projects: WORKSHOP, process: WORKSHOP, techstack: WORKSHOP, articles: BOOKS, text: BOOKS, research: BOOKS,
+  gallery: GALLERY, layers: GALLERY, moodboard: GALLERY, screens: WORKSHOP, interview: TEA, route: GATE, projects: WORKSHOP, process: WORKSHOP, techstack: WORKSHOP, articles: BOOKS, text: BOOKS, research: BOOKS,
   education: SCHOOL, certificates: SCHOOL, experience: GATE, services: TEA, faq: TEA, awards: LANTERNS, games: LANTERNS, testimonials: BOARD, quote: BOARD, contact: POSTBOX,
 };
 
