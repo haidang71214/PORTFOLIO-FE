@@ -2328,7 +2328,7 @@ const dict: Dict = {
   "Bấm một lần là thêm cả cụm. Màu và chữ theo trang của bạn, nội dung bạn tự điền.": "One click adds the whole set. It takes your page's colours and fonts, and you fill in the content.",
   "Từ mẫu {}": "From the template {}",
   "Đã thêm {} khối": "{} blocks added",
-  "Chọn nghề của bạn trên kệ.": "Pick your field from the shelf.",
+  "Chọn nghề của bạn để xem mẫu.": "Pick your field to see its templates.",
   "Báo chí và hình ảnh": "Press and pictures",
   "Dạy học và chăm sóc": "Teaching and care",
   "Làm bằng tay": "Made by hand",

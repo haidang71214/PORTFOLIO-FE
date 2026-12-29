@@ -8,7 +8,7 @@ import { allTemplates, templateWords } from "@/builder/templates";
 import { TemplateCard } from "@/components/site/Preview";
 import { useGetAllTemplatesQuery } from "@/store/queries/templates";
 import { useLocale, useT } from "@/i18n";
-import { JobShelf } from "./JobShelf";
+import { JobIndex } from "./JobIndex";
 
 /** Bỏ dấu để gõ "lap trinh" vẫn ra "Lập trình" */
 const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
@@ -37,14 +37,14 @@ export default function TemplatesPage() {
     <div className="st">
       <div className="st-wrap st-page">
         <header className="st-kho">
-          <div><h1>{t("Kho mẫu")}</h1><p className="st-lead">{t("Chọn nghề của bạn trên kệ.")}</p></div>
+          <div><h1>{t("Kho mẫu")}</h1><p className="st-lead">{t("Chọn nghề của bạn để xem mẫu.")}</p></div>
           <div className="st-kho-find">
             <label className="st-search"><Search size={18} aria-hidden="true" /><input className="st-input" type="search" aria-label={t("Tìm mẫu")} value={words} onChange={(event) => setWords(event.target.value)} placeholder={t("Tìm mẫu")} /></label>
             <label className="st-kho-look"><span>{t("Phong cách")}</span>
               <select value={look} onChange={(event) => setLook(event.target.value)}><option value="">{t("Tất cả")}</option>{ART_STYLES.map((style) => <option key={style.id} value={style.id}>{t(style.name)}</option>)}</select></label>
           </div>
         </header>
-        <JobShelf job={job} counts={counts} onPick={setJob} />
+        <JobIndex job={job} counts={counts} onPick={setJob} />
         <div className="st-kho-count">
           <p role="status"><b>{jobName}</b> {t("{} mẫu", shown.length)}</p>
           {filter !== "||" && <button type="button" className="st-link" onClick={clear}>{t("Xem tất cả mẫu")}</button>}
